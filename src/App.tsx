@@ -19,9 +19,6 @@ export default function App() {
           <Route path="/AGV-LineFollower">
             <Redirect to="/work/agv-line-follower" replace />
           </Route>
-          <Route path="/Smart-Lock Door">
-            <Redirect to="/work/smart-lock" replace />
-          </Route>
           <Route path="/Bojong-Travel">
             <Redirect to="/work/bojong-travel" replace />
           </Route>

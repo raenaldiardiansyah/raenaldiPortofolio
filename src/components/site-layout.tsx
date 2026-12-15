@@ -3,8 +3,9 @@ import { motion } from "motion/react";
 import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
 import type { ProjectStatus } from "../data/projects";
 import { STATUS } from "../data/projects.id";
-import { CV, EMAIL, GITHUB, LINKEDIN } from "../data/profile";
+import { EMAIL, GITHUB, LINKEDIN } from "../data/profile";
 import { useLang, type Lang } from "../lib/lang";
+import { CvDialog } from "./cv-dialog";
 
 const NAV = [
   { id: "work", label: { en: "Work", id: "Karya" } },
@@ -159,15 +160,16 @@ export function SiteLayout({ children, section }: { children: ReactNode; section
                   })}
                 </ul>
               </nav>
-              <a
-                href={CV[lang]}
-                download
-                className="inline-flex h-11 items-center gap-1.5 px-2 text-sm font-medium transition-colors duration-150 hover:text-signal"
-              >
-                <Download className="size-4" aria-hidden="true" />
-                <span className="sr-only">{t("Download", "Unduh")}</span>
-                CV
-              </a>
+              <CvDialog>
+                <button
+                  type="button"
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 px-2 text-sm font-medium transition-colors duration-150 hover:text-signal"
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  <span className="sr-only">{t("Download", "Unduh")}</span>
+                  CV
+                </button>
+              </CvDialog>
               <LanguageSwitch />
             </div>
           </div>
@@ -190,7 +192,8 @@ function RevealFooter() {
   const links = "transition-colors duration-150 hover:text-signal";
   return (
     // Pulled up under the page's rounded corners, so the corners show the footer's dark rather than white.
-    <footer className="ink sticky bottom-0 z-0 -mt-8 flex h-svh flex-col bg-card">
+    // min-h, not h: on short screens a fixed height let the wordmark ride up over the links and swallow their clicks.
+    <footer className="ink sticky bottom-0 z-0 -mt-8 flex min-h-svh flex-col bg-card">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-5 pb-8 pt-24 sm:px-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[minmax(0,1fr)_10rem_10rem] md:gap-12">
           <div className="col-span-2 md:col-span-1">
@@ -213,9 +216,11 @@ function RevealFooter() {
                 </li>
               ))}
               <li>
-                <a href={CV[lang]} download className={links}>
-                  {t("Download CV", "Unduh CV")}
-                </a>
+                <CvDialog>
+                  <button type="button" className={`cursor-pointer ${links}`}>
+                    {t("Download CV", "Unduh CV")}
+                  </button>
+                </CvDialog>
               </li>
             </ul>
           </nav>
@@ -240,7 +245,7 @@ function RevealFooter() {
         <div>
           <p
             aria-hidden="true"
-            className="-ml-[0.05em] select-none whitespace-nowrap text-[min(calc((100vw-4rem)*0.27),18.75rem)] font-semibold leading-[0.78] tracking-[-0.05em] text-foreground"
+            className="pointer-events-none -ml-[0.05em] select-none whitespace-nowrap text-[min(calc((100vw-4rem)*0.27),18.75rem)] font-semibold leading-[0.78] tracking-[-0.05em] text-foreground"
           >
             Raenaldi
           </p>

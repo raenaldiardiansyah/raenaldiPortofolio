@@ -1,0 +1,20 @@
+{
+  "en": {
+    "pages": [
+      "/cv/preview-en-1.webp",
+      "/cv/preview-en-2.webp"
+    ],
+    "width": 794,
+    "height": 1123,
+    "bytes": 95430
+  },
+  "id": {
+    "pages": [
+      "/cv/preview-id-1.webp",
+      "/cv/preview-id-2.webp"
+    ],
+    "width": 794,
+    "height": 1123,
+    "bytes": 93888
+  }
+}

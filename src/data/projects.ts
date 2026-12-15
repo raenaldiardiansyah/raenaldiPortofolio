@@ -3,6 +3,19 @@
 
 export type ProjectStatus = "In development" | "Live" | "Prototype" | "Completed";
 export type ProjectCategory = "Robotics & IoT" | "Web";
+export type PartGroup = "power" | "controller" | "drive" | "sensing" | "interface";
+/** Both languages inline: a parts list is too fine-grained to mirror in projects.id.ts. */
+type Text = { en: string; id: string };
+
+/** One hardware build of a project, shown as a tab with its schematic and parts. */
+export interface ProjectVersion {
+  id: string;
+  name: Text;
+  summary: Text;
+  schematic: { src: string; alt: Text; width: number; height: number };
+  /** `refs` are the designators on the schematic, so a part can be found on it. */
+  parts: { group: PartGroup; refs: string; part: string; role: Text }[];
+}
 
 export interface Project {
   slug: string;
@@ -25,6 +38,7 @@ export interface Project {
   overview: string[];
   highlights: string[];
   log?: { date: string; text: string }[];
+  versions?: ProjectVersion[];
 }
 
 const GH = "https://github.com/raenaldiardiansyah";
@@ -43,7 +57,7 @@ export const projects: Project[] = [
     role: "Firmware and ROS 2 integration",
     context: "Team project, Telkom University",
     stack: ["ROS 2 Jazzy", "Nav2", "SLAM Toolbox", "Jetson Orin Nano", "STM32F407", "FreeRTOS", "RPLIDAR", "KiCad", "C", "Python"],
-    links: [{ label: "Source", href: `${GH}/AMR` }],
+    links: [{ label: "Source", href: `${GH}/AMR-orange` }],
     model: {
       label: "3D model of the robot: an orange and black base with four wheels, a grey mast braced by two struts, and a Kinect sensor at the top",
     },
@@ -114,7 +128,7 @@ export const projects: Project[] = [
     slug: "gizantara",
     title: "Gizantara",
     summary:
-      "A blockchain-backed audit trail for Indonesia's free school meals programme, built for GEMASTIK 2026.",
+      "A blockchain-backed audit trail for Indonesia's free school meals programme, built for GEMASTIK 2026, where it placed in the top 5 of Telkom University's internal selection.",
     category: "Web",
     status: "Live",
     year: "2026",
@@ -122,7 +136,7 @@ export const projects: Project[] = [
     start: "2026-04",
     end: "2026-08",
     role: "Full-stack development",
-    context: "GEMASTIK 2026, software development division, team of three",
+    context: "GEMASTIK 2026, software development division, team of three; top 5 in the Telkom University internal selection",
     stack: ["Next.js", "Express", "Solidity", "Hardhat", "ethers.js", "MapLibre GL", "Turborepo"],
     links: [
       { label: "Live site", href: "https://gemastik-2026-ai-service.vercel.app" },
@@ -217,32 +231,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "ec-tracker",
-    title: "EC Tracker",
-    summary: "Real-time map and telemetry for an electric car: position, speed and battery over MQTT.",
-    category: "Robotics & IoT",
-    status: "Live",
-    year: "2026",
-    timeline: "Mar 2026",
-    start: "2026-03",
-    end: "2026-03",
-    role: "Design and development",
-    context: "IoT monitoring",
-    stack: ["React", "TypeScript", "MQTT", "Leaflet", "Supabase"],
-    links: [
-      { label: "Live site", href: "https://electriccartracker.vercel.app" },
-      { label: "Source", href: `${GH}/EC-Tracker` },
-    ],
-    overview: [
-      "A monitoring page for an electric car. The vehicle publishes its position, speed and battery level over MQTT, and the web app shows them live on a map with a side panel for the current readings.",
-    ],
-    highlights: [
-      "Live position on a Leaflet map with speed and battery readouts.",
-      "MQTT over WebSocket, so the browser subscribes to the broker directly.",
-      "A built-in MQTT simulator page for testing the dashboard without the vehicle.",
-    ],
-  },
-  {
     slug: "bojong-travel",
     title: "Bojong Travel",
     summary: "Bus schedules, route simulation on a satellite map, and a location-based guide for food and places.",
@@ -277,8 +265,9 @@ export const projects: Project[] = [
   },
   {
     slug: "agv-line-follower",
-    title: "Line-Following AGV",
-    summary: "A compact automated guided vehicle that carries up to 5 kg, with a web dashboard for live monitoring.",
+    title: "Mini AGV",
+    summary:
+      "A compact automated guided vehicle in two versions: one follows a line and carries up to 5 kg, the other is driven like an RC car from a web dashboard on a phone or laptop.",
     category: "Robotics & IoT",
     status: "Completed",
     year: "2025–26",
@@ -303,43 +292,74 @@ export const projects: Project[] = [
     overview: [
       "A compact automated guided vehicle designed to transport payloads of up to 5 kg, with an emphasis on mechanical stability, space efficiency and reliable operation.",
       "The dashboard presents battery level, system status and load in real time. Operation is largely automated, so interaction is limited to monitoring and starting or stopping the vehicle.",
+      "The second version is a four-wheel car driven like an RC car, except the remote is a web dashboard that runs on a phone or a laptop.",
     ],
     highlights: [
-      "Line-following firmware driving dual TB6612FNG motor drivers.",
+      "Line-following firmware on an ESP32 with a TB6612FNG motor driver; the RC version uses two drivers for four motors.",
       "HX711 load cell for payload weight and an I2C LCD on the vehicle.",
       "Custom PCB designed in KiCad.",
       "Web dashboard connected to the vehicle through an MQTT broker.",
     ],
-  },
-  {
-    slug: "smart-lock",
-    title: "Smart-Lock Door",
-    summary: "An ESP32 door lock with password access, presence detection and remote unlock from a web dashboard.",
-    category: "Robotics & IoT",
-    status: "Completed",
-    year: "2025",
-    timeline: "2025",
-    start: "2025-01",
-    end: "2025-12",
-    role: "Project lead",
-    context: "Embedded system",
-    stack: ["ESP32", "C/C++", "MQTT", "Blynk", "Wokwi"],
-    links: [{ label: "Simulation", href: "https://wokwi.com/projects/449679932330601473" }],
-    image: {
-      src: "/images/smart-lock.webp",
-      alt: "Circuit diagram: an ESP32 wired to a 4×4 keypad, LCD, PIR sensor, ultrasonic sensor, servo, buzzer and LED on a breadboard.",
-      caption: "The circuit in the Wokwi simulator: keypad and LCD for entry, PIR and ultrasonic sensors for presence, a servo for the latch.",
-      width: 1239,
-      height: 894,
-    },
-    overview: [
-      "A smart door lock that combines automated locking, password access with multiple stored credentials, and human presence detection.",
-    ],
-    highlights: [
-      "Keypad entry with LCD feedback; a servo drives the latch.",
-      "Up to five access passwords can be managed.",
-      "The door can be unlocked remotely from the web interface.",
-      "Real-time view of door status, access events and outside conditions.",
+    versions: [
+      {
+        id: "line-follower",
+        name: { en: "Line follower", id: "Pengikut garis" },
+        summary: {
+          en: "Follows a line with three TCRT5000 sensors and weighs its load with an HX711 load cell. Runs on a 3S pack.",
+          id: "Mengikuti garis dengan tiga sensor TCRT5000 dan menimbang muatan dengan load cell HX711. Memakai baterai 3S.",
+        },
+        schematic: {
+          src: "/images/mini-agv-line-follower.webp",
+          alt: {
+            en: "KiCad schematic of the line-follower Mini AGV in labelled blocks: 3S battery and BMS, LM2596 5 V regulator, ESP32, TB6612FNG with two gear motors, three TCRT5000 sensors, HX711 load cell, LDR module, buzzer, LED and I2C LCD.",
+            id: "Skema KiCad Mini AGV pengikut garis per blok berlabel: baterai 3S dan BMS, regulator 5 V LM2596, ESP32, TB6612FNG dengan dua motor gearbox, tiga sensor TCRT5000, load cell HX711, modul LDR, buzzer, LED, dan LCD I2C.",
+          },
+          width: 2339,
+          height: 1654,
+        },
+        parts: [
+          { group: "power", refs: "BT1–BT3", part: "3.7 V Li-ion cell ×3", role: { en: "Battery pack, three cells in series (3S)", id: "Paket baterai, tiga sel seri (3S)" } },
+          { group: "power", refs: "U7", part: "BMS 3S", role: { en: "Charge and discharge protection for the pack", id: "Proteksi pengisian dan pengosongan baterai" } },
+          { group: "power", refs: "U8, L1, 1N5824, C_IN1, C_OUT1", part: "LM2596S-5 buck regulator", role: { en: "5 V supply: 33 µH inductor, 1N5824 Schottky, 680 µF in, 220 µF out", id: "Catu 5 V: induktor 33 µH, Schottky 1N5824, 680 µF masuk, 220 µF keluar" } },
+          { group: "controller", refs: "U1", part: "ESP32-DevKitC-32D", role: { en: "Runs the firmware and the MQTT link to the dashboard", id: "Menjalankan firmware dan koneksi MQTT ke dashboard" } },
+          { group: "drive", refs: "U6", part: "TB6612FNG", role: { en: "Dual H-bridge for the two drive motors", id: "H-bridge ganda untuk dua motor penggerak" } },
+          { group: "drive", refs: "M1, M2", part: "25GA310 DC gear motor ×2", role: { en: "Left and right drive wheels", id: "Roda penggerak kiri dan kanan" } },
+          { group: "sensing", refs: "U5, U9, U10", part: "TCRT5000 reflective sensor ×3", role: { en: "Reads the line; each with a 220 Ω LED resistor and a 10 kΩ pull-up", id: "Membaca garis; masing-masing dengan resistor LED 220 Ω dan pull-up 10 kΩ" } },
+          { group: "sensing", refs: "U2, LC1", part: "HX711 with 4-wire load cell", role: { en: "Weighs the payload", id: "Menimbang muatan" } },
+          { group: "sensing", refs: "Q1, R5–R8, C1–C4", part: "SS8550, 20 kΩ, 8.2 kΩ, 100 Ω ×2, 10 µF ×2, 0.1 µF ×2", role: { en: "Analog supply and input filter for the HX711", id: "Catu analog dan filter masukan untuk HX711" } },
+          { group: "sensing", refs: "U3", part: "LDR module", role: { en: "Light level", id: "Intensitas cahaya" } },
+          { group: "interface", refs: "U4", part: "LCD 16×2 I2C", role: { en: "Status on the vehicle", id: "Status di kendaraan" } },
+          { group: "interface", refs: "BZ1", part: "Buzzer", role: { en: "Audible alerts", id: "Peringatan suara" } },
+          { group: "interface", refs: "D1, R4", part: "LED with 220 Ω resistor", role: { en: "Status light", id: "Lampu status" } },
+        ],
+      },
+      {
+        id: "remote-control",
+        name: { en: "Remote control", id: "Kendali jarak jauh" },
+        summary: {
+          en: "Driven like an RC car from a web dashboard on a phone or laptop. Four TT motors on two TB6612FNG drivers, with LM393 encoders on the left and right. Runs on a 2S pack.",
+          id: "Dikendalikan seperti mobil RC lewat dashboard web di HP atau laptop. Empat motor TT pada dua driver TB6612FNG, dengan encoder LM393 di kiri dan kanan. Memakai baterai 2S.",
+        },
+        schematic: {
+          src: "/images/mini-agv-rc.webp",
+          alt: {
+            en: "KiCad schematic of the remote-control Mini AGV: 2S battery with on/off switch, LM2596 5 V regulator, ESP32, two TB6612FNG drivers with four TT motors, two LM393 encoder modules and an I2C LCD.",
+            id: "Skema KiCad Mini AGV kendali jarak jauh: baterai 2S dengan saklar, regulator 5 V LM2596, ESP32, dua driver TB6612FNG dengan empat motor TT, dua modul encoder LM393, dan LCD I2C.",
+          },
+          width: 1500,
+          height: 848,
+        },
+        parts: [
+          { group: "power", refs: "BT1, BT2", part: "3.7 V Li-ion cell ×2", role: { en: "7.4 V pack, two cells in series (2S)", id: "Baterai 7,4 V, dua sel seri (2S)" } },
+          { group: "power", refs: "SW1", part: "On/off switch", role: { en: "Main power switch", id: "Saklar daya utama" } },
+          { group: "power", refs: "U8, L1, 1N5824, C_IN1, C_OUT1", part: "LM2596S-5 buck regulator", role: { en: "5 V supply: 33 µH inductor, 1N5824 Schottky, 680 µF in, 220 µF out", id: "Catu 5 V: induktor 33 µH, Schottky 1N5824, 680 µF masuk, 220 µF keluar" } },
+          { group: "controller", refs: "U1", part: "ESP32-DevKitC-32D", role: { en: "Takes drive commands from the dashboard", id: "Menerima perintah gerak dari dashboard" } },
+          { group: "drive", refs: "U6, U3", part: "TB6612FNG ×2", role: { en: "U6 drives M1 and M2, U3 drives M3 and M4", id: "U6 menggerakkan M1 dan M2, U3 menggerakkan M3 dan M4" } },
+          { group: "drive", refs: "M1–M4", part: "TT motor 3–6 V, 1:48 ×4", role: { en: "Four-wheel drive", id: "Penggerak empat roda" } },
+          { group: "sensing", refs: "U5, U9", part: "LM393 encoder module ×2", role: { en: "Wheel speed, left and right", id: "Kecepatan roda kiri dan kanan" } },
+          { group: "interface", refs: "U4", part: "LCD 16×2 I2C", role: { en: "Status on the vehicle", id: "Status di kendaraan" } },
+        ],
+      },
     ],
   },
 ];

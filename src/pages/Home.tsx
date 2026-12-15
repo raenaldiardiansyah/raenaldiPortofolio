@@ -2,9 +2,10 @@ import { useEffect, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Download, Mail } from "lucide-react";
 import { projectsIn } from "../data/projects.id";
-import { about, CV, EMAIL, experience, GITHUB, intro, LINKEDIN, NAME, PLACE, skills } from "../data/profile";
+import { about, EMAIL, experience, GITHUB, intro, LINKEDIN, NAME, PLACE, skills } from "../data/profile";
 import { buttonLook, ExternalLink, SiteLayout, StatusTag } from "../components/site-layout";
 import { RobotPanel } from "../components/robot-panel";
+import { CvDialog } from "../components/cv-dialog";
 import { WorkList } from "../components/work-list";
 import { Button } from "../components/ui/button";
 import SyntraHero from "../components/ui/syntra-hero";
@@ -47,12 +48,12 @@ export default function Home() {
               <ArrowRight aria-hidden="true" />
             </a>
           </Button>
-          <Button asChild variant="outline" className={buttonLook.outline}>
-            <a href={CV[lang]} download>
+          <CvDialog>
+            <Button variant="outline" className={buttonLook.outline}>
               <Download aria-hidden="true" />
               {t("Download CV", "Unduh CV")}
-            </a>
-          </Button>
+            </Button>
+          </CvDialog>
         </div>
       </SyntraHero>
 

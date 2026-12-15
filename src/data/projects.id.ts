@@ -70,9 +70,9 @@ export const indonesian: Record<string, ProjectText> = {
     ],
   },
   gizantara: {
-    summary: "Jejak audit berbasis blockchain untuk program Makan Bergizi Gratis, dibuat untuk GEMASTIK 2026.",
+    summary: "Jejak audit berbasis blockchain untuk program Makan Bergizi Gratis, dibuat untuk GEMASTIK 2026 dan masuk 5 besar seleksi internal Telkom University.",
     role: "Pengembangan full-stack",
-    context: "GEMASTIK 2026, divisi pengembangan perangkat lunak, tim bertiga",
+    context: "GEMASTIK 2026, divisi pengembangan perangkat lunak, tim bertiga; 5 besar seleksi internal Telkom University",
     image: {
       alt: "Landing page Gizantara: bilah navigasi gelap berisi Home, Workflow, Security, Roles, dan Portal, serta bagian berjudul 5 fase operasional dari verifikasi dokumen sampai ulasan guru.",
       caption: "Landing page: lima fase operasional, masing-masing dikunci oleh satu bukti terdokumentasi.",
@@ -125,19 +125,6 @@ export const indonesian: Record<string, ProjectText> = {
       "Berjalan di domain sendiri: backend di VPS dengan Docker Compose dan Nginx, frontend web di Vercel.",
     ],
   },
-  "ec-tracker": {
-    summary: "Peta dan telemetri real-time untuk mobil listrik: posisi, kecepatan, dan baterai lewat MQTT.",
-    role: "Desain dan pengembangan",
-    context: "Pemantauan IoT",
-    overview: [
-      "Halaman pemantauan untuk mobil listrik. Kendaraan mengirim posisi, kecepatan, dan level baterai lewat MQTT, lalu aplikasi web menampilkannya langsung di peta dengan panel samping untuk pembacaan terkini.",
-    ],
-    highlights: [
-      "Posisi langsung di peta Leaflet dengan pembacaan kecepatan dan baterai.",
-      "MQTT lewat WebSocket, sehingga browser berlangganan langsung ke broker.",
-      "Halaman simulator MQTT bawaan untuk menguji dashboard tanpa kendaraan.",
-    ],
-  },
   "bojong-travel": {
     summary: "Jadwal bus, simulasi rute di peta satelit, dan panduan makanan serta tempat berdasarkan lokasi.",
     role: "Ketua proyek",
@@ -156,8 +143,9 @@ export const indonesian: Record<string, ProjectText> = {
     ],
   },
   "agv-line-follower": {
-    title: "AGV Pengikut Garis",
-    summary: "Automated guided vehicle ringkas yang membawa beban sampai 5 kg, dengan dashboard web untuk pemantauan langsung.",
+    title: "Mini AGV",
+    summary:
+      "Automated guided vehicle ringkas dalam dua versi: satu mengikuti garis dan membawa beban sampai 5 kg, satu lagi dikendalikan seperti mobil RC lewat dashboard web di HP atau laptop.",
     role: "Ketua proyek",
     context: "Perangkat keras dan web",
     image: {
@@ -167,31 +155,13 @@ export const indonesian: Record<string, ProjectText> = {
     overview: [
       "Automated guided vehicle ringkas yang dirancang untuk mengangkut muatan sampai 5 kg, dengan penekanan pada kestabilan mekanis, efisiensi ruang, dan operasi yang andal.",
       "Dashboard menampilkan level baterai, status sistem, dan muatan secara real-time. Operasinya sebagian besar otomatis, jadi interaksi terbatas pada memantau serta menjalankan atau menghentikan kendaraan.",
+      "Versi kedua adalah mobil empat roda yang dikendalikan seperti mobil RC, tetapi remotenya berupa dashboard web yang berjalan di HP atau laptop.",
     ],
     highlights: [
-      "Firmware pengikut garis yang menggerakkan dua driver motor TB6612FNG.",
+      "Firmware pengikut garis di ESP32 dengan driver motor TB6612FNG; versi RC memakai dua driver untuk empat motor.",
       "Load cell HX711 untuk berat muatan dan LCD I2C di kendaraan.",
       "PCB khusus yang dirancang di KiCad.",
       "Dashboard web yang terhubung ke kendaraan lewat broker MQTT.",
-    ],
-  },
-  "smart-lock": {
-    title: "Pintu Smart-Lock",
-    summary: "Kunci pintu ESP32 dengan akses password, deteksi kehadiran, dan buka kunci jarak jauh dari dashboard web.",
-    role: "Ketua proyek",
-    context: "Sistem embedded",
-    image: {
-      alt: "Diagram rangkaian: ESP32 terhubung ke keypad 4×4, LCD, sensor PIR, sensor ultrasonik, servo, buzzer, dan LED di breadboard.",
-      caption: "Rangkaian di simulator Wokwi: keypad dan LCD untuk masuk, sensor PIR dan ultrasonik untuk kehadiran, servo untuk pengunci.",
-    },
-    overview: [
-      "Kunci pintu pintar yang menggabungkan penguncian otomatis, akses password dengan beberapa kredensial tersimpan, dan deteksi kehadiran manusia.",
-    ],
-    highlights: [
-      "Masuk lewat keypad dengan umpan balik LCD; servo menggerakkan pengunci.",
-      "Bisa mengelola sampai lima password akses.",
-      "Pintu bisa dibuka dari jauh lewat antarmuka web.",
-      "Tampilan real-time untuk status pintu, riwayat akses, dan kondisi di luar.",
     ],
   },
 };
@@ -200,7 +170,6 @@ const LINKS: Record<string, string> = {
   "Live site": "Situs",
   Source: "Kode sumber",
   "Dashboard source": "Kode dashboard",
-  Simulation: "Simulasi",
 };
 const DATES: Record<string, string> = { May: "Mei", Aug: "Agu", Oct: "Okt", Dec: "Des", now: "sekarang" };
 const date = (text: string) => text.replace(/\b(May|Aug|Oct|Dec|now)\b/g, (m) => DATES[m]);

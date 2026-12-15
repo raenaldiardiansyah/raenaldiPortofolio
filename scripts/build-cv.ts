@@ -79,6 +79,8 @@ for (const lang of ["en", "id"] as const) {
   execFileSync(CHROME, ["--headless", `--user-data-dir=${join(temp, "profile")}`, "--no-pdf-header-footer", `--print-to-pdf=${pdf}`, pathToFileURL(html).href], { stdio: "ignore" });
   console.log(pdf);
 }
+// Page images and sizes for the download dialog's preview (needs Python with PyMuPDF and Pillow).
+execFileSync("python", ["-W", "ignore", "scripts/cv-preview.py", ...(["en", "id"] as const).map((l) => `${l}=public${CV[l]}`)], { stdio: "inherit" });
 try {
   rmSync(temp, { recursive: true, force: true, maxRetries: 5 });
 } catch {

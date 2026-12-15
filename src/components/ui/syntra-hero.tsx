@@ -1270,11 +1270,11 @@ const CoreVisual = ({ skillsTarget }: { skillsTarget: string }) => {
   return (
     <LazyMotion features={domAnimation}>
       <>
-        {/* Fades and scales in with CSS (n3-enter), from the first paint rather than after hydration. */}
+        {/* Fades and scales in with CSS (n3-enter), from the first paint rather than after hydration. Hidden on phones: it pushed the work section a screen further down. */}
         <div
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className='n3-enter @container relative -my-[6%] -ml-[12.5%] aspect-square w-[125%] max-w-none md:mx-auto md:my-0 md:w-full md:max-w-[52.5rem] lg:mx-auto lg:-my-[4%] lg:w-[min(104%,calc(100svh-2rem))] lg:max-w-none'
+          className='n3-enter @container relative hidden md:block -my-[6%] -ml-[12.5%] aspect-square w-[125%] max-w-none md:mx-auto md:my-0 md:w-full md:max-w-[52.5rem] lg:mx-auto lg:-my-[4%] lg:w-[min(104%,calc(100svh-2rem))] lg:max-w-none'
         >
           <div className='absolute inset-0'>
             <m.div style={{ opacity: shadowOpacity }} className='absolute inset-0'>

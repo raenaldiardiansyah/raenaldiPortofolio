@@ -20,9 +20,8 @@ export interface Project {
   stack: string[];
   links: { label: string; href: string }[];
   image?: { src: string; alt: string; caption: string; width: number; height: number };
-  /** A 3D model shown on a turntable. `src` is an .obj with an .mtl of the same name beside it.
-   * `navigation` adds a second view beside the hardware: the robot's navigation loop, simulated. */
-  model?: { src: string; label: string; caption: string; navigation?: boolean };
+  /** Shows the robot in 3D (components/robot-views.tsx); `label` describes it for screen readers. */
+  model?: { label: string };
   overview: string[];
   highlights: string[];
   log?: { date: string; text: string }[];
@@ -46,10 +45,7 @@ export const projects: Project[] = [
     stack: ["ROS 2 Jazzy", "Nav2", "SLAM Toolbox", "Jetson Orin Nano", "STM32F407", "FreeRTOS", "RPLIDAR", "KiCad", "C", "Python"],
     links: [{ label: "Source", href: `${GH}/AMR` }],
     model: {
-      src: "/models/amr.obj",
       label: "3D model of the robot: an orange and black base with four wheels, a grey mast braced by two struts, and a Kinect sensor at the top",
-      caption: "The large chassis, from the simulation model. Drag to turn it.",
-      navigation: true,
     },
     image: {
       src: "/images/amr-map.webp",
@@ -349,14 +345,3 @@ export const projects: Project[] = [
 ];
 
 export const categories: ProjectCategory[] = ["Robotics & IoT", "Web"];
-
-export function getProject(slug: string) {
-  const index = projects.findIndex((p) => p.slug === slug);
-  if (index === -1) return undefined;
-  return {
-    project: projects[index],
-    number: index + 1,
-    previous: projects[index - 1],
-    next: projects[index + 1],
-  };
-}

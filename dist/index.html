@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Portfolio of Raenaldi Ardiansyah Sidik, computer engineering student at Telkom University who builds websites, robots and the circuit boards inside them." />
     <meta name="author" content="Raenaldi Ardiansyah Sidik" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,8 +17,8 @@
       /* Splash: the name rises in the site's own type, holds while the app loads, then flies into the header (window.__splashReady). */
       html.sp-on { overflow: hidden; }
       html.sp-logo header [data-wordmark] { visibility: hidden; }
-      #splash { position: fixed; inset: 0; z-index: 100; pointer-events: none; color: #e4e0d6; font-family: "IBM Plex Mono", ui-monospace, monospace; }
-      #splash .sp-veil { position: absolute; inset: 0; background: #0c0e0d; pointer-events: auto; }
+      #splash { position: fixed; inset: 0; z-index: 100; pointer-events: none; color: #16181d; font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; }
+      #splash .sp-veil { position: absolute; inset: 0; background: #fff; pointer-events: auto; }
       /* Same face, weight, tracking and line height as the header wordmark, so one scale lands it there. */
       #splash .sp-word { position: fixed; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap;
         font: 600 min(11vw, 96px)/1 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
@@ -25,27 +26,27 @@
       #splash .sp-ch { display: inline-block; transform: translateY(1.15em); }
       #splash.go .sp-ch { animation: sp-rise 0.85s cubic-bezier(.22,1,.36,1) var(--d) forwards; }
       @keyframes sp-rise { to { transform: none; } }
-      #splash .sp-line { position: absolute; left: 0; right: 0; bottom: -.22em; height: max(2px, .025em); background: #c5cf8a;
+      #splash .sp-line { position: absolute; left: 0; right: 0; bottom: -.22em; height: max(2px, .025em); background: #2268c3;
         transform: scaleX(0); transform-origin: 0 50%; }
       #splash.go .sp-line { animation: sp-grow .6s cubic-bezier(.65,0,.35,1) 1.19s forwards; }
       @keyframes sp-grow { to { transform: none; } }
       #splash .sp-label { position: fixed; left: 0; right: 0; top: calc(50% + min(9vw, 80px)); margin: 0; text-align: center;
-        font-size: 11px; letter-spacing: .24em; color: #8b8f87; opacity: 0; }
+        font-size: 14px; color: #5e636e; opacity: 0; }
       #splash.go .sp-label { animation: sp-fade .4s ease 1.44s forwards; }
       @keyframes sp-fade { to { opacity: 1; } }
       @media (prefers-reduced-motion: reduce) {
         #splash *, #splash { animation-duration: 1ms !important; animation-delay: 0s !important; }
       }
     </style>
-    <script type="module" crossorigin src="/assets/index-DIP-9hW9.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-C0guyM2c.css">
+    <script type="module" crossorigin src="/assets/index-adpuTw0q.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DpoePIko.css">
   </head>
   <body>
     <div id="splash" role="status" aria-live="polite">
-      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Loading the site</span>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" data-sp-status>Loading the site</span>
       <div class="sp-veil"></div>
       <span class="sp-word" aria-hidden="true"><span class="sp-mask"><span class="sp-ch" style="--d:0.000s">R</span><span class="sp-ch" style="--d:0.045s">a</span><span class="sp-ch" style="--d:0.090s">e</span><span class="sp-ch" style="--d:0.135s">n</span><span class="sp-ch" style="--d:0.180s">a</span><span class="sp-ch" style="--d:0.225s">l</span><span class="sp-ch" style="--d:0.270s">d</span><span class="sp-ch" style="--d:0.315s">i</span><span class="sp-ch" style="--d:0.360s">&nbsp;</span><span class="sp-ch" style="--d:0.405s">A</span><span class="sp-ch" style="--d:0.450s">.</span><span class="sp-ch" style="--d:0.495s">&nbsp;</span><span class="sp-ch" style="--d:0.540s">S</span><span class="sp-ch" style="--d:0.585s">.</span></span><span class="sp-line"></span></span>
-      <p class="sp-label">LOADING</p>
+      <p class="sp-label" aria-hidden="true">Loading</p>
     </div>
     <script>
       (function () {
@@ -53,6 +54,14 @@
         if (!el) return;
         var root = document.documentElement;
         root.classList.add("sp-on", "sp-logo");
+        // Same rule as src/lib/lang.tsx: the visitor's last choice, or else the browser's language.
+        var lang;
+        try { lang = localStorage.getItem("lang"); } catch (e) {}
+        if (lang ? lang === "id" : /^id/i.test(navigator.language)) {
+          root.lang = "id";
+          el.querySelector("[data-sp-status]").textContent = "Memuat situs";
+          el.querySelector(".sp-label").textContent = "Memuat";
+        }
         var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
         var word = el.querySelector(".sp-word"), veil = el.querySelector(".sp-veil");
         var EASE = "cubic-bezier(.22,1,.36,1)";

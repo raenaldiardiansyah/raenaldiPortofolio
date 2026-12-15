@@ -1,0 +1,231 @@
+// The projects in Indonesian, by slug. Only the prose is here; everything else (stack, links, dates, images) stays in
+// projects.ts. Lists keep the same order and length as the English ones; scripts/data.check.ts verifies that.
+import { projects, type Project } from "./projects.ts";
+import type { Lang } from "../lib/lang";
+
+interface ProjectText {
+  title?: string;
+  summary: string;
+  role: string;
+  context: string;
+  overview: string[];
+  highlights: string[];
+  log?: string[];
+  image?: { alt: string; caption: string };
+  model?: { label: string };
+}
+
+export const indonesian: Record<string, ProjectText> = {
+  amr: {
+    summary:
+      "Robot gudang yang memetakan ruangan dengan LiDAR 2D dan berjalan sendiri ke posisi rak. Sekarang sedang dipindahkan ke sasis yang lebih besar.",
+    role: "Firmware dan integrasi ROS 2",
+    context: "Proyek tim, Telkom University",
+    model: {
+      label:
+        "Model 3D robot: badan oranye dan hitam dengan empat roda, tiang abu-abu dengan dua penyangga, dan sensor Kinect di bagian atas",
+    },
+    image: {
+      alt: "Peta occupancy grid hitam putih yang menampilkan dua koridor panjang bertemu di sudut, dengan ruangan di satu sisinya.",
+      caption: "Occupancy grid koridor gedung, dibuat oleh SLAM LiDAR robot.",
+    },
+    overview: [
+      "Robot membangun peta occupancy di sekitarnya dengan LiDAR 2D, menentukan posisinya dengan menggabungkan encoder roda, IMU, dan odometri laser lewat EKF, lalu bernavigasi ke tujuan dengan Nav2. STM32F407 menjalankan loop kendali motor dan berkomunikasi lewat UART dengan otak robot, yaitu Jetson Orin Nano Developer Kit yang menjalankan ROS 2. Panel kontrol web memungkinkan operator mengirim robot ke rak dari perangkat mana pun di jaringan.",
+      "Navigation stack-nya pertama kali dibangun tim pada prototipe kecil. Bagian saya adalah memindahkannya ke robot yang lebih besar: roda dan gearing baru, driver motor berarus lebih tinggi, serta perubahan firmware dan bridge yang dibutuhkan perangkat keras baru.",
+    ],
+    highlights: [
+      "Menurunkan ulang model robot untuk sasis baru (roda 150 mm, wheelbase 456 mm, 2400 tick encoder per putaran) dan menulis kalkulator gain PI untuk konstanta barunya.",
+      "Menulis ulang tahap keluaran motor untuk dua driver BTS7960 di TIM8 (empat kanal PWM).",
+      "Perbaikan firmware: penerimaan UART pulih setelah overrun, dan watchdog disegarkan selama IMU diinisialisasi.",
+      "Menambahkan timeout /cmd_vel pada serial bridge supaya robot berhenti saat perintah tidak lagi masuk.",
+      "Menyiapkan kerangka paket vision untuk Kinect v1 dengan deteksi YOLO11n dan marker AprilTag.",
+    ],
+    log: [
+      "Serial bridge menskalakan kecepatan linear dan angular untuk firmware open-loop; teleop dibatasi 0,45 m/s.",
+      "Kerangka paket vision: Kinect v1, YOLO11n, AprilTag.",
+      "Firmware dipindahkan ke basis robot besar; keluaran motor untuk 2× BTS7960.",
+      "Pemulihan UART RX setelah overrun; watchdog disegarkan saat inisialisasi IMU.",
+      "Ukuran sasis baru: roda 150 mm, wheelbase 456 mm, 2400 tick/putaran.",
+    ],
+  },
+  "kai-rams": {
+    summary:
+      "Dashboard pemeliharaan prediktif untuk armada kereta: alarm, skor kesehatan, dan telemetri dalam satu tampilan operator.",
+    role: "Pengembangan frontend",
+    context: "Tantangan KAI, proyek tim",
+    image: {
+      alt: "Dashboard operasional KAI RAMS: deretan gerbong dengan penanda alarm, ringkasan prioritas dengan skor risiko 94 dari 100 untuk sistem rem, peta prioritas armada, jumlah armada, grafik alarm, dan insight prediktif dengan rekomendasi.",
+      caption: "Dashboard operasional dengan data demo: insight prioritas dengan skor risiko, peta armada, alarm, dan insight prediktif.",
+    },
+    overview: [
+      "RAMS (Rail Assets Monitoring System) mengumpulkan data sensor dari rangkaian kereta. Dashboard ini adalah bagian yang dilihat orang. Operator membuka halaman ringkasan untuk melihat apa yang perlu ditangani lebih dulu: alarm aktif, rangkaian dengan skor kesehatan rendah, dan tindakan yang disarankan. Teknisi membuka satu gerbong untuk memeriksa telemetri BP/BC terhadap ambang batasnya.",
+    ],
+    highlights: [
+      "Halaman ringkasan menampilkan rangkaian yang perlu ditangani lebih dulu: skor risiko 0–100 beserta buktinya (deviasi tekanan rem, jeda respons katup, kemungkinan bocor), dengan tombol untuk membuka insight, meninjau bukti, atau membuat perintah kerja.",
+      "Peta prioritas armada, grafik alarm, dan insight prediktif buatan LLM dengan saran pemeriksaan, di samping jumlah armada aktif, gerbong online, dan kesehatan keseluruhan.",
+      "Layar untuk ringkasan, pusat alarm, pemantauan langsung, detail rangkaian dan gerbong, pemeliharaan prediktif, perintah kerja, dan laporan.",
+      "Lapisan layanan yang berpindah antara data dummy dan API backend lewat satu environment flag, sehingga antarmuka bisa dibangun sebelum API-nya ada.",
+      "Peta armada dengan MapLibre GL dan grafik tren dengan Recharts, responsif sampai ukuran ponsel.",
+      "Login memakai layanan autentikasi FastAPI di PostgreSQL, dengan access dan refresh token serta hashing password Argon2.",
+    ],
+  },
+  gizantara: {
+    summary: "Jejak audit berbasis blockchain untuk program Makan Bergizi Gratis, dibuat untuk GEMASTIK 2026.",
+    role: "Pengembangan full-stack",
+    context: "GEMASTIK 2026, divisi pengembangan perangkat lunak, tim bertiga",
+    image: {
+      alt: "Landing page Gizantara: bilah navigasi gelap berisi Home, Workflow, Security, Roles, dan Portal, serta bagian berjudul 5 fase operasional dari verifikasi dokumen sampai ulasan guru.",
+      caption: "Landing page: lima fase operasional, masing-masing dikunci oleh satu bukti terdokumentasi.",
+    },
+    overview: [
+      "Program Makan Bergizi Gratis mengalirkan anggaran yang sangat besar lewat ribuan unit dapur, dan penggelembungan harga pemasok adalah risiko yang sudah dikenal. Gizantara (awalnya bernama B.O.G.A, Blockchain Operasional Gizi Akuntabel) mencatat verifikasi pemasok, pembayaran, dan pengiriman, sehingga setiap langkah bisa diaudit oleh orang yang tidak perlu mempercayai pihak sebelumnya.",
+    ],
+    highlights: [
+      "Portal terpisah untuk tiap peran: dashboard auditor pemerintah, verifikasi pemasok, verifikasi pembayaran, pemantauan distribusi, audit makanan, dan umpan balik dari sekolah.",
+      "Smart contract registri vendor (Solidity, OpenZeppelin) yang di-deploy dengan Hardhat dan dipanggil dari API Express lewat ethers.js.",
+      "Pemantauan pengiriman di peta, pemindaian QR code, dan dashboard reputasi pemasok.",
+      "Satu monorepo Turborepo untuk aplikasi web, API, kontrak, dan layanan Python kecil.",
+    ],
+  },
+  tautin: {
+    summary: "Prototipe jejaring profesional yang disusun di sekitar proyek, dengan bukti pada setiap kontribusi.",
+    role: "Desain produk dan frontend",
+    context: "Lomba BRIN",
+    image: {
+      alt: "Landing page TautIn: judul 'Bangun identitas profesional dari pekerjaan nyata', dua tombol, dan lima map berlabel Project, Contribution, Evidence, Matching, dan Collaboration.",
+      caption: "Landing page: proyek, kontribusi, bukti, pencocokan, dan kolaborasi dalam satu alur.",
+    },
+    overview: [
+      "TautIn adalah jejaring yang disusun menurut proyek, bukan jabatan. Orang menunjukkan apa yang mereka kerjakan, melampirkan buktinya, dan menemukan kolaborator lewat pencocokan yang bisa mereka periksa sendiri.",
+    ],
+    highlights: [
+      "Satu pusat AI yang bisa dibuka dari proyek, profil, atau organisasi: pencocokan kolaborasi, pemeriksa kebaruan, celah riset, dan rekomendasi pendanaan.",
+      "Setiap hasil AI menampilkan alasan, bukti, tingkat keyakinan, kekurangan data, dan batasannya. Klaim tanpa bukti tidak pernah bisa ditandai terverifikasi.",
+      "Paket Gratis, Pro, dan Organisasi disimulasikan di prototipe, dengan pemberitahuan batas dan ajakan upgrade, bukan halaman mati.",
+      "Monorepo dengan frontend Next.js, API terpisah, dan kontrak tipe bersama.",
+    ],
+  },
+  "rw25-cimahi": {
+    summary:
+      "Layanan kependudukan untuk RW 25 Pharmindo di Cimahi Selatan: warga mendaftar, mengecek bantuan sosial, kelayakan pemilu, dan jadwal, sementara pengurus mengelola datanya.",
+    role: "Pengembangan full-stack",
+    context: "Program pengabdian masyarakat, proyek tim",
+    image: {
+      alt: "Tampilan ponsel halaman awal RW 25 Pharmindo: logo RW 25 Pharmindo, judul Manajemen Kependudukan RW 25 Pharmindo, ilustrasi bangunan setempat, serta tombol masuk dan daftar akun warga.",
+      caption: "Halaman awal di ponsel: masuk, atau daftar akun warga yang diverifikasi dulu sebelum aktif.",
+    },
+    overview: [
+      "Dibuat sebagai proyek pengabdian masyarakat (Abdimas) untuk RW 25 di Cimahi. Pengurus mengelola data warga, kartu keluarga, mutasi masuk dan keluar, bantuan sosial, kegiatan, dan permohonan dokumen. Warga mendapat portal sendiri untuk layanan, jadwal, dan menyampaikan aspirasi.",
+    ],
+    highlights: [
+      "Area admin yang mencakup data warga, kartu keluarga, mutasi, bantuan sosial, data pemilu, kegiatan, permohonan, laporan, dan hak akses.",
+      "Portal warga: mendaftar, menunggu verifikasi, lalu mengelola data keluarga, mengajukan layanan, dan mengikuti jadwal.",
+      "API Hono dengan kontrak Zod yang dipakai bersama frontend dan backend, serta ekspor PDF dan Excel untuk laporan.",
+      "Autentikasi dengan better-auth dan Drizzle di Postgres serverless.",
+      "Berjalan di domain sendiri: backend di VPS dengan Docker Compose dan Nginx, frontend web di Vercel.",
+    ],
+  },
+  "ec-tracker": {
+    summary: "Peta dan telemetri real-time untuk mobil listrik: posisi, kecepatan, dan baterai lewat MQTT.",
+    role: "Desain dan pengembangan",
+    context: "Pemantauan IoT",
+    overview: [
+      "Halaman pemantauan untuk mobil listrik. Kendaraan mengirim posisi, kecepatan, dan level baterai lewat MQTT, lalu aplikasi web menampilkannya langsung di peta dengan panel samping untuk pembacaan terkini.",
+    ],
+    highlights: [
+      "Posisi langsung di peta Leaflet dengan pembacaan kecepatan dan baterai.",
+      "MQTT lewat WebSocket, sehingga browser berlangganan langsung ke broker.",
+      "Halaman simulator MQTT bawaan untuk menguji dashboard tanpa kendaraan.",
+    ],
+  },
+  "bojong-travel": {
+    summary: "Jadwal bus, simulasi rute di peta satelit, dan panduan makanan serta tempat berdasarkan lokasi.",
+    role: "Ketua proyek",
+    context: "Aplikasi web",
+    image: {
+      alt: "Halaman peta Bojongsoang Travel: panel samping dengan pencarian rute dan simulasi pelacakan langsung, peta OpenStreetMap wilayah tersebut, dan panel obrolan BojongBot dengan saran wisata, makanan, dan transportasi.",
+      caption: "Peta rute dengan simulasi pelacakan langsung, dan BojongBot menjawab pertanyaan tentang makanan, tempat, dan transportasi.",
+    },
+    overview: [
+      "Platform jadwal bus dengan simulasi peta satelit interaktif dan chatbot berbasis lokasi untuk rekomendasi kuliner dan wisata.",
+    ],
+    highlights: [
+      "Data rute, simulasi kedatangan, dan peta satelit dalam satu tampilan, dikelompokkan supaya posisi bus dan tempat menarik di sekitarnya cepat terbaca.",
+      "Pengguna bisa menyimulasikan kedatangan bus dan menjelajahi rute secara interaktif.",
+      "Chatbot berbasis aturan yang merekomendasikan makanan dan tempat dari lokasi pengguna saat ini dengan masukan minimal.",
+    ],
+  },
+  "agv-line-follower": {
+    title: "AGV Pengikut Garis",
+    summary: "Automated guided vehicle ringkas yang membawa beban sampai 5 kg, dengan dashboard web untuk pemantauan langsung.",
+    role: "Ketua proyek",
+    context: "Perangkat keras dan web",
+    image: {
+      alt: "Dashboard pemantauan gelap dengan pengukur berat muatan dan intensitas cahaya, indikator level baterai, dan tombol mulai.",
+      caption: "Dashboard pemantauan: berat muatan, intensitas cahaya, baterai, dan kendali mesin lewat MQTT.",
+    },
+    overview: [
+      "Automated guided vehicle ringkas yang dirancang untuk mengangkut muatan sampai 5 kg, dengan penekanan pada kestabilan mekanis, efisiensi ruang, dan operasi yang andal.",
+      "Dashboard menampilkan level baterai, status sistem, dan muatan secara real-time. Operasinya sebagian besar otomatis, jadi interaksi terbatas pada memantau serta menjalankan atau menghentikan kendaraan.",
+    ],
+    highlights: [
+      "Firmware pengikut garis yang menggerakkan dua driver motor TB6612FNG.",
+      "Load cell HX711 untuk berat muatan dan LCD I2C di kendaraan.",
+      "PCB khusus yang dirancang di KiCad.",
+      "Dashboard web yang terhubung ke kendaraan lewat broker MQTT.",
+    ],
+  },
+  "smart-lock": {
+    title: "Pintu Smart-Lock",
+    summary: "Kunci pintu ESP32 dengan akses password, deteksi kehadiran, dan buka kunci jarak jauh dari dashboard web.",
+    role: "Ketua proyek",
+    context: "Sistem embedded",
+    image: {
+      alt: "Diagram rangkaian: ESP32 terhubung ke keypad 4×4, LCD, sensor PIR, sensor ultrasonik, servo, buzzer, dan LED di breadboard.",
+      caption: "Rangkaian di simulator Wokwi: keypad dan LCD untuk masuk, sensor PIR dan ultrasonik untuk kehadiran, servo untuk pengunci.",
+    },
+    overview: [
+      "Kunci pintu pintar yang menggabungkan penguncian otomatis, akses password dengan beberapa kredensial tersimpan, dan deteksi kehadiran manusia.",
+    ],
+    highlights: [
+      "Masuk lewat keypad dengan umpan balik LCD; servo menggerakkan pengunci.",
+      "Bisa mengelola sampai lima password akses.",
+      "Pintu bisa dibuka dari jauh lewat antarmuka web.",
+      "Tampilan real-time untuk status pintu, riwayat akses, dan kondisi di luar.",
+    ],
+  },
+};
+
+const LINKS: Record<string, string> = {
+  "Live site": "Situs",
+  Source: "Kode sumber",
+  "Dashboard source": "Kode dashboard",
+  Simulation: "Simulasi",
+};
+const DATES: Record<string, string> = { May: "Mei", Aug: "Agu", Oct: "Okt", Dec: "Des", now: "sekarang" };
+const date = (text: string) => text.replace(/\b(May|Aug|Oct|Dec|now)\b/g, (m) => DATES[m]);
+
+// Same order and slugs as `projects`. A project without a translation yet shows in English.
+const inIndonesian: Project[] = projects.map((p) => {
+  const { log, image, model, ...text }: Partial<ProjectText> = indonesian[p.slug] ?? {};
+  return {
+    ...p,
+    ...text,
+    timeline: date(p.timeline),
+    links: p.links.map((l) => ({ ...l, label: LINKS[l.label] ?? l.label })),
+    image: p.image && { ...p.image, ...image },
+    model: p.model && { ...p.model, ...model },
+    log: p.log?.map((entry, i) => ({ date: date(entry.date), text: log?.[i] ?? entry.text })),
+  };
+});
+
+/** The projects in one language. `status` and `category` keep their English values: code compares them. */
+export const projectsIn = (lang: Lang) => (lang === "id" ? inIndonesian : projects);
+
+export const STATUS: Record<Project["status"], string> = {
+  "In development": "Dalam pengembangan",
+  Live: "Sudah online",
+  Prototype: "Prototipe",
+  Completed: "Selesai",
+};
+export const CATEGORY: Record<Project["category"], string> = { "Robotics & IoT": "Robotika & IoT", Web: "Web" };

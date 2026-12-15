@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import * as THREE from "three";
 import { cn } from "../../lib/utils";
+import { SceneSkeleton } from "./scene-skeleton";
 
 export interface SceneContext {
   scene: THREE.Scene;
@@ -17,6 +18,8 @@ export interface SceneHandle<Api = unknown> {
   update: (t: number, dt: number) => void;
   dispose?: () => void;
   api?: Api;
+  /** Settles once whatever the scene loads (a map, a model) is in, so the skeleton stays until then. */
+  ready?: Promise<unknown>;
 }
 
 export type SceneSetup<Api = unknown> = (ctx: SceneContext) => SceneHandle<Api>;
@@ -29,14 +32,16 @@ export function ThreeCanvas<Api>({
   setup,
   className = "",
   apiRef,
+  skeleton = <SceneSkeleton />,
 }: {
   setup: SceneSetup<Api>;
   className?: string;
   apiRef?: MutableRefObject<Api | null>;
+  /** Shown until the scene has loaded and drawn its first frame (or WebGL turns out to be missing). */
+  skeleton?: ReactNode;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const setupRef = useRef(setup);
-  // A soft placeholder until the first frame is drawn (or WebGL turns out to be missing).
   const [drawn, setDrawn] = useState(false);
 
   useEffect(() => {
@@ -68,6 +73,9 @@ export function ThreeCanvas<Api>({
 
     const handle = setupRef.current({ scene, camera, renderer, host, pointer, reduceMotion });
     if (apiRef) apiRef.current = handle.api ?? null;
+    let loaded = !handle.ready;
+    const settle = () => (loaded = true);
+    handle.ready?.then(settle, settle);
 
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = host;
@@ -104,7 +112,7 @@ export function ThreeCanvas<Api>({
       pointer.lerp(target, 1 - Math.exp(-dt * 4));
       handle.update(t, dt);
       renderer.render(scene, camera);
-      if (first) {
+      if (first && loaded) {
         first = false;
         setDrawn(true);
       }
@@ -141,9 +149,14 @@ export function ThreeCanvas<Api>({
     <div
       ref={hostRef}
       aria-hidden="true"
-      className={cn("relative [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full", className)}
+      // The canvas stays hidden behind the skeleton until the scene has loaded, then fades in.
+      className={cn(
+        "relative [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full [&>canvas]:transition-opacity [&>canvas]:duration-300",
+        !drawn && "[&>canvas]:opacity-0",
+        className,
+      )}
     >
-      {!drawn && <div className="absolute inset-0 animate-pulse bg-foreground/[0.04] motion-reduce:animate-none" />}
+      {!drawn && skeleton}
     </div>
   );
 }

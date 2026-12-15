@@ -1,47 +1,78 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
 import type { ProjectStatus } from "../data/projects";
-
-export const EMAIL = "raenaldi.ardiansyah30@gmail.com";
-export const GITHUB = "https://github.com/raenaldiardiansyah";
-export const LINKEDIN = "https://www.linkedin.com/in/raenaldi-ardiansyah/";
+import { STATUS } from "../data/projects.id";
+import { CV, EMAIL, GITHUB, LINKEDIN } from "../data/profile";
+import { useLang, type Lang } from "../lib/lang";
 
 const NAV = [
-  { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-  { id: "contact", label: "Contact" },
+  { id: "work", label: { en: "Work", id: "Karya" } },
+  { id: "about", label: { en: "About", id: "Tentang" } },
+  { id: "contact", label: { en: "Contact", id: "Kontak" } },
 ] as const;
 
 type SectionId = (typeof NAV)[number]["id"];
 
 /** Shared look for the site's two button kinds; pass to shadcn's Button through className. */
 export const buttonLook = {
-  solid: "h-11 rounded-none border-foreground bg-foreground px-5 text-background transition-opacity duration-150 hover:opacity-85",
-  outline: "h-11 rounded-none border-border px-5 transition-colors duration-150 hover:border-foreground",
+  solid: "h-11 rounded-none border-foreground bg-foreground px-5 text-background transition-colors duration-150 hover:border-signal hover:bg-signal",
+  outline: "h-11 rounded-none border-border bg-background px-5 transition-colors duration-150 hover:border-foreground",
 };
 
 export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  const { t } = useLang();
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
       {children}
       <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only">{t("(opens in a new tab)", "(terbuka di tab baru)")}</span>
     </a>
   );
 }
 
 // Status is always written out; the dot only adds emphasis for work in progress.
 export function StatusTag({ status }: { status: ProjectStatus }) {
+  const { t } = useLang();
   const active = status === "In development";
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap font-mono text-xs uppercase tracking-[0.08em]">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
       <span
         aria-hidden="true"
         className={`size-1.5 rounded-full ${active ? "bg-signal" : "border border-muted-foreground"}`}
       />
-      <span className={active ? "text-foreground" : "text-muted-foreground"}>{status}</span>
+      <span className={active ? "text-foreground" : "text-muted-foreground"}>{t(status, STATUS[status])}</span>
     </span>
+  );
+}
+
+const LANGS: { id: Lang; short: string; name: string }[] = [
+  { id: "id", short: "ID", name: "Bahasa Indonesia" },
+  { id: "en", short: "EN", name: "English" },
+];
+
+function LanguageSwitch() {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div role="group" aria-label={t("Language", "Bahasa")} className="flex">
+      {LANGS.map((l) => (
+        <button
+          key={l.id}
+          type="button"
+          lang={l.id}
+          aria-label={`${l.short}, ${l.name}`}
+          aria-pressed={lang === l.id}
+          onClick={() => setLang(l.id)}
+          className={`inline-flex h-11 min-w-10 cursor-pointer items-center justify-center text-sm transition-colors duration-150 ${
+            lang === l.id
+              ? "font-medium underline decoration-signal decoration-2 underline-offset-[6px]"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {l.short}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -71,132 +102,125 @@ function useCurrentSection(enabled: boolean) {
 
 /**
  * `section` pins the marked nav item (project pages belong to Work); without it the nav follows the scroll.
- * `reveal` stacks the page as two layers: the site on top, and a full-screen footer behind it that the
- * page slides off at the end of the scroll.
+ * The page is two layers: the white site on top, and a full-screen dark footer behind it that the page slides off
+ * at the end of the scroll.
  */
-export function SiteLayout({ children, section, reveal = false }: { children: ReactNode; section?: SectionId; reveal?: boolean }) {
+export function SiteLayout({ children, section }: { children: ReactNode; section?: SectionId }) {
+  const { lang, t } = useLang();
   const scrolled = useCurrentSection(!section);
   const current = section ?? scrolled;
 
   return (
-    <div className="min-h-screen">
-      <div
-        className={
-          reveal ? "relative z-10 rounded-b-[2rem] border-b bg-background shadow-[0_40px_80px_-24px_rgba(0,0,0,0.85)]" : undefined
-        }
-      >
+    // Clipped sideways because the hero runs the full window width, scrollbar included.
+    <div className="min-h-screen overflow-x-clip">
+      <div className="relative z-10 min-h-screen rounded-b-[2rem] bg-background">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
         >
-          Skip to content
+          {t("Skip to content", "Lewati ke konten")}
         </a>
 
         <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-sm">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-5 sm:px-8">
             <a href="/" className="inline-flex h-11 items-center transition-colors hover:text-signal">
               {/* The splash in index.html flies its own copy of this name here; keep the type settings in step. */}
               <span data-wordmark="" className="block whitespace-nowrap text-lg font-semibold leading-none tracking-[-0.025em]">
                 Raenaldi A. S.
               </span>
             </a>
-            <nav aria-label="Main">
-              <ul className="flex items-center">
-                {NAV.map((item) => {
-                  const active = current === item.id;
-                  return (
-                    <li key={item.id}>
-                      <a
-                        href={`/#${item.id}`}
-                        aria-current={active ? "location" : undefined}
-                        className={`relative inline-flex h-11 items-center px-2 text-sm sm:px-3 transition-colors duration-150 hover:text-foreground ${
-                          active ? "text-foreground" : "text-muted-foreground"
-                        }`}
-                      >
-                        {item.label}
-                        {active && (
-                          <motion.span
-                            layoutId="nav-marker"
-                            aria-hidden="true"
-                            className="absolute inset-x-3 bottom-1.5 h-px bg-signal"
-                            transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
-                          />
-                        )}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+            <div className="flex items-center gap-2 sm:gap-4">
+              {/* Phones have no room for this beside the language switch; the footer carries the same links. */}
+              <nav aria-label={t("Main", "Utama")} className="hidden sm:block">
+                <ul className="flex items-center">
+                  {NAV.map((item) => {
+                    const active = current === item.id;
+                    return (
+                      <li key={item.id}>
+                        <a
+                          href={`/#${item.id}`}
+                          aria-current={active ? "location" : undefined}
+                          className={`relative inline-flex h-11 items-center px-3 text-sm transition-colors duration-150 hover:text-foreground ${
+                            active ? "text-foreground" : "text-muted-foreground"
+                          }`}
+                        >
+                          {item.label[lang]}
+                          {active && (
+                            <motion.span
+                              layoutId="nav-marker"
+                              aria-hidden="true"
+                              className="absolute inset-x-3 bottom-1.5 h-0.5 bg-signal"
+                              transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
+                            />
+                          )}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+              <a
+                href={CV[lang]}
+                download
+                className="inline-flex h-11 items-center gap-1.5 px-2 text-sm font-medium transition-colors duration-150 hover:text-signal"
+              >
+                <Download className="size-4" aria-hidden="true" />
+                <span className="sr-only">{t("Download", "Unduh")}</span>
+                CV
+              </a>
+              <LanguageSwitch />
+            </div>
           </div>
         </header>
 
-        <main id="main" className="mx-auto max-w-6xl px-5 sm:px-8">
+        <main id="main" className="mx-auto max-w-6xl px-5 pb-24 sm:px-8 md:pb-32">
           {children}
         </main>
       </div>
 
-      {reveal ? (
-        <RevealFooter />
-      ) : (
-          <footer className="mt-24 border-t">
-            <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-12 gap-y-4 px-5 py-10 text-sm text-muted-foreground sm:px-8">
-              <p className="order-last md:order-first">© 2026 Raenaldi Ardiansyah Sidik</p>
-              <ul className="order-first flex flex-wrap gap-x-6 gap-y-3 md:order-last">
-                {NAV.map((item) => (
-                  <li key={item.id}>
-                    <a href={`/#${item.id}`} className="transition-colors duration-150 hover:text-foreground">
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <ExternalLink href={GITHUB}>GitHub</ExternalLink>
-                </li>
-                <li>
-                  <ExternalLink href={LINKEDIN}>LinkedIn</ExternalLink>
-                </li>
-                <li>
-                  <a href={`mailto:${EMAIL}`} className="link">
-                    Email
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </footer>
-      )}
+      <RevealFooter />
     </div>
   );
 }
 
 /** The second layer: pinned to the bottom of the screen behind the page, full height, uncovered as the page scrolls away. */
 function RevealFooter() {
-  // One scale: 12px labels, 14px meta, 16px body and links, and the wordmark sized to span the column.
+  const { lang, t } = useLang();
+  // One scale: 14px labels and meta, 16px body and links, and the wordmark sized to span the column.
   const links = "transition-colors duration-150 hover:text-signal";
   return (
-    <footer className="sticky bottom-0 z-0 flex h-svh flex-col bg-card">
+    // Pulled up under the page's rounded corners, so the corners show the footer's dark rather than white.
+    <footer className="ink sticky bottom-0 z-0 -mt-8 flex h-svh flex-col bg-card">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-5 pb-8 pt-24 sm:px-8">
-        <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_10rem_10rem]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[minmax(0,1fr)_10rem_10rem] md:gap-12">
+          <div className="col-span-2 md:col-span-1">
             <p className="label">Raenaldi A. S.</p>
             <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
-              Websites, robots, and the circuit boards inside them. Computer Engineering, Telkom University.
+              {t(
+                "Websites, robots, and the circuit boards inside them. Computer Engineering, Telkom University.",
+                "Situs web, robot, dan papan sirkuit di dalamnya. Teknik Komputer, Telkom University.",
+              )}
             </p>
           </div>
           <nav aria-label="Footer">
-            <p className="label">Site</p>
+            <p className="label">{t("Site", "Situs")}</p>
             <ul className="mt-4 space-y-2.5 text-base">
               {NAV.map((item) => (
                 <li key={item.id}>
                   <a href={`/#${item.id}`} className={links}>
-                    {item.label}
+                    {item.label[lang]}
                   </a>
                 </li>
               ))}
+              <li>
+                <a href={CV[lang]} download className={links}>
+                  {t("Download CV", "Unduh CV")}
+                </a>
+              </li>
             </ul>
           </nav>
           <div>
-            <p className="label">Elsewhere</p>
+            <p className="label">{t("Elsewhere", "Di tempat lain")}</p>
             <ul className="mt-4 space-y-2.5 text-base">
               <li>
                 <ExternalLink href={GITHUB}>GitHub</ExternalLink>
@@ -223,7 +247,7 @@ function RevealFooter() {
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-5 text-sm text-muted-foreground">
             <p>© 2026 Raenaldi Ardiansyah Sidik</p>
             <a href="#main" className={`inline-flex h-11 items-center gap-1.5 ${links}`}>
-              Back to top
+              {t("Back to top", "Kembali ke atas")}
               <ArrowUp className="size-4" aria-hidden="true" />
             </a>
           </div>

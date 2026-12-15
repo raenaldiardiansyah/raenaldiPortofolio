@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "tsc",
+    "cv": "node scripts/build-cv.ts",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {

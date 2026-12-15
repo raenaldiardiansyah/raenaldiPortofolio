@@ -28,59 +28,38 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-signal: hsl(var(--signal));
-  --color-moss: hsl(var(--moss));
+  --color-spot: hsl(var(--spot));
 
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
-/* Ink on paper, one signal colour. Dark values follow the system setting. */
+/* White ground, near-black ink, cool greys, and one accent: a calm blue. `--spot` is its pale tint, used only to put
+   one thing at a time in the light. The 3D scenes use the same values (three/scenes.ts). */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --radius: 0.25rem;
-  --background: 60 9% 98%;
-  --foreground: 0 0% 7%;
-  --card: 60 6% 95%;
-  --card-foreground: 0 0% 7%;
-  --popover: 60 9% 98%;
-  --popover-foreground: 0 0% 7%;
-  --primary: 0 0% 7%;
-  --primary-foreground: 60 9% 98%;
-  --secondary: 60 6% 95%;
-  --secondary-foreground: 0 0% 7%;
-  --muted: 60 6% 95%;
-  --muted-foreground: 0 0% 36%;
-  --accent: 60 6% 93%;
-  --accent-foreground: 0 0% 7%;
+  --background: 0 0% 100%;
+  --foreground: 220 14% 10%;
+  --card: 220 14% 97%;
+  --card-foreground: 220 14% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 14% 10%;
+  --primary: 220 14% 10%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 97%;
+  --secondary-foreground: 220 14% 10%;
+  --muted: 220 12% 93%;
+  --muted-foreground: 220 8% 40%;
+  --accent: 220 14% 95%;
+  --accent-foreground: 220 14% 10%;
   --destructive: 0 72% 45%;
   --destructive-foreground: 0 0% 100%;
-  --border: 40 6% 84%;
-  --input: 40 6% 84%;
-  --ring: 0 0% 7%;
-  --signal: 20 90% 40%;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 0 0% 6%;
-    --foreground: 60 5% 92%;
-    --card: 0 0% 9%;
-    --card-foreground: 60 5% 92%;
-    --popover: 0 0% 9%;
-    --popover-foreground: 60 5% 92%;
-    --primary: 60 5% 92%;
-    --primary-foreground: 0 0% 6%;
-    --secondary: 0 0% 11%;
-    --secondary-foreground: 60 5% 92%;
-    --muted: 0 0% 11%;
-    --muted-foreground: 0 0% 66%;
-    --accent: 0 0% 13%;
-    --accent-foreground: 60 5% 92%;
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 60 5% 92%;
-    --signal: 22 100% 62%;
-  }
+  --border: 220 12% 89%;
+  --input: 220 12% 89%;
+  --ring: 220 14% 10%;
+  --signal: 214 70% 45%;
+  --spot: 214 80% 96%;
 }
 
 @layer base {
@@ -115,9 +94,9 @@
   }
 }
 
-/* Small uppercase mono label used for section names and table headers. */
+/* Small quiet label used for section names and table headers. */
 .label {
-  @apply font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground;
+  @apply text-sm text-muted-foreground;
 }
 
 /* Text link: underlined, signal colour on hover. */
@@ -125,57 +104,19 @@
   @apply underline decoration-border underline-offset-4 transition-colors duration-150 hover:text-signal hover:decoration-signal;
 }
 
-/* Desktop home: always dark, graded after Fuji Eterna film: low saturation, green-grey
-   shadows, bone highlights, one pale lichen signal. The 3D scenes use the same values
-   (src/components/three/scenes.ts). */
-.desk {
+/* The footer layer: the one dark surface, which the white page slides off. */
+.ink {
   color-scheme: dark;
-  --background: 150 7% 5%;
-  --foreground: 45 18% 87%;
-  --card: 150 6% 8%;
-  --card-foreground: 45 18% 87%;
-  --popover: 150 6% 8%;
-  --popover-foreground: 45 18% 87%;
-  --primary: 45 18% 87%;
-  --primary-foreground: 150 7% 5%;
-  --secondary: 150 5% 11%;
-  --secondary-foreground: 45 18% 87%;
-  --muted: 150 5% 11%;
-  --muted-foreground: 90 5% 60%;
-  --accent: 150 5% 13%;
-  --accent-foreground: 45 18% 87%;
-  --border: 120 5% 16%;
-  --input: 120 5% 16%;
-  --ring: 68 40% 68%;
-  --signal: 68 40% 68%;
-  --moss: 158 14% 46%;
-  background: hsl(var(--background));
+  --background: 220 12% 9%;
+  --foreground: 220 10% 94%;
+  --card: 220 12% 9%;
+  --muted-foreground: 220 6% 64%;
+  --border: 220 8% 20%;
+  --ring: 220 10% 94%;
+  --signal: 214 85% 66%;
   color: hsl(var(--foreground));
 }
-body:has(.desk) {
-  background: hsl(150 7% 5%);
-}
-/* No visible scrollbar on the desktop home; the progress line at the top shows where you are. */
-html:has(.desk) {
-  scrollbar-width: none;
-}
-html:has(.desk)::-webkit-scrollbar {
-  display: none;
-}
-/* Film grain over the whole page, so the gradients do not band. */
-.desk::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.desk ::selection {
-  background: hsl(var(--signal));
-  color: hsl(var(--background));
-}
+
 @keyframes rise {
   from {
     opacity: 0;

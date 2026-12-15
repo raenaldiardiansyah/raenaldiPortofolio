@@ -3,33 +3,29 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Boxes, Pause, Play, Route } from "lucide-react";
 import ModelViewer from "./model-viewer";
 import { ThreeCanvas } from "./three/three-canvas";
-import { MOSS, SIGNAL, navigationScene, type NavControl, type NavStats } from "./three/scenes";
+import { SceneSkeleton } from "./three/scene-skeleton";
+import { Switch } from "./ui/switch";
+import { useLang } from "../lib/lang";
+import { GREY, SIGNAL, navigationScene, type NavControl, type NavStats } from "./three/scenes";
 
 // The legend and readouts use the scene's own colours, so they match it on any page theme.
-const moss = `#${MOSS.getHexString()}`;
+const grey = `#${GREY.getHexString()}`;
 const signal = `#${SIGNAL.getHexString()}`;
 
 type View = "hardware" | "navigation";
-const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
-  { id: "hardware", label: "Hardware", icon: <Boxes className="size-4" aria-hidden="true" /> },
-  { id: "navigation", label: "Navigation", icon: <Route className="size-4" aria-hidden="true" /> },
+const VIEWS: { id: View; label: { en: string; id: string }; icon: ReactNode }[] = [
+  { id: "hardware", label: { en: "Hardware", id: "Perangkat keras" }, icon: <Boxes className="size-4" aria-hidden="true" /> },
+  { id: "navigation", label: { en: "Navigation", id: "Navigasi" }, icon: <Route className="size-4" aria-hidden="true" /> },
 ];
 
 /**
  * The robot two ways: its hardware taken apart, and its navigation loop running (LiDAR SLAM building the
  * map while pure pursuit steers along the route). Tabs switch between them; only the open one is on the GPU.
+ * In both, a switch hitches a cart of goods behind the robot or lets it go.
  */
-// `wide` turns both panels landscape from md up, for a page that gives them the full content width.
-// `fill` lets the panel take the height of its grid row from lg up, so it lines up with the text beside it.
-export function RobotViews({
-  model,
-  wide = false,
-  fill = false,
-}: {
-  model: { src: string; label: string };
-  wide?: boolean;
-  fill?: boolean;
-}) {
+export function RobotViews({ model }: { model: { label: string } }) {
+  const { lang, t } = useLang();
+  const [towing, setTowing] = useState(false);
   const [view, setView] = useState<View>("hardware");
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -44,42 +40,53 @@ export function RobotViews({
   };
 
   return (
-    <figure className={fill ? "lg:flex lg:h-full lg:flex-col" : undefined}>
-      <div role="tablist" aria-label="How to look at the robot" onKeyDown={onKey} className="grid grid-cols-2 border border-b-0">
-        {VIEWS.map((v, i) => {
-          const on = v.id === view;
-          return (
-            <button
-              key={v.id}
-              ref={(el) => {
-                tabs.current[i] = el;
-              }}
-              id={`robot-tab-${v.id}`}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              aria-controls={`robot-panel-${v.id}`}
-              tabIndex={on ? 0 : -1}
-              onClick={() => setView(v.id)}
-              className={`relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 text-sm transition-colors duration-150 ${
-                on ? "text-background" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {on && (
-                <motion.span
-                  layoutId="robot-view"
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-foreground"
-                  transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
-                />
-              )}
-              <span className="relative inline-flex items-center gap-2">
-                {v.icon}
-                {v.label}
-              </span>
-            </button>
-          );
-        })}
+    <figure>
+      <div className="border border-b-0 sm:flex sm:justify-between">
+        <div
+          role="tablist"
+          aria-label={t("How to look at the robot", "Cara melihat robot")}
+          onKeyDown={onKey}
+          className="grid grid-cols-2 sm:flex"
+        >
+          {VIEWS.map((v, i) => {
+            const on = v.id === view;
+            return (
+              <button
+                key={v.id}
+                ref={(el) => {
+                  tabs.current[i] = el;
+                }}
+                id={`robot-tab-${v.id}`}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                aria-controls={`robot-panel-${v.id}`}
+                tabIndex={on ? 0 : -1}
+                onClick={() => setView(v.id)}
+                className={`relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 px-5 text-sm transition-colors duration-150 ${
+                  on ? "text-background" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {on && (
+                  <motion.span
+                    layoutId="robot-view"
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-foreground"
+                    transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
+                  />
+                )}
+                <span className="relative inline-flex items-center gap-2">
+                  {v.icon}
+                  {v.label[lang]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <label className="flex h-11 cursor-pointer items-center justify-between gap-3 border-t px-4 text-sm sm:border-t-0">
+          {t("Tow a cart", "Derek troli")}
+          <Switch checked={towing} onCheckedChange={setTowing} className="data-[state=checked]:bg-signal" />
+        </label>
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
@@ -92,30 +99,33 @@ export function RobotViews({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className={fill ? "lg:min-h-80 lg:flex-1 lg:[&>div]:aspect-auto lg:[&>div]:h-full" : undefined}
         >
-          {view === "hardware" ? <ModelViewer src={model.src} label={model.label} parts wide={wide} /> : <NavigationView wide={wide} />}
+          {view === "hardware" ? <ModelViewer label={model.label} towing={towing} /> : <NavigationView towing={towing} />}
         </motion.div>
       </AnimatePresence>
 
       {/* The hardware view needs no caption; the navigation one says it is a simulation, not a recording. */}
       {view !== "hardware" && (
-        <figcaption className="max-w-2xl pt-3 text-xs leading-relaxed text-muted-foreground">
-          The navigation loop, simulated: the LiDAR maps a warehouse aisle while pure pursuit steers towards a goal point on
-          the route. An illustration of the algorithm, not a recording. Drag to turn the view.
+        <figcaption className="max-w-2xl pt-3 text-sm leading-relaxed text-muted-foreground">
+          {t(
+            "The navigation loop on the robot's own SLAM map of a building corridor: the LiDAR uncovers the map while pure pursuit steers towards a goal point on the route. The drive is simulated on the recorded map, not a recording. Drag to turn the view.",
+            "Loop navigasi di atas peta SLAM koridor gedung yang dibuat robot ini sendiri: LiDAR membuka peta sementara pure pursuit mengarahkan robot ke titik tujuan di rute. Perjalanannya simulasi di atas peta hasil rekaman, bukan rekaman. Geser untuk memutar tampilan.",
+          )}
         </figcaption>
       )}
     </figure>
   );
 }
 
-function NavigationView({ wide }: { wide: boolean }) {
+function NavigationView({ towing }: { towing: boolean }) {
+  const { t } = useLang();
   const still = useReducedMotion() ?? false;
   const [paused, setPaused] = useState(false);
   const [stats, setStats] = useState<NavStats>({ mapped: 0, curvature: 0, progress: 0 });
   // Seen from above with the aisle running left to right, a positive curvature turns the robot to its right.
-  // The scene reads `paused` every frame and reports a few times a second; one object for the life of the view.
-  const control = useRef<NavControl>({ paused: false, report: setStats }).current;
+  // The scene reads `paused` and `towing` every frame and reports a few times a second; one object for the life of the view.
+  const control = useRef<NavControl>({ paused: false, towing, report: setStats }).current;
+  control.towing = towing;
   const setup = useMemo(() => navigationScene(control), [control]);
 
   const toggle = () => {
@@ -125,30 +135,30 @@ function NavigationView({ wide }: { wide: boolean }) {
   const pct = Math.round(stats.mapped * 100);
 
   return (
-    <div className={`relative aspect-[4/5] w-full border bg-card ${wide ? "md:aspect-video md:max-h-[calc(100svh-7rem)]" : ""}`}>
-      <ThreeCanvas setup={setup} className="absolute inset-0" />
+    <div className="relative aspect-[4/5] w-full border bg-card md:aspect-video md:max-h-[calc(100svh-7rem)]">
+      <ThreeCanvas setup={setup} className="absolute inset-0" skeleton={<SceneSkeleton kind="map" />} />
 
       {/* Readouts: what the robot knows right now. */}
-      <dl className="pointer-events-none absolute left-3 top-3 w-40 space-y-2 border bg-background/70 p-2.5 font-mono text-xs backdrop-blur">
+      <dl className="pointer-events-none absolute left-3 top-3 w-44 space-y-2 border bg-background/90 p-3 text-xs">
         <div>
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">SLAM map</dt>
+            <dt className="text-muted-foreground">{t("SLAM map", "Peta SLAM")}</dt>
             <dd className="tabular-nums">{pct}%</dd>
           </div>
-          <div className="mt-1 h-1" style={{ background: `${moss}55` }} aria-hidden="true">
+          <div className="mt-1 h-1" style={{ background: `${grey}40` }} aria-hidden="true">
             <div className="h-full" style={{ width: `${pct}%`, background: signal }} />
           </div>
         </div>
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Route</dt>
+          <dt className="text-muted-foreground">{t("Route", "Rute")}</dt>
           <dd className="tabular-nums">{Math.round(stats.progress * 100)}%</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Steering</dt>
+          <dt className="text-muted-foreground">{t("Steering", "Kemudi")}</dt>
           <dd className="tabular-nums">
             {Math.abs(stats.curvature) < 0.02
-              ? "straight"
-              : `${stats.curvature > 0 ? "right" : "left"} ${Math.abs(stats.curvature).toFixed(2)}`}
+              ? t("straight", "lurus")
+              : `${stats.curvature > 0 ? t("right", "kanan") : t("left", "kiri")} ${Math.abs(stats.curvature).toFixed(2)}`}
           </dd>
         </div>
       </dl>
@@ -157,28 +167,27 @@ function NavigationView({ wide }: { wide: boolean }) {
         <button
           type="button"
           onClick={toggle}
-          aria-label={paused ? "Play the simulation" : "Pause the simulation"}
-          aria-pressed={paused}
-          className="absolute right-3 top-3 inline-flex size-11 cursor-pointer items-center justify-center border bg-background/70 text-foreground backdrop-blur transition-colors hover:border-signal hover:text-signal"
+          aria-label={paused ? t("Play the simulation", "Jalankan simulasi") : t("Pause the simulation", "Jeda simulasi")}
+          className="absolute right-3 top-3 inline-flex size-11 cursor-pointer items-center justify-center border bg-background transition-colors hover:border-foreground"
         >
           {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
         </button>
       )}
 
       {/* Legend: a shape and a word for every mark, so colour is never the only cue. */}
-      <ul className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap gap-x-3 gap-y-1.5 border bg-background/70 px-2.5 py-2 font-mono text-xs text-muted-foreground backdrop-blur">
-        <Key label="Route">
-          <line x1="1" y1="6" x2="13" y2="6" stroke={moss} strokeWidth="1.5" />
+      <ul className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap gap-x-3 gap-y-1.5 border bg-background/90 px-3 py-2 text-xs text-muted-foreground sm:right-auto">
+        <Key label={t("Route", "Rute")}>
+          <line x1="1" y1="6" x2="13" y2="6" stroke={grey} strokeWidth="1.5" />
         </Key>
-        <Key label="Lookahead">
+        <Key label={t("Lookahead", "Jarak pandang")}>
           <circle cx="7" cy="6" r="4.5" fill="none" stroke={signal} strokeWidth="1.2" />
         </Key>
-        <Key label="Goal">
+        <Key label={t("Goal", "Titik tujuan")}>
           <circle cx="7" cy="6" r="2.5" fill={signal} />
         </Key>
-        <Key label="Map points">
-          <circle cx="3" cy="4" r="1" fill={moss} />
-          <circle cx="7" cy="8" r="1" fill={moss} />
+        <Key label={t("Map points", "Titik peta")}>
+          <circle cx="3" cy="4" r="1" fill={grey} />
+          <circle cx="7" cy="8" r="1" fill={grey} />
           <circle cx="11" cy="5" r="1" fill={signal} />
         </Key>
       </ul>

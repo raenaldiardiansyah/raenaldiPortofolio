@@ -1,40 +1,92 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
-import { AMR_PARTS } from "./amr-parts";
+import { SceneSkeleton } from "./three/scene-skeleton";
+import { useLang } from "../lib/lang";
+import { Maximize2 } from "lucide-react";
 
 // Radians per second of idle spin. Negative turns the side facing the viewer towards the left.
 const IDLE_SPEED = -0.35;
 const KEY_STEP = Math.PI / 12;
-// Seconds between the first and last part starting to move when the model assembles or comes apart.
-const STAGGER = 0.6;
+// Seconds between one assembly stage and the next starting to move.
+const STAGE_GAP = 0.11;
+// Spring that moves each piece: stiffness and damping (slightly under critical, so pieces settle with a small give).
+const STIFFNESS = 80;
+const DAMPING = 2 * 0.78 * Math.sqrt(STIFFNESS);
+// How long the pointer must rest, without moving at all, on a taken-apart view before it assembles.
+const STILL_MS = 5000;
 
-type Mode = "turntable" | "parts" | "expanded";
+type Mode = "parts" | "expanded";
+
+// The component names the model carries, in Indonesian. Names that read the same in both are left out.
+const PART_ID: Record<string, string> = {
+  Chassis: "Sasis",
+  "Tow hitch": "Pengait derek",
+  "motor-driven pin": "pin digerakkan motor",
+  "Tow bar": "Batang derek",
+  Cart: "Troli",
+  "warehouse roll cage": "troli sangkar gudang",
+  Goods: "Barang",
+  "Caster wheel ×2": "Roda kastor ×2",
+  "Drive wheel ×2": "Roda penggerak ×2",
+  "DC motor ×2": "Motor DC ×2",
+  "with encoder": "dengan encoder",
+  "12 V battery ×2": "Baterai 12 V ×2",
+  "in series, 24 V to the motors": "seri, 24 V ke motor",
+  "12 V battery": "Baterai 12 V",
+  "controller supply": "catu daya kontroler",
+  "Controller PCB": "PCB kontroler",
+  "Motor driver ×2": "Driver motor ×2",
+  "Battery bay lid": "Tutup ruang baterai",
+  Mast: "Tiang",
+  "40 × 40 mm profile": "profil 40 × 40 mm",
+  "Kinect camera": "Kamera Kinect",
+  "2D LiDAR": "LiDAR 2D",
+};
 
 /**
- * A 3D model. Without `parts` it sits assembled on a turntable: drag or use the arrow keys to turn it.
- * With `parts` it is shown taken apart with each component named; pointing at it assembles it, moving away
- * takes it apart again. Clicking opens a large view that can be orbited and zoomed.
- * three.js is loaded only when a viewer mounts, so pages without a model do not pay for it.
+ * The AMR in 3D, built in code (amr-model.ts), shown taken apart with each component named. A click or tap assembles
+ * it stage by stage and another takes it apart, and a pointer resting perfectly still on it for 5 s assembles it too.
+ * The corner button opens a large view to orbit and zoom into, which assembles the same way. While `towing`, a cart is
+ * hitched behind it. three.js is loaded only when a viewer mounts, so pages without it do not pay for it.
  */
-// shortcut: `parts` always uses the AMR layout in amr-parts.ts, give the layout its own prop once a second model needs one.
-// `wide` turns the panel landscape from md up, for pages that give it the full content width.
-export default function ModelViewer({ src, label, parts = false, wide = false }: { src: string; label: string; parts?: boolean; wide?: boolean }) {
+export default function ModelViewer({ label, towing }: { label: string; towing: boolean }) {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
-  if (!parts) return <ModelStage src={src} label={label} mode="turntable" />;
+  const opener = useRef<HTMLElement | null>(null);
 
   return (
     <>
-      <ModelStage src={src} label={label} mode="parts" wide={wide} onActivate={() => setOpen(true)} />
+      <ModelStage
+        label={label}
+        mode="parts"
+        towing={towing}
+        onActivate={() => {
+          opener.current = document.activeElement as HTMLElement | null;
+          setOpen(true);
+        }}
+      />
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="desk w-[94vw] max-w-6xl gap-0 rounded-none p-0 sm:rounded-none">
+        <DialogContent
+          // Opened from code, so the dialog has no trigger of its own to hand the focus back to.
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            opener.current?.focus();
+          }}
+          className="w-[94vw] max-w-6xl gap-0 rounded-none p-0 sm:rounded-none"
+        >
           <DialogTitle className="sr-only">{label}</DialogTitle>
           <DialogDescription className="sr-only">
-            Point at the model to assemble it, move away to take it apart. Drag to orbit, scroll to zoom.
+            {t(
+              "Click to assemble the robot or take it apart, or rest the pointer on it for 5 seconds. Drag to orbit, scroll to zoom in on a part.",
+              "Klik untuk merakit atau membongkar robot, atau diamkan kursor di atasnya selama 5 detik. Geser untuk memutar, gulir untuk memperbesar satu bagian.",
+            )}
           </DialogDescription>
-          {open && <ModelStage src={src} label={label} mode="expanded" />}
-          <p className="border-t px-5 py-3 font-mono text-xs text-muted-foreground">
-            Point at the robot to assemble it, move away to take it apart · drag to orbit · scroll to zoom. Motors,
-            gearboxes, the board and the batteries are drawn in; the simulation model leaves them out.
+          {open && <ModelStage label={label} mode="expanded" towing={towing} />}
+          <p className="border-t px-5 py-3 text-sm leading-relaxed text-muted-foreground">
+            {t(
+              "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from the robot's dimensions. Small parts such as the gear trains, and the cart, are illustrations, not measured drawings.",
+              "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari ukuran robotnya. Bagian kecil seperti roda gigi, dan trolinya, adalah ilustrasi, bukan gambar terukur.",
+            )}
           </p>
         </DialogContent>
       </Dialog>
@@ -42,11 +94,21 @@ export default function ModelViewer({ src, label, parts = false, wide = false }:
   );
 }
 
-function ModelStage({ src, label, mode, wide = false, onActivate }: { src: string; label: string; mode: Mode; wide?: boolean; onActivate?: () => void }) {
+function ModelStage({ label, mode, towing, onActivate }: { label: string; mode: Mode; towing: boolean; onActivate?: () => void }) {
+  const { lang, t } = useLang();
   const hostRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const activateRef = useRef(onActivate);
   activateRef.current = onActivate;
+  // Read by the running scene, so neither towing nor the language rebuilds the model.
+  const towRef = useRef(towing);
+  towRef.current = towing;
+  const langRef = useRef(lang);
+  const relabelRef = useRef(() => {});
+  useEffect(() => {
+    langRef.current = lang;
+    relabelRef.current();
+  }, [lang]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -55,27 +117,48 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
     let cleanup = () => {};
 
     (async () => {
-      const THREE = await import("three");
-      const { OBJLoader } = await import("three/examples/jsm/loaders/OBJLoader.js");
-      const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
-      const { toCreasedNormals } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
-      const { OrbitControls } = await import("three/examples/jsm/controls/OrbitControls.js");
+      let THREE: typeof import("three");
+      let RoomEnvironment: typeof import("three/examples/jsm/environments/RoomEnvironment.js").RoomEnvironment;
+      let OrbitControls: typeof import("three/examples/jsm/controls/OrbitControls.js").OrbitControls;
+      let buildAmr: typeof import("./three/amr-model").buildAmr;
+      try {
+        [THREE, { RoomEnvironment }, { OrbitControls }, { buildAmr }] = await Promise.all([
+          import("three"),
+          import("three/examples/jsm/environments/RoomEnvironment.js"),
+          import("three/examples/jsm/controls/OrbitControls.js"),
+          import("./three/amr-model"),
+        ]);
+      } catch {
+        if (!disposed) setState("error");
+        return;
+      }
       if (disposed) return;
+      const amr = await buildAmr();
+      if (disposed) {
+        amr.dispose();
+        return;
+      }
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      // Phones have dense screens and small GPUs: 1.5× is still sharp there and draws far fewer pixels.
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.85;
+      renderer.toneMappingExposure = 0.9;
       renderer.shadowMap.enabled = true;
+      // On a phone the shadow pass is a third of each frame; the robot turns slowly, so every third frame is enough.
+      renderer.shadowMap.autoUpdate = !touch;
+      let shadowFrame = 0;
       renderer.domElement.setAttribute("aria-hidden", "true");
       host.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.55;
-      // Unmounting or failing mid-load must still free the GL context; the full cleanup below replaces this once loaded.
+      scene.environmentIntensity = 0.6;
+      // Unmounting must free the GL context and the model's textures.
       const release = () => {
+        amr.dispose();
         pmrem.dispose();
         renderer.forceContextLoss();
         renderer.dispose();
@@ -83,178 +166,156 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
       };
       cleanup = release;
 
-      const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
-      const key = new THREE.DirectionalLight(0xffffff, 1.5);
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 50);
+      const key = new THREE.DirectionalLight(0xffffff, 1.6);
       key.position.set(1.2, 5, 2);
       key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
-      key.shadow.radius = 6;
-      key.shadow.bias = -0.0005;
+      key.shadow.mapSize.setScalar(touch ? 1024 : 2048);
+      key.shadow.radius = 5;
+      key.shadow.bias = -0.0004;
+      key.shadow.normalBias = 0.002;
       scene.add(key);
+      // A cool light from behind picks out the edges of the dark parts.
+      const rim = new THREE.DirectionalLight(0xbfd4ff, 0.9);
+      rim.position.set(-2, 2.5, -3);
+      scene.add(rim);
 
-      // Colours come from the exported material list; finish is chosen from the colour.
-      // Without the .mtl the meshes keep the OBJ's own materials.
-      const mtlText = await fetch(src.replace(/\.obj$/, ".mtl"))
-        .then((r) => (r.ok ? r.text() : ""))
-        .catch(() => "");
-      const materials = new Map<string, InstanceType<typeof THREE.MeshStandardMaterial>>();
-      let name = "";
-      for (const line of mtlText.split("\n")) {
-        const parts = line.trim().split(/\s+/);
-        if (parts[0] === "newmtl") name = parts[1];
-        if (parts[0] === "Kd") {
-          const [r, g, b] = parts.slice(1).map(Number);
-          const grey = Math.max(r, g, b) - Math.min(r, g, b) < 0.04;
-          const metal = grey && r > 0.45;
-          materials.set(
-            name,
-            new THREE.MeshStandardMaterial({
-              color: new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace),
-              metalness: metal ? 0.85 : 0,
-              roughness: metal ? 0.35 : grey ? 0.6 : 0.42,
-              // The export's faces do not all wind the same way; drawing both sides keeps walls solid.
-              side: THREE.DoubleSide,
-              shadowSide: THREE.DoubleSide,
-            }),
-          );
-        }
-      }
-
-      let loaded: InstanceType<typeof THREE.Group>;
-      try {
-        loaded = await new OBJLoader().loadAsync(src);
-      } catch {
-        if (!disposed) setState("error");
-        return;
-      }
-      if (disposed) return;
-
-      // The export is one mesh with a material per part, Z-up in metres. Stand it up; `root` rests it on the floor.
-      let source: InstanceType<typeof THREE.Mesh> | undefined;
-      loaded.traverse((child) => {
-        if (!source && (child as InstanceType<typeof THREE.Mesh>).isMesh) source = child as InstanceType<typeof THREE.Mesh>;
-      });
-      if (!source) {
-        setState("error");
-        return;
-      }
-      const geo = source.geometry;
-      geo.rotateX(-Math.PI / 2);
-      geo.computeBoundingBox();
-      const box = geo.boundingBox!;
-      const centre = box.getCenter(new THREE.Vector3());
-      const size = box.getSize(new THREE.Vector3());
       const turntable = new THREE.Group();
       const root = new THREE.Group();
-      root.position.set(-centre.x, -box.min.y, -centre.z);
       turntable.add(root);
       scene.add(turntable);
+      for (const p of amr.pieces) root.add(p.object);
+      // Every caster is drawn a second time for the shadow map; parts smaller than a few centimetres cast nothing
+      // visible, so only the larger ones do.
+      root.traverse((o) => {
+        const mesh = o as InstanceType<typeof THREE.Mesh>;
+        if (!mesh.isMesh) return;
+        if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+        mesh.castShadow = mesh.geometry.boundingSphere!.radius > 0.03;
+        mesh.receiveShadow = true;
+      });
+      // Compiling the shaders in the background (where the browser can) keeps the first frame from stalling the page.
+      await renderer.compileAsync(scene, camera);
+      if (disposed) return;
+      // Rest the assembled robot on the floor, centred on the turntable.
+      const span = (list: typeof amr.pieces) => list.reduce((b, p) => b.expandByObject(p.object), new THREE.Box3());
+      const alone = amr.pieces.filter((p) => !p.cart);
+      const box = span(alone);
+      const centre = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      root.position.set(-centre.x, -box.min.y, -centre.z);
+      turntable.updateMatrixWorld(true);
 
-      // One mesh per exported material.
-      const sourceMaterials = Array.isArray(source.material) ? source.material : [source.material];
-      const groups = geo.groups.length ? geo.groups : [{ start: 0, count: geo.attributes.position.count, materialIndex: 0 }];
-      const pos = geo.attributes.position.array as Float32Array;
-      const byMaterial = new Map<string, InstanceType<typeof THREE.Mesh>>();
-      for (const group of groups) {
-        const exported = sourceMaterials[group.materialIndex ?? 0];
-        let piece = new THREE.BufferGeometry();
-        piece.setAttribute("position", new THREE.BufferAttribute(pos.slice(group.start * 3, (group.start + group.count) * 3), 3));
-        piece = toCreasedNormals(piece, Math.PI / 5); // smooth curved surfaces, keep hard edges hard
-        byMaterial.set(exported.name, new THREE.Mesh(piece, materials.get(exported.name) ?? exported));
-      }
-      geo.dispose();
-
-      // Components: each moves out by its own offset; the order follows height, so assembling builds from the floor up.
-      const pieces: {
-        holder: InstanceType<typeof THREE.Group>;
-        offset: InstanceType<typeof THREE.Vector3>;
-        anchor: InstanceType<typeof THREE.Vector3>;
-        height: number;
-        value: number;
-        tag?: HTMLDivElement;
-        tagWidth?: number;
-        tagHeight?: number;
-      }[] = [];
-      const layout = mode === "turntable" ? [{ materials: Array.from(byMaterial.keys()), offset: [0, 0, 0] as [number, number, number] }] : AMR_PARTS;
-      const used = new Set<string>();
+      // Each piece moves along a curve from where it sits, past `via`, to `offset`, driven by its own spring.
+      const lastStage = Math.max(...amr.pieces.map((p) => p.stage));
       const labelLayer = document.createElement("div");
       labelLayer.className = "pointer-events-none absolute inset-0 overflow-hidden";
       labelLayer.setAttribute("aria-hidden", "true");
+      // Called out as on an exploded drawing: a dot on the part, and a thin line out to its name at the side.
+      // Both only ever change their transform, so a phone moves them without painting anything again.
+      const mark = (cls: string) => {
+        const el = document.createElement("div");
+        el.className = `absolute left-0 top-0 will-change-transform ${cls}`;
+        return labelLayer.appendChild(el);
+      };
       host.appendChild(labelLayer);
-
-      for (const part of layout) {
-        const holder = new THREE.Group();
-        for (const m of part.materials ?? []) {
-          const mesh = byMaterial.get(m);
-          if (!mesh) continue;
-          holder.add(mesh);
-          used.add(m);
-        }
-        if ("build" in part && part.build) holder.add(part.build(THREE));
-        if (!holder.children.length) continue;
-        holder.traverse((o) => {
-          const mesh = o as InstanceType<typeof THREE.Mesh>;
-          if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
-        });
-        root.add(holder);
-        turntable.updateMatrixWorld(true);
-        const anchor = new THREE.Box3().setFromObject(holder).getCenter(new THREE.Vector3());
+      const pieces = amr.pieces.map((part) => {
+        const anchor = new THREE.Box3().setFromObject(part.object).getCenter(new THREE.Vector3());
         root.worldToLocal(anchor);
-        let tag: HTMLDivElement | undefined;
-        if ("label" in part && part.label) {
-          tag = document.createElement("div");
-          tag.className = `absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap font-mono leading-tight ${
-            mode === "expanded" ? "text-xs" : "text-[10px]"
-          }`;
-          tag.innerHTML = `<span class="size-1.5 shrink-0 rounded-full bg-signal"></span><span class="border-l border-signal/60 bg-background/70 px-1.5 py-0.5 text-foreground"></span>`;
-          const text = tag.lastElementChild as HTMLSpanElement;
-          text.textContent = part.label;
-          if (part.detail) {
+        let tag: HTMLDivElement | undefined, line: HTMLDivElement | undefined, dot: HTMLDivElement | undefined;
+        if (part.label) {
+          line = mark("-mt-px h-px w-px origin-left bg-signal/50");
+          dot = mark("-ml-[3px] -mt-[3px] size-1.5 rounded-full bg-signal");
+          tag = mark(
+            `whitespace-nowrap bg-background/85 px-1.5 py-0.5 leading-tight text-foreground ${mode === "expanded" ? "text-xs" : "text-[11px]"}`,
+          );
+        }
+        return {
+          ...part,
+          end: new THREE.Vector3(...part.offset),
+          mid: new THREE.Vector3(...(part.via ?? part.offset.map((v) => v / 2))),
+          anchor,
+          // The view opens with the pieces flying in from further out.
+          value: 1.5,
+          speed: 0,
+          tag,
+          line,
+          dot,
+          tagX: NaN, // where the name is now; it glides to its place in the column
+          tagY: 0,
+          tagWidth: 0,
+          tagHeight: 0,
+        };
+      });
+      // On a phone the inline view has room for the names only; the large view carries the details.
+      let brief = false;
+      const relabel = () => {
+        const name = (text: string) => (langRef.current === "id" ? (PART_ID[text] ?? text) : text);
+        for (const p of pieces) {
+          if (!p.tag) continue;
+          p.tag.textContent = name(p.label!);
+          if (p.detail && !brief) {
             const detail = document.createElement("span");
             detail.className = "block text-muted-foreground";
-            detail.textContent = part.detail;
-            text.appendChild(detail);
+            detail.textContent = name(p.detail);
+            p.tag.appendChild(detail);
           }
-          labelLayer.appendChild(tag);
+          p.tagWidth = p.tagHeight = 0; // measured again
         }
-        pieces.push({
-          holder,
-          offset: new THREE.Vector3(...part.offset),
-          anchor,
-          height: anchor.y / size.y,
-          value: mode === "turntable" ? 0 : 1.9,
-          tag,
-        });
+      };
+      relabel();
+      relabelRef.current = relabel;
+      // Quadratic curve through `mid`; past 1 it carries on along the last direction, so overshoot stays smooth.
+      const along = (p: (typeof pieces)[number], v: number, out: InstanceType<typeof THREE.Vector3>) => {
+        const t = Math.max(v, 0);
+        return out
+          .copy(p.mid)
+          .multiplyScalar(2 * t * (1 - t))
+          .addScaledVector(p.end, t * t);
+      };
+
+      // Frame the taken-apart robot, so pieces never leave the picture while it turns: once on its own, and once with
+      // the cart, when the pair turns about its own middle. `shift` moves the model there along its length.
+      turntable.updateMatrixWorld(true);
+      const shifts = [0, -span(amr.pieces).getCenter(new THREE.Vector3()).x];
+      for (const p of pieces) {
+        along(p, 1, p.object.position);
+        p.update?.(1, 0);
       }
-      // Anything the layout does not name stays where it is.
-      byMaterial.forEach((mesh, m) => {
-        if (!used.has(m)) root.add(mesh);
+      turntable.updateMatrixWorld(true);
+      const frames = [alone, amr.pieces].map((list, i) => {
+        const b = span(list).translate(new THREE.Vector3(shifts[i], 0, 0));
+        const reach = Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z));
+        return { height: b.max.y, radius: reach * 1.05, shift: shifts[i], home: 0 };
       });
+      for (const p of pieces) p.object.position.set(0, 0, 0);
+      const frameHeight = frames[0].height; // the mast is taller than anything on the cart
+      const radius = frames[1].radius;
+      // The cart grows from, and shrinks into, a spot on the floor under its middle.
+      const cartFoot = span(amr.pieces.filter((p) => p.cart)).getCenter(new THREE.Vector3());
+      root.worldToLocal(cartFoot);
+      cartFoot.y = 0;
 
-      // Frame the taken-apart robot, so pieces never leave the picture while it turns.
-      for (const p of pieces) p.holder.position.copy(p.offset);
-      const frameBox = new THREE.Box3().setFromObject(turntable);
-      for (const p of pieces) p.holder.position.set(0, 0, 0);
-      const frameSize = frameBox.getSize(new THREE.Vector3());
-      const reach = Math.max(
-        Math.abs(frameBox.min.x),
-        Math.abs(frameBox.max.x),
-        Math.abs(frameBox.min.z),
-        Math.abs(frameBox.max.z),
-      );
-      const radius = mode === "turntable" ? Math.max(frameSize.x, frameSize.z) * 0.9 : reach * 1.05;
-
-      const floor = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.8, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.8, 64), new THREE.ShadowMaterial({ opacity: 0.26 }));
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
-      key.shadow.camera.left = key.shadow.camera.bottom = -radius * 2;
-      key.shadow.camera.right = key.shadow.camera.top = radius * 2;
+      key.shadow.camera.left = key.shadow.camera.bottom = -radius * 1.6;
+      key.shadow.camera.right = key.shadow.camera.top = radius * 1.6;
       key.shadow.camera.updateProjectionMatrix();
 
-      const lookY = frameSize.y * 0.46;
+      const lookY = frameHeight * 0.46;
+      const projected = new THREE.Vector3();
       const controls = mode === "expanded" ? new OrbitControls(camera, renderer.domElement) : null;
       let framed = false;
+      // How far the cart is in, 0 to 1, and the camera distance that frames the robot with that much of it.
+      let tow = towRef.current ? 1 : 0;
+      const homeNow = () => THREE.MathUtils.lerp(frames[0].home, frames[1].home, tow);
+      const place = (d: number) => {
+        camera.position.set(0, frameHeight * 0.5 + d * 0.3, d);
+        camera.lookAt(0, lookY, 0);
+        camera.updateMatrixWorld();
+      };
       // Frame the whole model from slightly above, whatever the box's proportions.
       const fit = () => {
         const { clientWidth: w, clientHeight: h } = host;
@@ -263,15 +324,33 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         if (controls && framed) return; // keep the viewer's own orbit and zoom
-        const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-        const needed = Math.max(frameSize.y / 2 / Math.tan(halfFov), radius / Math.tan(halfFov) / camera.aspect);
-        const distance = needed * 1.08;
-        camera.position.set(0, frameSize.y * 0.5 + distance * 0.3, distance);
-        camera.lookAt(0, lookY, 0);
+        // Closest distance at which every point the turning robot can reach (a cylinder of `radius`) stays in view;
+        // near pieces swing towards the camera and grow, so a plain bounding-box fit cuts them off.
+        const fits = (d: number, radius: number) => {
+          place(d);
+          for (let i = 0; i < 24; i++) {
+            const a = (i / 24) * Math.PI * 2;
+            for (const y of [0, frameHeight]) {
+              projected.set(Math.cos(a) * radius, y, Math.sin(a) * radius).project(camera);
+              if (Math.abs(projected.x) > 0.96 || Math.abs(projected.y) > 0.94) return false;
+            }
+          }
+          return true;
+        };
+        for (const f of frames) {
+          let near = 0.1, far = 50;
+          for (let i = 0; i < 24; i++) {
+            const mid = (near + far) / 2;
+            if (fits(mid, f.radius)) far = mid;
+            else near = mid;
+          }
+          f.home = far;
+        }
+        place(homeNow());
         if (controls) {
           controls.target.set(0, lookY, 0);
-          controls.minDistance = distance * 0.35;
-          controls.maxDistance = distance * 2;
+          controls.minDistance = 0.12;
+          controls.maxDistance = frames[1].home * 2;
           controls.update();
         }
         framed = true;
@@ -284,7 +363,8 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
       let resume = 0;
       if (controls) {
         controls.enableDamping = true;
-        controls.enablePan = false;
+        controls.zoomToCursor = true; // scrolling over a gearbox zooms into the gearbox
+        controls.screenSpacePanning = true;
         controls.maxPolarAngle = Math.PI * 0.49; // stay above the floor
         controls.autoRotate = !reduceMotion;
         controls.autoRotateSpeed = 0.8;
@@ -292,15 +372,21 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
           controls.autoRotate = false;
           clearTimeout(resume);
         });
+        // Turning resumes after a pause, unless the viewer has zoomed in to look at something.
         controls.addEventListener("end", () => {
-          resume = window.setTimeout(() => (controls.autoRotate = !reduceMotion), 3000);
+          resume = window.setTimeout(() => (controls.autoRotate = !reduceMotion && controls.getDistance() > homeNow() * 0.8), 3000);
         });
       }
 
-      // Pointing at the viewer assembles the robot. Touch has no hover, so a tap in the large view toggles instead;
-      // the keyboard toggles with Enter or Space there too.
-      let pointing = false;
+      // A click or tap (or Enter or Space) assembles the robot or takes it apart. So does resting the pointer on it,
+      // perfectly still, for STILL_MS: any movement starts the count again. Leaving the panel takes it apart again.
       let toggled = false;
+      let still = 0;
+      const rest = () => {
+        clearTimeout(still);
+        still = window.setTimeout(() => (toggled = true), STILL_MS);
+      };
+      const onButton = (e: Event) => !!(e.target as Element).closest("button");
       turntable.rotation.y = mode === "expanded" ? 0 : -0.6;
       let dragging = false;
       let lastX = 0;
@@ -309,10 +395,14 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
       const pause = () => (idleAfter = performance.now() + 2500);
 
       const enter = (e: PointerEvent) => {
-        if (e.pointerType !== "touch") pointing = true;
+        if (e.pointerType !== "touch") rest();
       };
-      const leave = () => (pointing = false);
+      const leave = () => {
+        clearTimeout(still);
+        if (mode === "parts") toggled = false;
+      };
       const down = (e: PointerEvent) => {
+        if (onButton(e)) return;
         pressAt = { x: e.clientX, y: e.clientY };
         if (controls) return;
         dragging = true;
@@ -320,24 +410,27 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
         host.setPointerCapture(e.pointerId);
       };
       const move = (e: PointerEvent) => {
+        if (e.pointerType !== "touch" && (e.movementX || e.movementY)) rest();
         if (!dragging) return;
         turntable.rotation.y += ((e.clientX - lastX) / host.clientWidth) * Math.PI * 1.5;
         lastX = e.clientX;
         pause();
       };
       const up = (e: PointerEvent) => {
+        if (onButton(e)) return;
         const tap = Math.hypot(e.clientX - pressAt.x, e.clientY - pressAt.y) < 6;
-        if (tap && mode === "parts") activateRef.current?.();
-        if (tap && mode === "expanded" && e.pointerType === "touch") toggled = !toggled;
+        if (tap) {
+          toggled = !toggled;
+          clearTimeout(still); // a click decides; the resting pointer does not undo it
+        }
         dragging = false;
         pause();
       };
       const cancel = () => (dragging = false);
       const keydown = (e: KeyboardEvent) => {
+        if (onButton(e)) return;
         if (e.key === "Enter" || e.key === " ") {
-          if (mode === "parts") activateRef.current?.();
-          else if (mode === "expanded") toggled = !toggled;
-          else return;
+          toggled = !toggled;
           e.preventDefault();
           return;
         }
@@ -359,30 +452,60 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
       watch.observe(host);
 
       let target = -1;
+      let towed = false;
       let changedAt = 0;
       let frame = 0;
       let last = performance.now();
-      const projected = new THREE.Vector3();
       const tick = (now: number) => {
         frame = requestAnimationFrame(tick);
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         if (!visible) return;
 
-        const want = mode === "turntable" || pointing || toggled ? 0 : 1;
+        const want = toggled ? 0 : 1;
         if (want !== target) {
           target = want;
           changedAt = now;
         }
         const t = now / 1000;
+        const since = (now - changedAt) / 1000;
         const { clientWidth: w, clientHeight: h } = host;
+
+        // The cart rolls up from behind and the pin drops; the view steps back to take it in. Letting go reverses it.
+        const towTo = towRef.current ? 1 : 0;
+        if (tow !== towTo || !towed) {
+          const before = homeNow();
+          tow += (towTo - tow) * (1 - Math.exp(-dt * 5));
+          if (reduceMotion || Math.abs(towTo - tow) < 0.002) tow = towTo;
+          root.position.x = THREE.MathUtils.lerp(frames[0].shift, frames[1].shift, tow) - centre.x;
+          for (const p of pieces) p.tow?.(THREE.MathUtils.smoothstep(tow, 0.7, 1));
+          if (controls) camera.position.sub(controls.target).multiplyScalar(homeNow() / before).add(controls.target);
+          else place(homeNow());
+          towed = true;
+        }
+        const grown = THREE.MathUtils.smoothstep(tow, 0, 0.5);
+
         pieces.forEach((p, i) => {
-          const order = target === 0 ? p.height : 1 - p.height;
+          // Assembling builds from the floor up; taking apart starts at the top.
+          const order = target === 0 ? p.stage : lastStage - p.stage;
           if (reduceMotion) p.value = target;
-          else if ((now - changedAt) / 1000 > order * STAGGER) p.value += (target - p.value) * (1 - Math.exp(-dt * 6));
-          const apart = Math.min(p.value, 1);
-          p.holder.position.copy(p.offset).multiplyScalar(p.value);
-          if (!reduceMotion) p.holder.position.y += Math.sin(t * 1.4 + i * 1.7) * size.y * 0.006 * apart;
+          else if (since > order * STAGE_GAP) {
+            for (let left = dt; left > 0; left -= 1 / 120) {
+              const step = Math.min(left, 1 / 120);
+              p.speed += (STIFFNESS * (target - p.value) - DAMPING * p.speed) * step;
+              p.value += p.speed * step;
+            }
+          }
+          const apart = Math.min(Math.max(p.value, 0), 1);
+          along(p, p.value, p.object.position);
+          if (!reduceMotion) p.object.position.y += Math.sin(t * 1.4 + i * 1.7) * size.y * 0.004 * apart;
+          if (p.cart) {
+            p.object.visible = grown > 0.01;
+            p.object.scale.setScalar(Math.max(grown, 0.01));
+            p.object.position.addScaledVector(cartFoot, 1 - grown);
+            p.object.position.x -= (1 - tow) * 0.5;
+          }
+          p.update?.(apart, reduceMotion ? 0 : dt);
         });
 
         if (controls) controls.update();
@@ -390,35 +513,65 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
         turntable.updateMatrixWorld();
 
         // Labels follow their piece on screen and fade out as the robot closes up.
-        const placed: { tag: HTMLDivElement; left: number; y: number; h: number; right: boolean }[] = [];
+        // Zoomed in close, labels would crowd the part being looked at, so they fade out.
+        const zoomFade = controls ? Math.max(0, Math.min(1, (controls.getDistance() / homeNow() - 0.45) / 0.2)) : 1;
+        const narrow = w < 480;
+        if (brief !== (narrow && mode === "parts")) {
+          brief = !brief;
+          relabel();
+        }
+        const placed: { p: (typeof pieces)[number]; x: number; y: number; at: number; h: number; right: boolean }[] = [];
         for (const p of pieces) {
           if (!p.tag) continue;
-          projected.copy(p.anchor).add(p.holder.position);
+          projected.copy(p.anchor).add(p.object.position);
           root.localToWorld(projected).project(camera);
-          const x = (projected.x * 0.5 + 0.5) * w;
+          // No label for an absent cart, or for a piece out of view or behind the camera.
+          const shown =
+            (!p.cart || towRef.current) && projected.z <= 1 && Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1;
+          const opacity = shown
+            ? Math.max(0, Math.min(1, (Math.min(p.value, 1) - 0.55) / 0.4)) * zoomFade * (p.cart ? grown : 1)
+            : 0;
+          p.tag.style.opacity = p.line!.style.opacity = p.dot!.style.opacity = String(opacity);
+          if (!shown) {
+            p.tagX = NaN;
+            continue;
+          }
+          // The text only changes with the language, so its size is read once.
+          p.tagWidth ||= p.tag.offsetWidth;
           const y = (-projected.y * 0.5 + 0.5) * h;
-          const right = x >= w / 2;
-          p.tag.style.flexDirection = right ? "row" : "row-reverse";
-          // Keep the whole label inside the panel; its text never changes, so its size is read once.
-          const tw = (p.tagWidth ||= p.tag.offsetWidth);
-          const left = right ? Math.min(x - 3, w - tw - 4) : Math.max(x + 3, tw + 4) - tw;
-          const opacity = Math.max(0, Math.min(1, (Math.min(p.value, 1) - 0.55) / 0.4));
-          p.tag.style.opacity = String(opacity);
-          placed.push({ tag: p.tag, left, y, h: (p.tagHeight ||= p.tag.offsetHeight), right });
+          const x = (projected.x * 0.5 + 0.5) * w;
+          placed.push({ p, x, y, at: y, h: (p.tagHeight ||= p.tag.offsetHeight), right: x >= w / 2 });
         }
-        // Labels on the same side never stack on each other: each is pushed below the one above it (the first
+        // Names on the same side never stack on each other: each is pushed below the one above it (the first
         // below the top edge), then any pushed past the bottom edge are pushed back up, so the column stays inside.
+        // On a narrow panel the right column starts below the button in the corner.
         for (const side of [true, false]) {
           const column = placed.filter((l) => l.right === side).sort((a, b) => a.y - b.y);
           column.forEach((l, i) => {
-            l.y = Math.max(l.y, i ? column[i - 1].y + (column[i - 1].h + l.h) / 2 + 2 : l.h / 2 + 4);
+            l.at = Math.max(l.at, i ? column[i - 1].at + (column[i - 1].h + l.h) / 2 + 3 : l.h / 2 + (side && narrow ? 62 : 4));
           });
           for (let i = column.length - 1; i >= 0; i--) {
             const l = column[i], below = column[i + 1];
-            l.y = Math.min(l.y, below ? below.y - (below.h + l.h) / 2 - 2 : h - l.h / 2 - 4);
+            l.at = Math.min(l.at, below ? below.at - (below.h + l.h) / 2 - 3 : h - l.h / 2 - 4);
           }
         }
-        for (const l of placed) l.tag.style.transform = `translate(${l.left}px, ${l.y}px) translateY(-50%)`;
+        // Both columns stand clear of the model, as far as the panel allows.
+        const gap = w * 0.06;
+        const leftmost = Math.min(...placed.map((l) => l.x)) - gap;
+        const rightmost = Math.max(...placed.map((l) => l.x)) + gap;
+        const glide = reduceMotion ? 1 : 1 - Math.exp(-dt * 9);
+        for (const { p, x, y, at, right } of placed) {
+          const left = right ? Math.min(rightmost, w - p.tagWidth - 4) : Math.max(leftmost - p.tagWidth, 4);
+          const step = Number.isNaN(p.tagX) ? 1 : glide;
+          p.tagX = step === 1 ? left : p.tagX + (left - p.tagX) * step;
+          p.tagY = step === 1 ? at : p.tagY + (at - p.tagY) * step;
+          p.tag!.style.transform = `translate(${p.tagX}px, ${p.tagY}px) translateY(-50%)`;
+          const end = p.tagX + p.tagWidth / 2 > x ? p.tagX : p.tagX + p.tagWidth;
+          const dx = end - x, dy = p.tagY - y;
+          p.line!.style.transform = `translate(${x}px, ${y}px) rotate(${Math.atan2(dy, dx)}rad) scaleX(${Math.hypot(dx, dy)})`;
+          p.dot!.style.transform = `translate(${x}px, ${y}px)`;
+        }
+        if (touch) renderer.shadowMap.needsUpdate = shadowFrame++ % 3 === 0;
         renderer.render(scene, camera);
       };
       frame = requestAnimationFrame(tick);
@@ -427,6 +580,7 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
       cleanup = () => {
         cancelAnimationFrame(frame);
         clearTimeout(resume);
+        clearTimeout(still);
         resize.disconnect();
         watch.disconnect();
         controls?.dispose();
@@ -443,7 +597,6 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
           mesh.geometry?.dispose();
           if (mesh.isMesh && !Array.isArray(mesh.material)) mesh.material.dispose();
         });
-        materials.forEach((m) => m.dispose());
         release();
       };
     })();
@@ -452,34 +605,46 @@ function ModelStage({ src, label, mode, wide = false, onActivate }: { src: strin
       disposed = true;
       cleanup();
     };
-  }, [src, mode]);
+  }, [mode]);
 
   const hint =
-    mode === "turntable"
-      ? "Drag or use the left and right arrow keys to turn it."
-      : mode === "parts"
-        ? "Shown taken apart with each component named; point at it to assemble it. Press Enter or click to open a large view."
-        : "Point at it to assemble it, or press Enter. Drag to orbit, scroll to zoom.";
+    mode === "parts"
+      ? t(
+          "Shown taken apart with each component named. Click it, press Enter, or rest the pointer on it for 5 seconds to assemble it; click again to take it apart.",
+          "Ditampilkan terbongkar dengan nama tiap komponen. Klik, tekan Enter, atau diamkan kursor di atasnya selama 5 detik untuk merakitnya; klik lagi untuk membongkarnya.",
+        )
+      : t(
+          "Click or press Enter to assemble it or take it apart, or rest the pointer on it for 5 seconds. Drag to orbit, scroll to zoom.",
+          "Klik atau tekan Enter untuk merakit atau membongkarnya, atau diamkan kursor di atasnya selama 5 detik. Geser untuk memutar, gulir untuk memperbesar.",
+        );
 
   return (
     <div
       ref={hostRef}
-      role={mode === "parts" ? "button" : "img"}
+      // A group in the panel, since it holds the button that opens the large view.
+      role={mode === "parts" ? "group" : "img"}
       aria-label={`${label}. ${hint}`}
       tabIndex={0}
       className={`relative w-full select-none [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full ${
         mode === "expanded"
           ? "h-[78vh] cursor-grab touch-none bg-card active:cursor-grabbing"
-          : `aspect-[4/5] touch-pan-y border bg-card ${wide ? "md:aspect-video md:max-h-[calc(100svh-7rem)]" : ""} ${mode === "parts" ? "cursor-zoom-in" : "cursor-grab active:cursor-grabbing"}`
+          : "aspect-[4/5] cursor-pointer touch-pan-y border bg-card md:aspect-video md:max-h-[calc(100svh-7rem)]"
       }`}
     >
-      {state !== "ready" && (
-        <p
-          className={`absolute inset-0 flex items-center justify-center font-mono text-xs text-muted-foreground ${
-            state === "loading" ? "animate-pulse bg-primary/5 motion-reduce:animate-none" : ""
-          }`}
+      {state === "loading" && <SceneSkeleton kind="robot" labels />}
+      {mode === "parts" && (
+        <button
+          type="button"
+          onClick={() => activateRef.current?.()}
+          aria-label={t("Open a large view of the model", "Buka tampilan besar model ini")}
+          className="absolute right-3 top-3 z-10 inline-flex size-11 cursor-pointer items-center justify-center border bg-background transition-colors hover:border-foreground"
         >
-          {state === "loading" ? "Loading 3D model…" : "The 3D model could not be loaded."}
+          <Maximize2 className="size-4" aria-hidden="true" />
+        </button>
+      )}
+      {state === "error" && (
+        <p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+          {t("The 3D model could not be loaded.", "Model 3D tidak bisa dimuat.")}
         </p>
       )}
     </div>

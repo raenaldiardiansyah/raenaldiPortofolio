@@ -41,16 +41,47 @@ const PART_ID: Record<string, string> = {
   "40 × 40 mm profile": "profil 40 × 40 mm",
   "Kinect camera": "Kamera Kinect",
   "2D LiDAR": "LiDAR 2D",
+  Body: "Bodi",
+  "on an acrylic chassis plate": "di atas pelat sasis akrilik",
+  "Gear motor ×2": "Motor gearbox ×2",
+  "TT gear motor ×4": "Motor gearbox TT ×4",
+  "Line sensor ×3": "Sensor garis ×3",
+  "Wheel encoder ×2": "Encoder roda ×2",
+  "Wheel ×4": "Roda ×4",
+  illustration: "ilustrasi",
+  "Motor driver": "Driver motor",
+  "Buck converter": "Konverter buck",
+  "LM2596, 3S to 5 V": "LM2596, 3S ke 5 V",
+  "LM2596, 3S to 5 V for the ESP32 and motors": "LM2596, 3S ke 5 V untuk ESP32 dan motor",
+  "pack protection": "proteksi baterai",
+  "Battery holder": "Dudukan baterai",
+  "18650 ×3 in series (3S)": "18650 ×3 seri (3S)",
+  "Power switch": "Saklar daya",
+  Lid: "Tutup",
+  "load cell amplifier": "penguat load cell",
+  "Payload plate": "Pelat muatan",
 };
 
+export type ModelId = "amr" | "mini-agv-line-follower" | "mini-agv-remote-control";
+
+// Each model's builder, loaded with three.js only when a viewer of it mounts.
+const load = (model: ModelId) =>
+  model === "amr"
+    ? import("./three/amr-model").then((m) => m.buildAmr)
+    : import("./three/mini-agv-model").then(
+        (m) => () => m.buildMiniAgv(model === "mini-agv-line-follower" ? "line-follower" : "remote-control"),
+      );
+
 /**
- * The AMR in 3D, built in code (amr-model.ts), shown taken apart with each component named. A click or tap assembles
- * it stage by stage and another takes it apart, and a pointer resting perfectly still on it for 5 s assembles it too.
- * The corner button opens a large view to orbit and zoom into, which assembles the same way. While `towing`, a cart is
- * hitched behind it. three.js is loaded only when a viewer mounts, so pages without it do not pay for it.
+ * A robot in 3D, built in code (amr-model.ts, mini-agv-model.ts), shown taken apart with each component named. A click
+ * or tap assembles it stage by stage and another takes it apart, and a pointer resting perfectly still on it for 5 s
+ * assembles it too. The corner button opens a large view to orbit and zoom into, which assembles the same way. While
+ * `towing` (the AMR only), a cart is hitched behind it. three.js is loaded only when a viewer mounts, so pages without
+ * it do not pay for it.
  */
-export default function ModelViewer({ label, towing }: { label: string; towing: boolean }) {
+export default function ModelViewer({ label, model = "amr", towing = false }: { label: string; model?: ModelId; towing?: boolean }) {
   const { t } = useLang();
+  const amr = model === "amr";
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -59,7 +90,8 @@ export default function ModelViewer({ label, towing }: { label: string; towing: 
       <ModelStage
         label={label}
         mode="parts"
-        towing={towing}
+        model={model}
+        towing={amr && towing}
         onActivate={() => {
           opener.current = document.activeElement as HTMLElement | null;
           setOpen(true);
@@ -81,12 +113,17 @@ export default function ModelViewer({ label, towing }: { label: string; towing: 
               "Klik untuk merakit atau membongkar robot, atau diamkan kursor di atasnya selama 5 detik. Geser untuk memutar, gulir untuk memperbesar satu bagian.",
             )}
           </DialogDescription>
-          {open && <ModelStage label={label} mode="expanded" towing={towing} />}
+          {open && <ModelStage label={label} mode="expanded" model={model} towing={amr && towing} />}
           <p className="border-t px-5 py-3 text-sm leading-relaxed text-muted-foreground">
-            {t(
-              "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from the robot's dimensions. Small parts such as the gear trains, and the cart, are illustrations, not measured drawings.",
-              "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari ukuran robotnya. Bagian kecil seperti roda gigi, dan trolinya, adalah ilustrasi, bukan gambar terukur.",
-            )}
+            {amr
+              ? t(
+                  "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from the robot's dimensions. Small parts such as the gear trains, and the cart, are illustrations, not measured drawings.",
+                  "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari ukuran robotnya. Bagian kecil seperti roda gigi, dan trolinya, adalah ilustrasi, bukan gambar terukur.",
+                )
+              : t(
+                  "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from photos of the car. The PCB inside is an illustration: the board's KiCad layout has not been drawn yet, so it shows where the modules would sit, not a real layout.",
+                  "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari foto mobilnya. PCB di dalamnya adalah ilustrasi: layout KiCad papannya belum digambar, jadi ini menunjukkan letak modulnya, bukan layout yang sebenarnya.",
+                )}
           </p>
         </DialogContent>
       </Dialog>
@@ -94,7 +131,19 @@ export default function ModelViewer({ label, towing }: { label: string; towing: 
   );
 }
 
-function ModelStage({ label, mode, towing, onActivate }: { label: string; mode: Mode; towing: boolean; onActivate?: () => void }) {
+function ModelStage({
+  label,
+  mode,
+  model,
+  towing,
+  onActivate,
+}: {
+  label: string;
+  mode: Mode;
+  model: ModelId;
+  towing: boolean;
+  onActivate?: () => void;
+}) {
   const { lang, t } = useLang();
   const hostRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -120,20 +169,22 @@ function ModelStage({ label, mode, towing, onActivate }: { label: string; mode: 
       let THREE: typeof import("three");
       let RoomEnvironment: typeof import("three/examples/jsm/environments/RoomEnvironment.js").RoomEnvironment;
       let OrbitControls: typeof import("three/examples/jsm/controls/OrbitControls.js").OrbitControls;
-      let buildAmr: typeof import("./three/amr-model").buildAmr;
+      let build: Awaited<ReturnType<typeof load>>;
       try {
-        [THREE, { RoomEnvironment }, { OrbitControls }, { buildAmr }] = await Promise.all([
+        [THREE, { RoomEnvironment }, { OrbitControls }, build] = await Promise.all([
           import("three"),
           import("three/examples/jsm/environments/RoomEnvironment.js"),
           import("three/examples/jsm/controls/OrbitControls.js"),
-          import("./three/amr-model"),
+          load(model),
         ]);
       } catch {
         if (!disposed) setState("error");
         return;
       }
       if (disposed) return;
-      const amr = await buildAmr();
+      const amr = await build();
+      // The Mini AGV is a quarter the AMR's size: closer zoom, and its small parts still cast shadows.
+      const small = model !== "amr";
       if (disposed) {
         amr.dispose();
         return;
@@ -166,7 +217,7 @@ function ModelStage({ label, mode, towing, onActivate }: { label: string; mode: 
       };
       cleanup = release;
 
-      const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 50);
+      const camera = new THREE.PerspectiveCamera(30, 1, small ? 0.005 : 0.02, 50);
       const key = new THREE.DirectionalLight(0xffffff, 1.6);
       key.position.set(1.2, 5, 2);
       key.castShadow = true;
@@ -191,7 +242,7 @@ function ModelStage({ label, mode, towing, onActivate }: { label: string; mode: 
         const mesh = o as InstanceType<typeof THREE.Mesh>;
         if (!mesh.isMesh) return;
         if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
-        mesh.castShadow = mesh.geometry.boundingSphere!.radius > 0.03;
+        mesh.castShadow = mesh.geometry.boundingSphere!.radius > (small ? 0.008 : 0.03);
         mesh.receiveShadow = true;
       });
       // Compiling the shaders in the background (where the browser can) keeps the first frame from stalling the page.
@@ -349,7 +400,7 @@ function ModelStage({ label, mode, towing, onActivate }: { label: string; mode: 
         place(homeNow());
         if (controls) {
           controls.target.set(0, lookY, 0);
-          controls.minDistance = 0.12;
+          controls.minDistance = small ? 0.04 : 0.12;
           controls.maxDistance = frames[1].home * 2;
           controls.update();
         }
@@ -605,7 +656,7 @@ function ModelStage({ label, mode, towing, onActivate }: { label: string; mode: 
       disposed = true;
       cleanup();
     };
-  }, [mode]);
+  }, [mode, model]);
 
   const hint =
     mode === "parts"

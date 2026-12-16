@@ -2,6 +2,13 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { motion } from "motion/react";
 import type { PartGroup, ProjectVersion } from "../data/projects";
 import { useLang } from "../lib/lang";
+import ModelViewer, { type ModelId } from "./model-viewer";
+
+// Versions with a 3D model of their own, by version id.
+const MODELS: Record<string, ModelId | undefined> = {
+  "line-follower": "mini-agv-line-follower",
+  "remote-control": "mini-agv-remote-control",
+};
 
 const GROUPS: Record<PartGroup, { en: string; id: string }> = {
   power: { en: "Power", id: "Daya" },
@@ -17,6 +24,7 @@ export function ProjectVersions({ versions }: { versions: ProjectVersion[] }) {
   const [active, setActive] = useState(versions[0].id);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const v = versions.find((x) => x.id === active) ?? versions[0];
+  const model = MODELS[v.id];
 
   const onKey = (e: KeyboardEvent) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -74,6 +82,12 @@ export function ProjectVersions({ versions }: { versions: ProjectVersion[] }) {
 
       <div id="version-panel" role="tabpanel" aria-labelledby={`version-tab-${v.id}`} className="mt-6">
         <p className="max-w-2xl">{v.summary[lang]}</p>
+
+        {model && (
+          <div className="mt-6">
+            <ModelViewer key={v.id} model={model} label={t(`${v.name.en} version in 3D`, `Versi ${v.name.id.toLowerCase()} dalam 3D`)} />
+          </div>
+        )}
 
         <figure className="mt-6">
           <a href={v.schematic.src} target="_blank" rel="noreferrer" className="block">

@@ -98,8 +98,8 @@ export const projects: Project[] = [
     timeline: "Jul — Sep 2026",
     start: "2026-07",
     end: "2026-09",
-    role: "Frontend development",
-    context: "KAI challenge, team project",
+    role: "Full-stack and IoT development",
+    context: "KAI challenge, team project. It led to a planned collaboration with the company, which the company later cancelled.",
     stack: ["Next.js", "TypeScript", "MapLibre GL", "Recharts", "Zustand", "FastAPI", "PostgreSQL"],
     links: [
       { label: "Live site", href: "https://kai-challange-frontend.vercel.app" },
@@ -114,6 +114,7 @@ export const projects: Project[] = [
     },
     overview: [
       "RAMS (Rail Assets Monitoring System) collects sensor data from trainsets. This dashboard is the part people look at. An operator opens the overview to see what needs attention first: active alarms, trainsets with a low health score, and the recommended action. A technician opens a single car to inspect its BP/BC telemetry against thresholds.",
+      "My part: the interface, the IoT data link, the backend, authentication, and the alerts. When an operator finds a problem, one click in the dashboard sends it automatically through a Telegram bot and by Gmail.",
     ],
     highlights: [
       "Overview shows the trainset that needs attention first: a 0–100 risk score with the evidence behind it (brake pressure deviation, valve response delay, leak probability), plus actions to open the insight, review evidence or create a work order.",
@@ -122,6 +123,7 @@ export const projects: Project[] = [
       "A service layer that switches between dummy data and the backend API with one environment flag, so the interface could be built before the API existed.",
       "Fleet map with MapLibre GL and trend charts with Recharts, responsive down to mobile.",
       "Login backed by a FastAPI authentication service on PostgreSQL, with access and refresh tokens and Argon2 password hashing.",
+      "One-click problem reports: the dashboard sends the alarm to a Telegram bot and an email through Gmail, with no copying by hand.",
     ],
   },
   {
@@ -135,7 +137,7 @@ export const projects: Project[] = [
     timeline: "Apr — Aug 2026",
     start: "2026-04",
     end: "2026-08",
-    role: "Full-stack development",
+    role: "Web development",
     context: "GEMASTIK 2026, software development division, team of three; top 5 in the Telkom University internal selection",
     stack: ["Next.js", "Express", "Solidity", "Hardhat", "ethers.js", "MapLibre GL", "Turborepo"],
     links: [
@@ -151,6 +153,7 @@ export const projects: Project[] = [
     },
     overview: [
       "The Makan Bergizi Gratis programme moves very large budgets through thousands of kitchen units, and supplier price mark-ups are a known risk. Gizantara (first named B.O.G.A, Blockchain Operasional Gizi Akuntabel) records supplier verification, payments and deliveries so each step can be audited by someone who does not have to trust the party before them.",
+      "My part in the team of three was the web app.",
     ],
     highlights: [
       "Separate portals for each role: government auditor dashboard, supplier verification, payment verification, distribution monitoring, food audit and feedback from schools.",
@@ -170,8 +173,8 @@ export const projects: Project[] = [
     timeline: "Jul 2026",
     start: "2026-07",
     end: "2026-07",
-    role: "Product design and frontend",
-    context: "BRIN competition",
+    role: "Development, as the team's only developer",
+    context: "BRIN competition, team project; stopped at the first stage",
     stack: ["Next.js", "TypeScript", "GSAP", "Motion", "pnpm workspaces"],
     links: [
       { label: "Live site", href: "https://tautin-web.vercel.app" },
@@ -186,6 +189,7 @@ export const projects: Project[] = [
     },
     overview: [
       "TautIn is a network organised around projects rather than job titles. People show what they contributed, attach evidence for it, and find collaborators through matching they can inspect instead of having to take on faith.",
+      "I was the team's only developer and built the prototype.",
     ],
     highlights: [
       "One AI hub with entry points from a project, a profile or an organisation: collaboration matching, novelty checker, research gap and funding recommendations.",
@@ -205,8 +209,8 @@ export const projects: Project[] = [
     timeline: "Apr — Jul 2026",
     start: "2026-04",
     end: "2026-07",
-    role: "Full-stack development",
-    context: "Community service programme, team project",
+    role: "Frontend development",
+    context: "Community service programme, team project; in use in RW 25",
     stack: ["Next.js", "Hono", "Drizzle ORM", "PostgreSQL", "better-auth", "Zod"],
     links: [
       { label: "Live site", href: "https://www.rw25pharmindo.my.id" },
@@ -221,6 +225,7 @@ export const projects: Project[] = [
     },
     overview: [
       "Built as a community service (Abdimas) project for RW 25 in Cimahi. Administrators manage residents, family cards, move-in and move-out records, social aid, activities and document requests. Residents get their own portal for services, schedules and submitting aspirations.",
+      "My part was the front end: the admin area and the resident portal. The system is in use in RW 25.",
     ],
     highlights: [
       "Admin area covering resident data, family cards, mutations, social aid, election data, activities, requests, reports and access rights.",
@@ -237,11 +242,11 @@ export const projects: Project[] = [
     category: "Web",
     status: "Live",
     year: "2026",
-    timeline: "2026",
+    timeline: "Feb — Mar 2026",
     start: "2026-02",
     end: "2026-03",
-    role: "Project lead",
-    context: "Web application",
+    role: "Development",
+    context: "PKM (Student Creativity Programme) proposal, team project; not selected for funding",
     stack: ["React", "TypeScript", "Leaflet", "Mapbox", "Supabase"],
     links: [
       { label: "Live site", href: "https://bojong-travel.vercel.app" },
@@ -255,12 +260,12 @@ export const projects: Project[] = [
       height: 794,
     },
     overview: [
-      "A bus schedule platform with interactive satellite map simulation and a location-based chatbot for culinary and tourism recommendations.",
+      "For people around Bojongsoang who struggle to find the right bus or the places worth visiting. The site shows bus schedules and routes on a satellite map, simulates where each bus is, and has a chatbot that answers questions about tourist spots and how to get to a destination.",
+      "Built as a PKM (Student Creativity Programme) proposal, which was not selected for funding. I was the team's developer.",
     ],
     highlights: [
-      "Route data, arrival simulation and satellite map in one view, grouped so bus positions and nearby points of interest can be read quickly.",
-      "Users can simulate bus arrivals and explore routes interactively.",
-      "A rule-based chatbot recommends food and places from the user's current location with minimal input.",
+      "Route data, bus arrival simulation and a satellite map in one view, so a user can follow a bus and see what is near each stop.",
+      "BojongBot, a rule-based chatbot that answers questions about tourist spots and destinations, and recommends food and places from the user's location.",
     ],
   },
   {
@@ -275,7 +280,7 @@ export const projects: Project[] = [
     start: "2025-01",
     end: "2026-03",
     role: "Project lead",
-    context: "Hardware and web",
+    context: "Team project: the team designed the system, I led the project",
     stack: ["ESP32", "MQTT", "C/C++", "KiCad", "React", "React Three Fiber"],
     links: [
       { label: "Dashboard", href: "https://agv-iot-dashboard.vercel.app" },
@@ -290,9 +295,9 @@ export const projects: Project[] = [
       height: 737,
     },
     overview: [
-      "A compact automated guided vehicle designed to transport payloads of up to 5 kg, with an emphasis on mechanical stability, space efficiency and reliable operation.",
+      "A compact automated guided vehicle designed to transport payloads of up to 5 kg, with an emphasis on mechanical stability, space efficiency and reliable operation. Tested with a 5 kg load: it follows the line, though less smoothly than the second version drives.",
       "The dashboard presents battery level, system status and load in real time. Operation is largely automated, so interaction is limited to monitoring and starting or stopping the vehicle.",
-      "The second version is a four-wheel car driven like an RC car, except the remote is a web dashboard that runs on a phone or a laptop.",
+      "The second version is a four-wheel car driven like an RC car, except the remote is a web dashboard that runs on a phone or a laptop. Its code is still in development.",
     ],
     highlights: [
       "Line-following firmware on an ESP32 with a TB6612FNG motor driver; the RC version uses two drivers for four motors.",
@@ -337,24 +342,25 @@ export const projects: Project[] = [
         id: "remote-control",
         name: { en: "Remote control", id: "Kendali jarak jauh" },
         summary: {
-          en: "Driven like an RC car from a web dashboard on a phone or laptop. Four TT motors on two TB6612FNG drivers, with LM393 encoders on the left and right. Runs on a 2S pack.",
-          id: "Dikendalikan seperti mobil RC lewat dashboard web di HP atau laptop. Empat motor TT pada dua driver TB6612FNG, dengan encoder LM393 di kiri dan kanan. Memakai baterai 2S.",
+          en: "Driven like an RC car from a web dashboard on a phone or laptop. Four TT motors on two TB6612FNG drivers, with LM393 encoders on the left and right. Runs on a 3S pack, stepped down to 5 V for both the ESP32 and the motors.",
+          id: "Dikendalikan seperti mobil RC lewat dashboard web di HP atau laptop. Empat motor TT pada dua driver TB6612FNG, dengan encoder LM393 di kiri dan kanan. Memakai baterai 3S yang diturunkan ke 5 V untuk ESP32 sekaligus motor.",
         },
         schematic: {
           src: "/images/mini-agv-rc.webp",
           alt: {
-            en: "KiCad schematic of the remote-control Mini AGV: 2S battery with on/off switch, LM2596 5 V regulator, ESP32, two TB6612FNG drivers with four TT motors, two LM393 encoder modules and an I2C LCD.",
-            id: "Skema KiCad Mini AGV kendali jarak jauh: baterai 2S dengan saklar, regulator 5 V LM2596, ESP32, dua driver TB6612FNG dengan empat motor TT, dua modul encoder LM393, dan LCD I2C.",
+            en: "KiCad schematic of the remote-control Mini AGV in labelled blocks: 3S battery with BMS and on/off switch, LM2596 5 V regulator feeding the ESP32 and the motor drivers, two TB6612FNG drivers with four TT motors, two LM393 encoder modules and an I2C LCD.",
+            id: "Skema KiCad Mini AGV kendali jarak jauh per blok berlabel: baterai 3S dengan BMS dan saklar, regulator 5 V LM2596 yang mencatu ESP32 dan driver motor, dua driver TB6612FNG dengan empat motor TT, dua modul encoder LM393, dan LCD I2C.",
           },
-          width: 1500,
-          height: 848,
+          width: 2339,
+          height: 1654,
         },
         parts: [
-          { group: "power", refs: "BT1, BT2", part: "3.7 V Li-ion cell ×2", role: { en: "7.4 V pack, two cells in series (2S)", id: "Baterai 7,4 V, dua sel seri (2S)" } },
-          { group: "power", refs: "SW1", part: "On/off switch", role: { en: "Main power switch", id: "Saklar daya utama" } },
-          { group: "power", refs: "U8, L1, 1N5824, C_IN1, C_OUT1", part: "LM2596S-5 buck regulator", role: { en: "5 V supply: 33 µH inductor, 1N5824 Schottky, 680 µF in, 220 µF out", id: "Catu 5 V: induktor 33 µH, Schottky 1N5824, 680 µF masuk, 220 µF keluar" } },
+          { group: "power", refs: "BT1–BT3", part: "3.7 V Li-ion cell ×3", role: { en: "Battery pack, three cells in series (3S)", id: "Paket baterai, tiga sel seri (3S)" } },
+          { group: "power", refs: "U7", part: "BMS 3S", role: { en: "Charge and discharge protection for the pack", id: "Proteksi pengisian dan pengosongan baterai" } },
+          { group: "power", refs: "SW1", part: "On/off switch", role: { en: "Main power switch after the BMS output", id: "Saklar daya utama setelah keluaran BMS" } },
+          { group: "power", refs: "U8, L1, 1N5824, C_IN1, C_OUT1", part: "LM2596S-5 buck regulator", role: { en: "5 V rail for the ESP32 and the motors: 33 µH inductor, 1N5824 Schottky, 680 µF in, 220 µF out", id: "Jalur 5 V untuk ESP32 dan motor: induktor 33 µH, Schottky 1N5824, 680 µF masuk, 220 µF keluar" } },
           { group: "controller", refs: "U1", part: "ESP32-DevKitC-32D", role: { en: "Takes drive commands from the dashboard", id: "Menerima perintah gerak dari dashboard" } },
-          { group: "drive", refs: "U6, U3", part: "TB6612FNG ×2", role: { en: "U6 drives M1 and M2, U3 drives M3 and M4", id: "U6 menggerakkan M1 dan M2, U3 menggerakkan M3 dan M4" } },
+          { group: "drive", refs: "U6, U3", part: "TB6612FNG ×2", role: { en: "Motor supply from the 5 V rail; U6 drives M1 and M2, U3 drives M3 and M4", id: "Catu motor dari jalur 5 V; U6 menggerakkan M1 dan M2, U3 menggerakkan M3 dan M4" } },
           { group: "drive", refs: "M1–M4", part: "TT motor 3–6 V, 1:48 ×4", role: { en: "Four-wheel drive", id: "Penggerak empat roda" } },
           { group: "sensing", refs: "U5, U9", part: "LM393 encoder module ×2", role: { en: "Wheel speed, left and right", id: "Kecepatan roda kiri dan kanan" } },
           { group: "interface", refs: "U4", part: "LCD 16×2 I2C", role: { en: "Status on the vehicle", id: "Status di kendaraan" } },

@@ -11,7 +11,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
  * measured drawing of it. The cart it can tow, a warehouse roll cage on a drawbar, is an illustration too.
  */
 
-type Vec = [number, number, number];
+export type Vec = [number, number, number];
 
 export interface AmrPiece {
   label?: string;
@@ -31,15 +31,15 @@ export interface AmrPiece {
   tow?: (down: number) => void;
 }
 
-const TAU = Math.PI * 2;
-const srgb = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
+export const TAU = Math.PI * 2;
+export const srgb = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
 const ease = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
 // Colours of the main parts are the simulation model's own; finishes are chosen per material.
-function makeMaterials() {
+export function makeMaterials() {
   const std = (p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(p);
   const phys = (p: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(p);
   return {
@@ -80,7 +80,7 @@ function makeMaterials() {
     led: std({ color: 0x3cff7a, emissive: 0x2bff6a, emissiveIntensity: 1.6 }),
   };
 }
-type Mats = ReturnType<typeof makeMaterials>;
+export type Mats = ReturnType<typeof makeMaterials>;
 
 /* ---------- small builders ---------- */
 
@@ -89,20 +89,20 @@ function place<T extends THREE.Object3D>(o: T, at: Vec, rot?: Vec): T {
   if (rot) o.rotation.set(...rot);
   return o;
 }
-const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, at: Vec = [0, 0, 0], rot?: Vec) => place(new THREE.Mesh(geo, mat), at, rot);
-const group = (...children: THREE.Object3D[]) => {
+export const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, at: Vec = [0, 0, 0], rot?: Vec) => place(new THREE.Mesh(geo, mat), at, rot);
+export const group = (...children: THREE.Object3D[]) => {
   const g = new THREE.Group();
   if (children.length) g.add(...children);
   return g;
 };
 
-function rbox(size: Vec, r: number, mat: THREE.Material, at: Vec) {
+export function rbox(size: Vec, r: number, mat: THREE.Material, at: Vec) {
   const radius = Math.min(r, Math.min(...size) / 2 - 1e-5);
   return mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 2, radius), mat, at);
 }
 
 // A cylinder along an axis; `r2` makes it a cone frustum (r at the +axis end).
-function cyl(r: number, h: number, mat: THREE.Material, at: Vec, axis: "x" | "y" | "z" = "y", seg = 32, r2 = r) {
+export function cyl(r: number, h: number, mat: THREE.Material, at: Vec, axis: "x" | "y" | "z" = "y", seg = 32, r2 = r) {
   const geo = new THREE.CylinderGeometry(r, r2, h, seg);
   if (axis === "x") geo.rotateZ(-Math.PI / 2);
   if (axis === "z") geo.rotateX(Math.PI / 2);
@@ -117,10 +117,10 @@ function rounded<T extends THREE.Path>(p: T, x0: number, y0: number, x1: number,
   p.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5, false);
   return p;
 }
-const rrShape = (x0: number, y0: number, x1: number, y1: number, r: number) => rounded(new THREE.Shape(), x0, y0, x1, y1, r);
-const rrHole = (x0: number, y0: number, x1: number, y1: number, r: number) => rounded(new THREE.Path(), x0, y0, x1, y1, r);
-const circleHole = (x: number, y: number, r: number) => new THREE.Path().absarc(x, y, r, 0, TAU, false);
-const disc = (r: number) => new THREE.Shape().absarc(0, 0, r, 0, TAU, false) as THREE.Shape;
+export const rrShape = (x0: number, y0: number, x1: number, y1: number, r: number) => rounded(new THREE.Shape(), x0, y0, x1, y1, r);
+export const rrHole = (x0: number, y0: number, x1: number, y1: number, r: number) => rounded(new THREE.Path(), x0, y0, x1, y1, r);
+export const circleHole = (x: number, y: number, r: number) => new THREE.Path().absarc(x, y, r, 0, TAU, false);
+export const disc = (r: number) => new THREE.Shape().absarc(0, 0, r, 0, TAU, false) as THREE.Shape;
 
 // Bevelled extrusion whose outline lands exactly on the shape (the bevel eats into it, never past it).
 function extrude(shape: THREE.Shape, depth: number, bevel: number, curveSegments = 10) {
@@ -135,20 +135,20 @@ function extrude(shape: THREE.Shape, depth: number, bevel: number, curveSegments
   });
 }
 // Shape drawn in (x, z) as seen from above, filled from y0 up to y0 + h.
-function slabY(shape: THREE.Shape, y0: number, h: number, bevel: number, mat: THREE.Material) {
+export function slabY(shape: THREE.Shape, y0: number, h: number, bevel: number, mat: THREE.Material) {
   const geo = extrude(shape, h, bevel);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, y0 + h - bevel, 0);
   return mesh(geo, mat);
 }
 // Shape drawn in (x, y) as seen from the side, filled from z0 to z0 + w.
-function slabZ(shape: THREE.Shape, z0: number, w: number, bevel: number, mat: THREE.Material, curveSegments = 10) {
+export function slabZ(shape: THREE.Shape, z0: number, w: number, bevel: number, mat: THREE.Material, curveSegments = 10) {
   const geo = extrude(shape, w, bevel, curveSegments);
   geo.translate(0, 0, z0 + bevel);
   return mesh(geo, mat);
 }
 
-function instances(geo: THREE.BufferGeometry, mat: THREE.Material, list: { at: Vec; rot?: Vec }[]) {
+export function instances(geo: THREE.BufferGeometry, mat: THREE.Material, list: { at: Vec; rot?: Vec }[]) {
   const im = new THREE.InstancedMesh(geo, mat, list.length);
   const o = new THREE.Object3D();
   list.forEach((t, i) => {
@@ -163,14 +163,14 @@ function instances(geo: THREE.BufferGeometry, mat: THREE.Material, list: { at: V
 }
 
 // Button-head screws pointing up (axis "y") or along ±z, as one instanced mesh.
-function screws(mat: THREE.Material, r: number, at: Vec[], axis: "y" | "z" | "-z" = "y") {
+export function screws(mat: THREE.Material, r: number, at: Vec[], axis: "y" | "z" | "-z" = "y") {
   const geo = new THREE.CylinderGeometry(r * 0.8, r, r * 0.6, 16);
   if (axis !== "y") geo.rotateX(axis === "z" ? Math.PI / 2 : -Math.PI / 2);
   return instances(geo, mat, at.map((p) => ({ at: p })));
 }
 
 // Tube along a smooth curve through the points (wires and cables).
-function wire(points: Vec[], r: number, mat: THREE.Material) {
+export function wire(points: Vec[], r: number, mat: THREE.Material) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
   return mesh(new THREE.TubeGeometry(curve, Math.max(16, points.length * 12), r, 8, false), mat);
 }
@@ -224,7 +224,7 @@ function gear(teeth: number, m: number, thick: number, mat: THREE.Material, bore
 }
 
 // Marks a node that moves on its own (a wheel turning, a cover sliding off), so `bake` keeps it separate.
-function live<T extends THREE.Object3D>(o: T): T {
+export function live<T extends THREE.Object3D>(o: T): T {
   o.userData.live = true;
   return o;
 }
@@ -262,7 +262,7 @@ function transformed(geo: THREE.BufferGeometry, m: THREE.Matrix4) {
  * Merges the still meshes of a piece into one mesh per material, so the robot costs tens of draw calls instead of
  * hundreds (what keeps phones smooth). Nodes marked `live` keep their place and are merged inside themselves.
  */
-function bake(node: THREE.Object3D) {
+export function bake(node: THREE.Object3D) {
   node.updateMatrixWorld(true);
   const toNode = node.matrixWorld.clone().invert();
   const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
@@ -324,7 +324,7 @@ function rng(seed: number) {
   };
 }
 
-function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void, store: THREE.Texture[]) {
+export function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void, store: THREE.Texture[]) {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -337,7 +337,7 @@ function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2
 }
 
 // Copper traces under the solder mask: right-angle and 45° runs with vias at the ends.
-function traces(ctx: CanvasRenderingContext2D, w: number, h: number, colour: string, count: number, seed: number) {
+export function traces(ctx: CanvasRenderingContext2D, w: number, h: number, colour: string, count: number, seed: number) {
   const r = rng(seed);
   ctx.strokeStyle = colour;
   ctx.fillStyle = colour;

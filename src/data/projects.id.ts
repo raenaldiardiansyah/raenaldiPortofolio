@@ -51,14 +51,15 @@ export const indonesian: Record<string, ProjectText> = {
   "kai-rams": {
     summary:
       "Dashboard pemeliharaan prediktif untuk armada kereta: alarm, skor kesehatan, dan telemetri dalam satu tampilan operator.",
-    role: "Pengembangan frontend",
-    context: "Tantangan KAI, proyek tim",
+    role: "Pengembangan full-stack dan IoT",
+    context: "Tantangan KAI, proyek tim. Berlanjut ke rencana kerja sama dengan perusahaan, yang kemudian dibatalkan oleh pihak perusahaan.",
     image: {
       alt: "Dashboard operasional KAI RAMS: deretan gerbong dengan penanda alarm, ringkasan prioritas dengan skor risiko 94 dari 100 untuk sistem rem, peta prioritas armada, jumlah armada, grafik alarm, dan insight prediktif dengan rekomendasi.",
       caption: "Dashboard operasional dengan data demo: insight prioritas dengan skor risiko, peta armada, alarm, dan insight prediktif.",
     },
     overview: [
       "RAMS (Rail Assets Monitoring System) mengumpulkan data sensor dari rangkaian kereta. Dashboard ini adalah bagian yang dilihat orang. Operator membuka halaman ringkasan untuk melihat apa yang perlu ditangani lebih dulu: alarm aktif, rangkaian dengan skor kesehatan rendah, dan tindakan yang disarankan. Teknisi membuka satu gerbong untuk memeriksa telemetri BP/BC terhadap ambang batasnya.",
+      "Bagian saya: antarmuka, koneksi data IoT, backend, autentikasi, dan notifikasi. Saat operator menemukan kendala, satu klik di dashboard langsung mengirimkannya lewat bot Telegram dan Gmail.",
     ],
     highlights: [
       "Halaman ringkasan menampilkan rangkaian yang perlu ditangani lebih dulu: skor risiko 0–100 beserta buktinya (deviasi tekanan rem, jeda respons katup, kemungkinan bocor), dengan tombol untuk membuka insight, meninjau bukti, atau membuat perintah kerja.",
@@ -67,11 +68,12 @@ export const indonesian: Record<string, ProjectText> = {
       "Lapisan layanan yang berpindah antara data dummy dan API backend lewat satu environment flag, sehingga antarmuka bisa dibangun sebelum API-nya ada.",
       "Peta armada dengan MapLibre GL dan grafik tren dengan Recharts, responsif sampai ukuran ponsel.",
       "Login memakai layanan autentikasi FastAPI di PostgreSQL, dengan access dan refresh token serta hashing password Argon2.",
+      "Laporan kendala sekali klik: dashboard mengirim alarm ke bot Telegram dan email lewat Gmail, tanpa disalin manual.",
     ],
   },
   gizantara: {
     summary: "Jejak audit berbasis blockchain untuk program Makan Bergizi Gratis, dibuat untuk GEMASTIK 2026 dan masuk 5 besar seleksi internal Telkom University.",
-    role: "Pengembangan full-stack",
+    role: "Pengembangan web",
     context: "GEMASTIK 2026, divisi pengembangan perangkat lunak, tim bertiga; 5 besar seleksi internal Telkom University",
     image: {
       alt: "Landing page Gizantara: bilah navigasi gelap berisi Home, Workflow, Security, Roles, dan Portal, serta bagian berjudul 5 fase operasional dari verifikasi dokumen sampai ulasan guru.",
@@ -79,6 +81,7 @@ export const indonesian: Record<string, ProjectText> = {
     },
     overview: [
       "Program Makan Bergizi Gratis mengalirkan anggaran yang sangat besar lewat ribuan unit dapur, dan penggelembungan harga pemasok adalah risiko yang sudah dikenal. Gizantara (awalnya bernama B.O.G.A, Blockchain Operasional Gizi Akuntabel) mencatat verifikasi pemasok, pembayaran, dan pengiriman, sehingga setiap langkah bisa diaudit oleh orang yang tidak perlu mempercayai pihak sebelumnya.",
+      "Bagian saya di tim bertiga ini adalah aplikasi web.",
     ],
     highlights: [
       "Portal terpisah untuk tiap peran: dashboard auditor pemerintah, verifikasi pemasok, verifikasi pembayaran, pemantauan distribusi, audit makanan, dan umpan balik dari sekolah.",
@@ -89,14 +92,15 @@ export const indonesian: Record<string, ProjectText> = {
   },
   tautin: {
     summary: "Prototipe jejaring profesional yang disusun di sekitar proyek, dengan bukti pada setiap kontribusi.",
-    role: "Desain produk dan frontend",
-    context: "Lomba BRIN",
+    role: "Pengembangan, satu-satunya developer di tim",
+    context: "Lomba BRIN, proyek tim; berhenti di tahap awal",
     image: {
       alt: "Landing page TautIn: judul 'Bangun identitas profesional dari pekerjaan nyata', dua tombol, dan lima map berlabel Project, Contribution, Evidence, Matching, dan Collaboration.",
       caption: "Landing page: proyek, kontribusi, bukti, pencocokan, dan kolaborasi dalam satu alur.",
     },
     overview: [
       "TautIn adalah jejaring yang disusun menurut proyek, bukan jabatan. Orang menunjukkan apa yang mereka kerjakan, melampirkan buktinya, dan menemukan kolaborator lewat pencocokan yang bisa mereka periksa sendiri.",
+      "Saya satu-satunya developer di tim dan membangun prototipenya.",
     ],
     highlights: [
       "Satu pusat AI yang bisa dibuka dari proyek, profil, atau organisasi: pencocokan kolaborasi, pemeriksa kebaruan, celah riset, dan rekomendasi pendanaan.",
@@ -108,14 +112,15 @@ export const indonesian: Record<string, ProjectText> = {
   "rw25-cimahi": {
     summary:
       "Layanan kependudukan untuk RW 25 Pharmindo di Cimahi Selatan: warga mendaftar, mengecek bantuan sosial, kelayakan pemilu, dan jadwal, sementara pengurus mengelola datanya.",
-    role: "Pengembangan full-stack",
-    context: "Program pengabdian masyarakat, proyek tim",
+    role: "Pengembangan frontend",
+    context: "Program pengabdian masyarakat, proyek tim; sudah dipakai di RW 25",
     image: {
       alt: "Tampilan ponsel halaman awal RW 25 Pharmindo: logo RW 25 Pharmindo, judul Manajemen Kependudukan RW 25 Pharmindo, ilustrasi bangunan setempat, serta tombol masuk dan daftar akun warga.",
       caption: "Halaman awal di ponsel: masuk, atau daftar akun warga yang diverifikasi dulu sebelum aktif.",
     },
     overview: [
       "Dibuat sebagai proyek pengabdian masyarakat (Abdimas) untuk RW 25 di Cimahi. Pengurus mengelola data warga, kartu keluarga, mutasi masuk dan keluar, bantuan sosial, kegiatan, dan permohonan dokumen. Warga mendapat portal sendiri untuk layanan, jadwal, dan menyampaikan aspirasi.",
+      "Bagian saya adalah frontend: area admin dan portal warga. Sistemnya sudah dipakai di RW 25.",
     ],
     highlights: [
       "Area admin yang mencakup data warga, kartu keluarga, mutasi, bantuan sosial, data pemilu, kegiatan, permohonan, laporan, dan hak akses.",
@@ -127,19 +132,19 @@ export const indonesian: Record<string, ProjectText> = {
   },
   "bojong-travel": {
     summary: "Jadwal bus, simulasi rute di peta satelit, dan panduan makanan serta tempat berdasarkan lokasi.",
-    role: "Ketua proyek",
-    context: "Aplikasi web",
+    role: "Pengembangan",
+    context: "Proposal PKM (Program Kreativitas Mahasiswa), proyek tim; tidak lolos pendanaan",
     image: {
       alt: "Halaman peta Bojongsoang Travel: panel samping dengan pencarian rute dan simulasi pelacakan langsung, peta OpenStreetMap wilayah tersebut, dan panel obrolan BojongBot dengan saran wisata, makanan, dan transportasi.",
       caption: "Peta rute dengan simulasi pelacakan langsung, dan BojongBot menjawab pertanyaan tentang makanan, tempat, dan transportasi.",
     },
     overview: [
-      "Platform jadwal bus dengan simulasi peta satelit interaktif dan chatbot berbasis lokasi untuk rekomendasi kuliner dan wisata.",
+      "Untuk orang di sekitar Bojongsoang yang kesulitan mencari bus yang tepat atau tempat yang layak dikunjungi. Situs ini menampilkan jadwal dan rute bus di peta satelit, menyimulasikan posisi tiap bus, dan punya chatbot yang menjawab pertanyaan tentang objek wisata dan cara menuju suatu tujuan.",
+      "Dibuat sebagai proposal PKM (Program Kreativitas Mahasiswa) yang tidak lolos pendanaan. Saya developer di timnya.",
     ],
     highlights: [
-      "Data rute, simulasi kedatangan, dan peta satelit dalam satu tampilan, dikelompokkan supaya posisi bus dan tempat menarik di sekitarnya cepat terbaca.",
-      "Pengguna bisa menyimulasikan kedatangan bus dan menjelajahi rute secara interaktif.",
-      "Chatbot berbasis aturan yang merekomendasikan makanan dan tempat dari lokasi pengguna saat ini dengan masukan minimal.",
+      "Data rute, simulasi kedatangan bus, dan peta satelit dalam satu tampilan, sehingga pengguna bisa mengikuti bus dan melihat apa saja di dekat tiap halte.",
+      "BojongBot, chatbot berbasis aturan yang menjawab pertanyaan tentang objek wisata dan tujuan, serta merekomendasikan makanan dan tempat dari lokasi pengguna.",
     ],
   },
   "agv-line-follower": {
@@ -147,15 +152,15 @@ export const indonesian: Record<string, ProjectText> = {
     summary:
       "Automated guided vehicle ringkas dalam dua versi: satu mengikuti garis dan membawa beban sampai 5 kg, satu lagi dikendalikan seperti mobil RC lewat dashboard web di HP atau laptop.",
     role: "Ketua proyek",
-    context: "Perangkat keras dan web",
+    context: "Proyek tim: tim merancang sistemnya, saya memimpin proyek",
     image: {
       alt: "Dashboard pemantauan gelap dengan pengukur berat muatan dan intensitas cahaya, indikator level baterai, dan tombol mulai.",
       caption: "Dashboard pemantauan: berat muatan, intensitas cahaya, baterai, dan kendali mesin lewat MQTT.",
     },
     overview: [
-      "Automated guided vehicle ringkas yang dirancang untuk mengangkut muatan sampai 5 kg, dengan penekanan pada kestabilan mekanis, efisiensi ruang, dan operasi yang andal.",
+      "Automated guided vehicle ringkas yang dirancang untuk mengangkut muatan sampai 5 kg, dengan penekanan pada kestabilan mekanis, efisiensi ruang, dan operasi yang andal. Sudah diuji dengan beban 5 kg: kendaraan mengikuti garis, meski tidak semulus versi kedua saat dikendalikan.",
       "Dashboard menampilkan level baterai, status sistem, dan muatan secara real-time. Operasinya sebagian besar otomatis, jadi interaksi terbatas pada memantau serta menjalankan atau menghentikan kendaraan.",
-      "Versi kedua adalah mobil empat roda yang dikendalikan seperti mobil RC, tetapi remotenya berupa dashboard web yang berjalan di HP atau laptop.",
+      "Versi kedua adalah mobil empat roda yang dikendalikan seperti mobil RC, tetapi remotenya berupa dashboard web yang berjalan di HP atau laptop. Kodenya masih dalam pengembangan.",
     ],
     highlights: [
       "Firmware pengikut garis di ESP32 dengan driver motor TB6612FNG; versi RC memakai dua driver untuk empat motor.",

@@ -40,14 +40,9 @@ export default function Project() {
   ];
 
   return (
-    <SiteLayout section="work">
+    <SiteLayout section="work" back={{ href: "/#work", label: t("All work", "Semua karya") }}>
       <article className="pt-8 md:pt-12">
-        <a href="/#work" className="link inline-flex h-11 items-center gap-2 text-sm text-muted-foreground">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {t("All work", "Semua karya")}
-        </a>
-
-        <header className="mt-6">
+        <header>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="label">{t(p.category, CATEGORY[p.category])}</span>
             <StatusTag status={p.status} />

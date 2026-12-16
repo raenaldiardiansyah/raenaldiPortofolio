@@ -123,6 +123,7 @@ export const indonesian: Record<string, ProjectText> = {
       "Bagian saya adalah frontend: area admin dan portal warga. Sistemnya sudah dipakai di RW 25.",
     ],
     highlights: [
+      "Tercatat di DJKI sebagai hak cipta program komputer \"Portal RW 25\", nomor pencatatan 001345590. Pemegang hak ciptanya Telkom University; saya salah satu dari enam penciptanya.",
       "Area admin yang mencakup data warga, kartu keluarga, mutasi, bantuan sosial, data pemilu, kegiatan, permohonan, laporan, dan hak akses.",
       "Portal warga: mendaftar, menunggu verifikasi, lalu mengelola data keluarga, mengajukan layanan, dan mengikuti jadwal.",
       "API Hono dengan kontrak Zod yang dipakai bersama frontend dan backend, serta ekspor PDF dan Excel untuk laporan.",

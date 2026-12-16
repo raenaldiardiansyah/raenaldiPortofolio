@@ -228,6 +228,7 @@ export const projects: Project[] = [
       "My part was the front end: the admin area and the resident portal. The system is in use in RW 25.",
     ],
     highlights: [
+      "Registered with Indonesia's copyright office (DJKI) as a computer program, \"Portal RW 25\", record no. 001345590. Telkom University holds the copyright; I am one of its six named creators.",
       "Admin area covering resident data, family cards, mutations, social aid, election data, activities, requests, reports and access rights.",
       "Resident portal: register, wait for verification, then manage the household, request services and follow schedules.",
       "Hono API with Zod contracts shared between frontend and backend, plus PDF and Excel export for reports.",

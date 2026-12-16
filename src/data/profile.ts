@@ -77,7 +77,7 @@ export const experience: { kind: "work" | "organisation" | "education"; period: 
     period: { en: "2024 — 2028 (expected)", id: "2024 — 2028 (perkiraan)" },
     title: { en: "Computer Engineering", id: "Teknik Komputer" },
     org: { en: "Telkom University", id: "Telkom University" },
-    points: [{ en: "GPA 3.68 / 4.00", id: "IPK 3,68 / 4,00" }],
+    points: [{ en: "GPA 3.65 / 4.00", id: "IPK 3,65 / 4,00" }],
   },
 ];
 

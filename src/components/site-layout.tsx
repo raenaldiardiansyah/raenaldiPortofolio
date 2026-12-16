@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
+import { ArrowLeft, ArrowUp, ArrowUpRight, Download } from "lucide-react";
 import type { ProjectStatus } from "../data/projects";
 import { STATUS } from "../data/projects.id";
 import { EMAIL, GITHUB, LINKEDIN } from "../data/profile";
@@ -106,7 +106,16 @@ function useCurrentSection(enabled: boolean) {
  * The page is two layers: the white site on top, and a full-screen dark footer behind it that the page slides off
  * at the end of the scroll.
  */
-export function SiteLayout({ children, section }: { children: ReactNode; section?: SectionId }) {
+/** `back` puts a link back to the list in the sticky header, so a long page can be left without scrolling up. */
+export function SiteLayout({
+  children,
+  section,
+  back,
+}: {
+  children: ReactNode;
+  section?: SectionId;
+  back?: { href: string; label: string };
+}) {
   const { lang, t } = useLang();
   const scrolled = useCurrentSection(!section);
   const current = section ?? scrolled;
@@ -124,12 +133,25 @@ export function SiteLayout({ children, section }: { children: ReactNode; section
 
         <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-sm">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-5 sm:px-8">
-            <a href="/" className="inline-flex h-11 items-center transition-colors hover:text-signal">
-              {/* The splash in index.html flies its own copy of this name here; keep the type settings in step. */}
-              <span data-wordmark="" className="block whitespace-nowrap text-lg font-semibold leading-none tracking-[-0.025em]">
-                Raenaldi A. S.
-              </span>
-            </a>
+            <div className="flex items-center gap-1 sm:gap-3">
+              {back && (
+                // Icon only on phones, where the wordmark and the switches fill the row.
+                <a
+                  href={back.href}
+                  aria-label={back.label}
+                  className="-ml-3 inline-flex h-11 min-w-11 items-center justify-center gap-2 px-3 text-sm text-muted-foreground transition-colors hover:text-foreground sm:border-r sm:pr-4"
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{back.label}</span>
+                </a>
+              )}
+              <a href="/" className="inline-flex h-11 items-center transition-colors hover:text-signal">
+                {/* The splash in index.html flies its own copy of this name here; keep the type settings in step. */}
+                <span data-wordmark="" className="block whitespace-nowrap text-lg font-semibold leading-none tracking-[-0.025em]">
+                  Raenaldi A. S.
+                </span>
+              </a>
+            </div>
             <div className="flex items-center gap-2 sm:gap-4">
               {/* Phones have no room for this beside the language switch; the footer carries the same links. */}
               <nav aria-label={t("Main", "Utama")} className="hidden sm:block">

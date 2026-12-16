@@ -1,11 +1,11 @@
-import { useLayoutEffect, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "wouter";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CATEGORY, projectsIn } from "../data/projects.id";
 import { useLang } from "../lib/lang";
 import { ExternalLink, SiteLayout, StatusTag } from "../components/site-layout";
 import { RobotPanel } from "../components/robot-panel";
-import { ProjectVersions } from "../components/project-versions";
+import { ProjectVersions, VersionModel } from "../components/project-versions";
 import NotFound from "./not-found";
 
 export default function Project() {
@@ -14,6 +14,8 @@ export default function Project() {
   const projects = projectsIn(lang);
   const index = projects.findIndex((x) => x.slug === slug);
   const p = projects[index];
+  // The version picked in either row of version tabs; the 3D at the top and the details below follow it.
+  const [version, setVersion] = useState("");
 
   // Each project opens at its top, including when moving between projects with previous/next.
   useLayoutEffect(() => {
@@ -78,8 +80,15 @@ export default function Project() {
           </div>
         )}
 
-        {/* A robot with a Navigation view drives its map there, so the map is not shown twice. */}
-        {p.image && !p.model && (
+        {p.versions && (
+          <div className="mt-8 md:mt-10">
+            <VersionModel versions={p.versions} active={version} onSelect={setVersion} />
+          </div>
+        )}
+
+        {/* A robot with a Navigation view drives its map there, so the map is not shown twice.
+            With versions, the image sits in its version's tab beside the schematic. */}
+        {p.image && !p.model && !p.versions && (
           <figure className="mt-8 md:mt-10">
             <img
               src={p.image.src}
@@ -114,7 +123,7 @@ export default function Project() {
 
           {p.versions && (
             <Part title={t("Versions", "Versi")} wide>
-              <ProjectVersions versions={p.versions} />
+              <ProjectVersions versions={p.versions} active={version} onSelect={setVersion} image={p.image} />
             </Part>
           )}
 

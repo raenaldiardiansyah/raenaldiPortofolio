@@ -29,6 +29,8 @@ export interface AmrPiece {
   cart?: boolean;
   /** Movement that goes with towing: the hitch pin, from 0 (up, nothing attached) to 1 (down, through the tow bar). */
   tow?: (down: number) => void;
+  /** Outer shell, cut open under a hovering pointer: solid up to `above` (metres from the floor), except for `keep`. */
+  shell?: { above: number; keep?: THREE.Material[] };
 }
 
 export const TAU = Math.PI * 2;
@@ -997,7 +999,7 @@ export async function buildAmr() {
   const textures: THREE.Texture[] = [];
   const label = batteryLabel(textures);
   const makers: (() => AmrPiece)[] = [
-    () => ({ label: "Chassis", object: chassis(M), offset: [0, 0, 0], stage: 0 }),
+    () => ({ label: "Chassis", object: chassis(M), offset: [0, 0, 0], stage: 0, shell: { above: 0.052, keep: [M.anod] } }),
     () => ({ label: "Tow hitch", detail: "motor-driven pin", ...towHitch(M), offset: [-0.2, 0, 0], stage: 1 }),
     () => ({ label: "Tow bar", object: towBar(M), offset: [-0.3, 0, 0], stage: 1, cart: true }),
     () => ({ label: "Cart", detail: "warehouse roll cage", object: cart(M), offset: [-0.44, 0, 0], stage: 1, cart: true }),
@@ -1017,10 +1019,10 @@ export async function buildAmr() {
     () => ({ label: "Controller PCB", detail: "STM32F407", object: controllerPcb(M, textures), offset: [0.3, 0.3, 0], via: [0, 0.2, 0], stage: 5 }),
     () => ({ label: "Motor driver ×2", detail: "BTS7960", object: group(motorDriver(M, 0.38, 0.135), motorDriver(M, 0.455, 0.135)), offset: [0.3, 0.26, 0.16], via: [0, 0.2, 0.02], stage: 5 }),
     () => ({ label: "Jetson Orin Nano", detail: "Developer Kit", ...jetson(M, textures), offset: [0.3, 0.42, -0.14], via: [0, 0.3, -0.02], stage: 5 }),
-    () => ({ label: "Battery bay lid", object: lid(M), offset: [0, 0.62, 0], via: [0, 0.4, 0], stage: 6 }),
-    () => ({ object: bayCover(M), offset: [0.3, 0.56, 0], via: [0, 0.4, 0], stage: 6 }),
-    () => ({ ...panelScrews(M, [[-0.16, -0.188], [-0.16, 0.188], [0.065, -0.188], [0.065, 0.188]], 0.249), offset: [0, 0.72, 0], via: [0, 0.6, 0], stage: 7 }),
-    () => ({ ...panelScrews(M, [[0.305, -0.185], [0.305, 0.185], [0.55, -0.185], [0.55, 0.185]], 0.244), offset: [0.3, 0.66, 0], via: [0, 0.55, 0], stage: 7 }),
+    () => ({ label: "Battery bay lid", object: lid(M), offset: [0, 0.62, 0], via: [0, 0.4, 0], stage: 6, shell: { above: 0 } }),
+    () => ({ object: bayCover(M), offset: [0.3, 0.56, 0], via: [0, 0.4, 0], stage: 6, shell: { above: 0 } }),
+    () => ({ ...panelScrews(M, [[-0.16, -0.188], [-0.16, 0.188], [0.065, -0.188], [0.065, 0.188]], 0.249), offset: [0, 0.72, 0], via: [0, 0.6, 0], stage: 7, shell: { above: 0 } }),
+    () => ({ ...panelScrews(M, [[0.305, -0.185], [0.305, 0.185], [0.55, -0.185], [0.55, 0.185]], 0.244), offset: [0.3, 0.66, 0], via: [0, 0.55, 0], stage: 7, shell: { above: 0 } }),
     () => ({ label: "Mast", detail: "40 × 40 mm profile", object: mast(M), offset: [0, 0.08, 0], stage: 8 }),
     () => ({ object: strut(M, 1), offset: [0, 0.08, 0.05], stage: 8 }),
     () => ({ object: strut(M, -1), offset: [0, 0.08, -0.05], stage: 8 }),

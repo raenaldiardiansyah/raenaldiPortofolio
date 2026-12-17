@@ -482,7 +482,7 @@ export async function buildMiniAgv(variant: MiniAgvVariant) {
   const textures: THREE.Texture[] = [];
   const lf = variant === "line-follower";
   const makers: (() => AmrPiece)[] = [
-    () => ({ label: "Body", detail: "on an acrylic chassis plate", object: body(M), offset: [0, 0, 0], stage: 0 }),
+    () => ({ label: "Body", detail: "on an acrylic chassis plate", object: body(M), offset: [0, 0, 0], stage: 0, shell: { above: 0.019 } }),
   ];
   if (lf) {
     makers.push(
@@ -530,7 +530,7 @@ export async function buildMiniAgv(variant: MiniAgvVariant) {
     () => ({ label: "LCD 16×2", detail: "I2C", object: lcd(M, lf, textures), offset: [0.06, 0.01, 0], stage: 4 }),
     () => ({ label: "Battery holder", detail: "18650 ×3 in series (3S)", object: batteryHolder(M), offset: [-0.07, 0, 0], stage: 4 }),
     () => ({ label: "Power switch", object: powerSwitch(M), offset: [-0.04, 0.03, 0.03], stage: 4 }),
-    () => ({ label: "Lid", object: lid(M), offset: [0, 0.24, 0], stage: 5 }),
+    () => ({ label: "Lid", object: lid(M), offset: [0, 0.24, 0], stage: 5, shell: { above: 0 } }),
   );
   if (lf) {
     makers.push(

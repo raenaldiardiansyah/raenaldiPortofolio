@@ -14,6 +14,8 @@ const STIFFNESS = 80;
 const DAMPING = 2 * 0.78 * Math.sqrt(STIFFNESS);
 // How long the pointer must rest, without moving at all, on a taken-apart view before it assembles.
 const STILL_MS = 5000;
+// Where the section line waits while no pointer is on the model, in normalised screen x: just past the right edge.
+const CUT_AWAY = 1.05;
 
 type Mode = "parts" | "expanded";
 
@@ -75,7 +77,8 @@ const load = (model: ModelId) =>
 /**
  * A robot in 3D, built in code (amr-model.ts, mini-agv-model.ts), shown taken apart with each component named. A click
  * or tap assembles it stage by stage and another takes it apart, and a pointer resting perfectly still on it for 5 s
- * assembles it too. The corner button opens a large view to orbit and zoom into, which assembles the same way. While
+ * assembles it too. While it is assembled, a hovering mouse (or a finger held on it) cuts its shell open: right of the
+ * pointer the shell is only blue edges, and the parts inside are named. The corner button opens a large view to orbit and zoom into, which assembles the same way. While
  * `towing` (the AMR only), a cart is hitched behind it. three.js is loaded only when a viewer mounts, so pages without
  * it do not pay for it.
  */
@@ -117,12 +120,12 @@ export default function ModelViewer({ label, model = "amr", towing = false }: { 
           <p className="border-t px-5 py-3 text-sm leading-relaxed text-muted-foreground">
             {amr
               ? t(
-                  "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from the robot's dimensions. Small parts such as the gear trains, and the cart, are illustrations, not measured drawings.",
-                  "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari ukuran robotnya. Bagian kecil seperti roda gigi, dan trolinya, adalah ilustrasi, bukan gambar terukur.",
+                  "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. While it is assembled, hover to see inside. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from the robot's dimensions. Small parts such as the gear trains, and the cart, are illustrations, not measured drawings.",
+                  "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Saat terakit, arahkan kursor untuk melihat isinya. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari ukuran robotnya. Bagian kecil seperti roda gigi, dan trolinya, adalah ilustrasi, bukan gambar terukur.",
                 )
               : t(
-                  "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from photos of the car. The PCB inside is an illustration: the board's KiCad layout has not been drawn yet, so it shows where the modules would sit, not a real layout.",
-                  "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari foto mobilnya. PCB di dalamnya adalah ilustrasi: layout KiCad papannya belum digambar, jadi ini menunjukkan letak modulnya, bukan layout yang sebenarnya.",
+                  "Click, or rest the pointer still for 5 s, to assemble; click again to take it apart. While it is assembled, hover to see inside. Drag to orbit and scroll over a part to zoom in on it. Drawn in code from photos of the car. The PCB inside is an illustration: the board's KiCad layout has not been drawn yet, so it shows where the modules would sit, not a real layout.",
+                  "Klik, atau diamkan kursor 5 detik, untuk merakit; klik lagi untuk membongkar. Saat terakit, arahkan kursor untuk melihat isinya. Geser untuk memutar dan gulir di atas satu bagian untuk memperbesarnya. Digambar lewat kode dari foto mobilnya. PCB di dalamnya adalah ilustrasi: layout KiCad papannya belum digambar, jadi ini menunjukkan letak modulnya, bukan layout yang sebenarnya.",
                 )}
           </p>
         </DialogContent>
@@ -197,6 +200,7 @@ function ModelStage({
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.9;
       renderer.shadowMap.enabled = true;
+      renderer.localClippingEnabled = true; // for the section through the shell
       // On a phone the shadow pass is a third of each frame; the robot turns slowly, so every third frame is enough.
       renderer.shadowMap.autoUpdate = !touch;
       let shadowFrame = 0;
@@ -245,6 +249,42 @@ function ModelStage({
         mesh.castShadow = mesh.geometry.boundingSphere!.radius > (small ? 0.008 : 0.03);
         mesh.receiveShadow = true;
       });
+      // The section: a plane through the eye along a vertical screen line, so the cut always draws as a straight line.
+      // Each shell mesh is clipped where it is both right of that line and above its piece's solid base.
+      const keepLeft = new THREE.Plane();
+      const keepRight = new THREE.Plane();
+      const bases: { plane: InstanceType<typeof THREE.Plane>; sign: 1 | -1; above: number }[] = [];
+      const edgeMaterials: InstanceType<typeof THREE.LineBasicMaterial>[] = [];
+      const shells: { mesh: InstanceType<typeof THREE.Mesh>; edges: InstanceType<typeof THREE.LineBasicMaterial> }[] = [];
+      for (const p of amr.pieces) {
+        if (!p.shell) continue;
+        const { above, keep } = p.shell;
+        const under = new THREE.Plane(new THREE.Vector3(0, -1, 0));
+        const over = new THREE.Plane(new THREE.Vector3(0, 1, 0));
+        bases.push({ plane: under, sign: 1, above }, { plane: over, sign: -1, above });
+        const edges = new THREE.LineBasicMaterial({ color: 0x2f7de0, transparent: true, opacity: 0.6, clippingPlanes: [keepRight, over] });
+        edgeMaterials.push(edges);
+        p.object.traverse((o) => {
+          const mesh = o as InstanceType<typeof THREE.Mesh>;
+          const original = mesh.material as InstanceType<typeof THREE.Material>;
+          if (!mesh.isMesh || keep?.includes(original)) return;
+          // A copy, since pieces that stay whole share the original.
+          const cut = original.clone();
+          cut.side = THREE.DoubleSide;
+          cut.clippingPlanes = [keepLeft, under];
+          cut.clipIntersection = cut.clipShadows = true;
+          mesh.material = cut;
+          shells.push({ mesh, edges });
+        });
+      }
+      // The shell's edges, made the first time they are needed.
+      let outlines: InstanceType<typeof THREE.LineSegments>[] | undefined;
+      const outline = () =>
+        shells.map(({ mesh, edges }) => {
+          const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), edges);
+          mesh.add(lines);
+          return lines;
+        });
       // Compiling the shaders in the background (where the browser can) keeps the first frame from stalling the page.
       await renderer.compileAsync(scene, camera);
       if (disposed) return;
@@ -256,6 +296,10 @@ function ModelStage({
       const size = box.getSize(new THREE.Vector3());
       root.position.set(-centre.x, -box.min.y, -centre.z);
       turntable.updateMatrixWorld(true);
+      // Solid bases are level and the model only turns about the vertical, so their heights are set once.
+      for (const b of bases) b.plane.constant = b.sign * (b.above - box.min.y);
+      // A part whose middle is inside the shell is one the section uncovers.
+      const inside = span(amr.pieces.filter((p) => p.shell));
 
       // Each piece moves along a curve from where it sits, past `via`, to `offset`, driven by its own spring.
       const lastStage = Math.max(...amr.pieces.map((p) => p.stage));
@@ -270,8 +314,13 @@ function ModelStage({
         return labelLayer.appendChild(el);
       };
       host.appendChild(labelLayer);
+      const cutLine = mark("inset-y-0 w-px opacity-0");
+      cutLine.innerHTML =
+        '<div class="absolute inset-y-8 left-0 border-l border-dashed border-signal/70"></div>' +
+        ["top-2", "bottom-2"].map((at) => `<span class="absolute ${at} left-0 -translate-x-1/2 font-mono text-xs text-signal">A</span>`).join("");
       const pieces = amr.pieces.map((part) => {
         const anchor = new THREE.Box3().setFromObject(part.object).getCenter(new THREE.Vector3());
+        const hidden = !part.shell && !part.cart && inside.containsPoint(anchor);
         root.worldToLocal(anchor);
         let tag: HTMLDivElement | undefined, line: HTMLDivElement | undefined, dot: HTMLDivElement | undefined;
         if (part.label) {
@@ -286,6 +335,8 @@ function ModelStage({
           end: new THREE.Vector3(...part.offset),
           mid: new THREE.Vector3(...(part.via ?? part.offset.map((v) => v / 2))),
           anchor,
+          hidden,
+          named: 0, // how far its name is faded in by the section
           // The view opens with the pieces flying in from further out.
           value: 1.5,
           speed: 0,
@@ -357,6 +408,9 @@ function ModelStage({
 
       const lookY = frameHeight * 0.46;
       const projected = new THREE.Vector3();
+      const eye = new THREE.Vector3();
+      const ray = new THREE.Vector3();
+      const normal = new THREE.Vector3();
       const controls = mode === "expanded" ? new OrbitControls(camera, renderer.domElement) : null;
       let framed = false;
       // How far the cart is in, 0 to 1, and the camera distance that frames the robot with that much of it.
@@ -437,6 +491,13 @@ function ModelStage({
         clearTimeout(still);
         still = window.setTimeout(() => (toggled = true), STILL_MS);
       };
+      // Where the pointer asks for the section, or null while none does.
+      let hover: number | null = null;
+      let cut = CUT_AWAY;
+      const aim = (e: PointerEvent) => {
+        const r = host.getBoundingClientRect();
+        hover = onButton(e) ? null : ((e.clientX - r.left) / r.width) * 2 - 1;
+      };
       const onButton = (e: Event) => !!(e.target as Element).closest("button");
       turntable.rotation.y = mode === "expanded" ? 0 : -0.6;
       let dragging = false;
@@ -449,11 +510,13 @@ function ModelStage({
         if (e.pointerType !== "touch") rest();
       };
       const leave = () => {
+        hover = null;
         clearTimeout(still);
         if (mode === "parts") toggled = false;
       };
       const down = (e: PointerEvent) => {
         if (onButton(e)) return;
+        aim(e);
         pressAt = { x: e.clientX, y: e.clientY };
         if (controls) return;
         dragging = true;
@@ -462,12 +525,14 @@ function ModelStage({
       };
       const move = (e: PointerEvent) => {
         if (e.pointerType !== "touch" && (e.movementX || e.movementY)) rest();
+        aim(e);
         if (!dragging) return;
         turntable.rotation.y += ((e.clientX - lastX) / host.clientWidth) * Math.PI * 1.5;
         lastX = e.clientX;
         pause();
       };
       const up = (e: PointerEvent) => {
+        if (e.pointerType === "touch") hover = null;
         if (onButton(e)) return;
         const tap = Math.hypot(e.clientX - pressAt.x, e.clientY - pressAt.y) < 6;
         if (tap) {
@@ -477,7 +542,10 @@ function ModelStage({
         dragging = false;
         pause();
       };
-      const cancel = () => (dragging = false);
+      const cancel = () => {
+        dragging = false;
+        hover = null;
+      };
       const keydown = (e: KeyboardEvent) => {
         if (onButton(e)) return;
         if (e.key === "Enter" || e.key === " ") {
@@ -563,6 +631,22 @@ function ModelStage({
         else if (!reduceMotion && !dragging && now > idleAfter) turntable.rotation.y += IDLE_SPEED * dt;
         turntable.updateMatrixWorld();
 
+        // The section follows the pointer while the robot is whole, and slides off to the right otherwise.
+        const whole = target === 0 && pieces.every((p) => p.value < 0.04);
+        const cutTo = whole && hover !== null ? hover : CUT_AWAY;
+        cut = reduceMotion ? cutTo : cut + (cutTo - cut) * (1 - Math.exp(-dt * 8));
+        const cutting = cut < 1;
+        camera.updateMatrixWorld();
+        eye.setFromMatrixPosition(camera.matrixWorld);
+        ray.set(cutting ? cut : 3, 0, 0.5).unproject(camera).sub(eye);
+        normal.set(0, 1, 0).applyQuaternion(camera.quaternion).cross(ray).negate().normalize(); // to the right of the line
+        keepRight.setFromNormalAndCoplanarPoint(normal, eye);
+        keepLeft.setFromNormalAndCoplanarPoint(normal.negate(), eye);
+        if (cutting) outlines ??= outline();
+        outlines?.forEach((o) => (o.visible = cutting));
+        cutLine.style.opacity = cutting ? "1" : "0";
+        cutLine.style.transform = `translateX(${(cut * 0.5 + 0.5) * w}px)`;
+
         // Labels follow their piece on screen and fade out as the robot closes up.
         // Zoomed in close, labels would crowd the part being looked at, so they fade out.
         const zoomFade = controls ? Math.max(0, Math.min(1, (controls.getDistance() / homeNow() - 0.45) / 0.2)) : 1;
@@ -579,11 +663,18 @@ function ModelStage({
           // No label for an absent cart, or for a piece out of view or behind the camera.
           const shown =
             (!p.cart || towRef.current) && projected.z <= 1 && Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1;
+          const uncovered = cutting && whole && p.hidden && projected.x > cut ? 1 : 0;
+          p.named = reduceMotion ? uncovered : p.named + (uncovered - p.named) * (1 - Math.exp(-dt * 10));
           const opacity = shown
-            ? Math.max(0, Math.min(1, (Math.min(p.value, 1) - 0.55) / 0.4)) * zoomFade * (p.cart ? grown : 1)
+            ? Math.max(p.named, Math.min(1, (Math.min(p.value, 1) - 0.55) / 0.4)) * zoomFade * (p.cart ? grown : 1)
             : 0;
           p.tag.style.opacity = p.line!.style.opacity = p.dot!.style.opacity = String(opacity);
           if (!shown) {
+            p.tagX = NaN;
+            continue;
+          }
+          // Names that cannot be seen take no room in the columns while the robot is whole.
+          if (whole && opacity < 0.01) {
             p.tagX = NaN;
             continue;
           }
@@ -607,7 +698,7 @@ function ModelStage({
           }
         }
         // Both columns stand clear of the model, as far as the panel allows.
-        const gap = w * 0.06;
+        const gap = w * (whole ? 0.1 : 0.06); // names of uncovered parts also clear the shell around them
         const leftmost = Math.min(...placed.map((l) => l.x)) - gap;
         const rightmost = Math.max(...placed.map((l) => l.x)) + gap;
         const glide = reduceMotion ? 1 : 1 - Math.exp(-dt * 9);
@@ -648,6 +739,7 @@ function ModelStage({
           mesh.geometry?.dispose();
           if (mesh.isMesh && !Array.isArray(mesh.material)) mesh.material.dispose();
         });
+        edgeMaterials.forEach((m) => m.dispose());
         release();
       };
     })();
@@ -661,8 +753,8 @@ function ModelStage({
   const hint =
     mode === "parts"
       ? t(
-          "Shown taken apart with each component named. Click it, press Enter, or rest the pointer on it for 5 seconds to assemble it; click again to take it apart.",
-          "Ditampilkan terbongkar dengan nama tiap komponen. Klik, tekan Enter, atau diamkan kursor di atasnya selama 5 detik untuk merakitnya; klik lagi untuk membongkarnya.",
+          "Shown taken apart with each component named. Click it, press Enter, or rest the pointer on it for 5 seconds to assemble it; click again to take it apart. While it is assembled, hover over it to see inside.",
+          "Ditampilkan terbongkar dengan nama tiap komponen. Klik, tekan Enter, atau diamkan kursor di atasnya selama 5 detik untuk merakitnya; klik lagi untuk membongkarnya. Saat terakit, arahkan kursor ke atasnya untuk melihat isinya.",
         )
       : t(
           "Click or press Enter to assemble it or take it apart, or rest the pointer on it for 5 seconds. Drag to orbit, scroll to zoom.",

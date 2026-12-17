@@ -13,6 +13,19 @@ export const PLACE: Text = { en: "Bandung, Indonesia", id: "Bandung, Indonesia" 
 /** The CV files `npm run cv` writes to public/cv. */
 export const CV = { en: "/cv/Raenaldi-Ardiansyah-CV-EN.pdf", id: "/cv/Raenaldi-Ardiansyah-CV-ID.pdf" };
 
+/** The line above the name at the top of the home page. */
+export const role: Text = {
+  en: "Computer Engineering, Telkom University, Bandung",
+  id: "Teknik Komputer, Telkom University, Bandung",
+};
+
+/** The sentence under the name at the top of the home page. */
+export const lead: Text = {
+  en: "I design the circuit boards, write the firmware, and build the web apps that control them. From a warehouse robot to web apps that are already live.",
+  id: "Saya merancang papan sirkuit, menulis firmware, dan membangun web yang mengendalikannya. Dari robot gudang sampai aplikasi web yang sudah online.",
+};
+
+/** The CV's summary. */
 export const intro: Text = {
   en: "Computer engineering student at Telkom University. I write web apps and firmware, and I also handle the electrical side: wiring, power and PCB design.",
   id: "Mahasiswa Teknik Komputer di Telkom University. Saya menulis aplikasi web dan firmware, dan juga mengerjakan sisi elektronikanya: pengkabelan, daya, dan desain PCB.",

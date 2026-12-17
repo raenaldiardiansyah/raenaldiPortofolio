@@ -222,8 +222,8 @@ function RevealFooter() {
             <p className="label">Raenaldi A. S.</p>
             <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
               {t(
-                "Websites, robots, and the circuit boards inside them. Computer Engineering, Telkom University.",
-                "Situs web, robot, dan papan sirkuit di dalamnya. Teknik Komputer, Telkom University.",
+                "Circuit boards, firmware, and the web apps that control them. Computer Engineering, Telkom University.",
+                "Papan sirkuit, firmware, dan web yang mengendalikannya. Teknik Komputer, Telkom University.",
               )}
             </p>
           </div>

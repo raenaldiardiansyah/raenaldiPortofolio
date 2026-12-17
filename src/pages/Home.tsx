@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Download, Mail } from "lucide-react";
 import { projectsIn } from "../data/projects.id";
-import { about, EMAIL, experience, GITHUB, intro, LINKEDIN, NAME, PLACE, skills } from "../data/profile";
+import { about, EMAIL, experience, GITHUB, lead, LINKEDIN, NAME, role, skills } from "../data/profile";
 import { buttonLook, ExternalLink, SiteLayout, StatusTag } from "../components/site-layout";
 import { RobotPanel } from "../components/robot-panel";
 import { CvDialog } from "../components/cv-dialog";
@@ -35,12 +35,12 @@ export default function Home() {
       {/* The intro, with the stack of what I build beside it. Choosing the open stack goes to the skill list. */}
       <SyntraHero skillsTarget="#skills">
         <p className="rise text-sm text-muted-foreground">
-          {NAME}, {PLACE[lang]}
+          {role[lang]}
         </p>
         <h1 className="rise mt-5 max-w-lg text-[2.5rem] font-medium leading-[1.08] tracking-[-0.025em] [animation-delay:60ms] lg:text-[3.25rem]">
-          {t("Websites, robots, and the circuit boards inside them.", "Situs web, robot, dan papan sirkuit di dalamnya.")}
+          {NAME}
         </h1>
-        <p className="rise mt-6 max-w-md text-lg leading-relaxed text-muted-foreground [animation-delay:120ms]">{intro[lang]}</p>
+        <p className="rise mt-6 max-w-md text-lg leading-relaxed text-muted-foreground [animation-delay:120ms]">{lead[lang]}</p>
         <div className="rise mt-8 flex flex-wrap items-center gap-3 [animation-delay:180ms]">
           <Button asChild className={buttonLook.solid}>
             <a href="#work">

@@ -493,9 +493,12 @@ function ModelStage({
       };
       // Where the pointer asks for the section, or null while none does.
       let hover: number | null = null;
+      // A finger hides the spot it cuts at, so only touch draws the section line; a mouse pointer shows it by itself.
+      let byTouch = false;
       let cut = CUT_AWAY;
       const aim = (e: PointerEvent) => {
         const r = host.getBoundingClientRect();
+        byTouch = e.pointerType === "touch";
         hover = onButton(e) ? null : ((e.clientX - r.left) / r.width) * 2 - 1;
       };
       const onButton = (e: Event) => !!(e.target as Element).closest("button");
@@ -503,21 +506,24 @@ function ModelStage({
       let dragging = false;
       let lastX = 0;
       let pressAt = { x: 0, y: 0 };
+      let pressedAt = 0;
       let idleAfter = 0;
       const pause = () => (idleAfter = performance.now() + 2500);
 
       const enter = (e: PointerEvent) => {
         if (e.pointerType !== "touch") rest();
       };
-      const leave = () => {
+      const leave = (e: PointerEvent) => {
         hover = null;
         clearTimeout(still);
-        if (mode === "parts") toggled = false;
+        // Lifting a finger also counts as leaving, and must not undo the tap that assembled the robot.
+        if (mode === "parts" && e.pointerType !== "touch") toggled = false;
       };
       const down = (e: PointerEvent) => {
         if (onButton(e)) return;
         aim(e);
         pressAt = { x: e.clientX, y: e.clientY };
+        pressedAt = e.timeStamp;
         if (controls) return;
         dragging = true;
         lastX = e.clientX;
@@ -534,7 +540,9 @@ function ModelStage({
       const up = (e: PointerEvent) => {
         if (e.pointerType === "touch") hover = null;
         if (onButton(e)) return;
-        const tap = Math.hypot(e.clientX - pressAt.x, e.clientY - pressAt.y) < 6;
+        // A finger held down is looking inside, not tapping.
+        const held = e.pointerType === "touch" && e.timeStamp - pressedAt > 500;
+        const tap = !held && Math.hypot(e.clientX - pressAt.x, e.clientY - pressAt.y) < 6;
         if (tap) {
           toggled = !toggled;
           clearTimeout(still); // a click decides; the resting pointer does not undo it
@@ -644,7 +652,7 @@ function ModelStage({
         keepLeft.setFromNormalAndCoplanarPoint(normal.negate(), eye);
         if (cutting) outlines ??= outline();
         outlines?.forEach((o) => (o.visible = cutting));
-        cutLine.style.opacity = cutting ? "1" : "0";
+        cutLine.style.opacity = cutting && byTouch ? "1" : "0";
         cutLine.style.transform = `translateX(${(cut * 0.5 + 0.5) * w}px)`;
 
         // Labels follow their piece on screen and fade out as the robot closes up.

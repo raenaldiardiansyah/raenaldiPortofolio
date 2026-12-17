@@ -27,9 +27,10 @@ import {
 } from "./amr-model";
 
 /**
- * The Mini AGV, built in code from photos of the car (metres, Y up, X towards the front, floor at y = 0), with the
- * lighter in one of them for scale: a black 200 × 130 mm box on an acrylic chassis plate, four 65 mm wheels with
- * yellow rims, an LCD 16×2 on the front face, three 18650 cells in a holder across the back and a rocker switch at
+ * The Mini AGV, built in code from photos of the car (metres, Y up, X towards the front, floor at y = 0), sized from
+ * side photos against its 65 mm wheels: a black 240 × 145 mm box on an acrylic chassis plate, its front and back leaning
+ * back (the bottom of the front and the top of the back stick out), four 65 mm wheels with
+ * yellow rims, an LCD 16×2 behind a window in the front face, three 18650 cells in a holder across the back and a rocker switch at
  * the rear right. The car in the photos carries a breadboard on top; here the electronics are one PCB inside the
  * body under a closed lid. That board is an illustration: its KiCad layout has not been drawn yet.
  * Both versions share the body. The line follower drives two 25GA310 gear motors at the back and adds three TCRT5000
@@ -38,12 +39,35 @@ import {
 
 export type MiniAgvVariant = "line-follower" | "remote-control";
 
-const X0 = -0.1, X1 = 0.1, ZW = 0.065; // body footprint
-const FLOOR = 0.015, TOP = 0.092, LID = 0.004; // top of the chassis plate, top of the walls, lid thickness
-const AXLE_Y = 0.0325, AXLE_X = 0.065, WHEEL_Z = 0.082; // 65 mm wheels
-const TT_Z = 0.0515; // TT gearbox centre, against the side wall
-const DISC_Z = 0.034; // encoder disc on the inner end of a rear TT motor's shaft
-const PCB_Y = 0.05, PCB_W = 0.182, PCB_H = 0.102;
+const X0 = -0.12, X1 = 0.12, ZW = 0.0725; // body footprint
+const DZ = ZW - 0.065; // how much wider each side is than the 130 mm the side-mounted parts were first placed for
+const FLOOR = 0.021, TOP = 0.095, LID = 0.004; // top of the chassis plate, top of the walls, lid thickness
+// shortcut: the lean is read off two side photos, not measured; set it from the car if it looks wrong.
+const LEAN = 0.012; // how far the top of the front and back walls sits behind their bottom
+const TILT = Math.atan2(LEAN, TOP - FLOOR);
+// Shift along x at height y: the bottom moves forward by half the lean and the top back by half, so the length stays 240 mm.
+const leanAt = (y: number) => LEAN * (0.5 - Math.min(Math.max(y - FLOOR, 0), TOP - FLOOR) / (TOP - FLOOR));
+
+// Lean the box back: slide each point along x by the shift at its height.
+function leanBack(obj: THREE.Mesh) {
+  const pos = obj.geometry.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) pos.setX(i, pos.getX(i) + leanAt(pos.getY(i)));
+  return obj;
+}
+
+// Put a part built against the back (s = -1) or front (s = 1) wall at height y onto the leaning wall.
+function onWall(part: THREE.Object3D, s: 1 | -1, y: number) {
+  part.position.set(-s * X1, -y, 0);
+  const pivot = group(part);
+  pivot.position.set(s * X1 + leanAt(y), y, 0);
+  pivot.rotation.z = TILT;
+  return group(pivot);
+}
+
+const AXLE_Y = 0.0325, AXLE_X = 0.075, WHEEL_Z = ZW + 0.017; // 65 mm wheels
+const TT_Z = ZW - 0.0135; // TT gearbox centre, against the side wall
+const DISC_Z = TT_Z - 0.0175; // encoder disc on the inner end of a rear TT motor's shaft
+const PCB_Y = FLOOR + 0.035, PCB_W = 0.182, PCB_H = 0.102;
 const PB = PCB_Y + 0.0008; // top face of the PCB
 
 // Where the modules sit on the PCB, (x, z) of their centres; the second driver is the RC version's.
@@ -76,20 +100,20 @@ type All = Mats & ReturnType<typeof extraMaterials>;
 
 // The black box on its orange acrylic plate. Open at the top: the lid is its own piece.
 function body(M: All) {
-  const g = group(slabY(rrShape(X0 + 0.005, -ZW - 0.003, X1 - 0.005, ZW + 0.003, 0.012), FLOOR - 0.003, 0.003, 0.0006, M.acrylic));
+  const g = group(leanBack(slabY(rrShape(X0 + 0.005, -ZW - 0.003, X1 - 0.005, ZW + 0.003, 0.012), FLOOR - 0.003, 0.003, 0.0006, M.acrylic)));
   const wall = 0.004;
   const shell = rrShape(X0, -ZW, X1, ZW, 0.016);
   shell.holes.push(rrHole(X0 + wall, -ZW + wall, X1 - wall, ZW - wall, 0.012));
-  g.add(slabY(shell, FLOOR, TOP - FLOOR, 0.0015, M.shell));
+  g.add(leanBack(slabY(shell, FLOOR, TOP - FLOOR, 0.0015, M.shell)));
   return g;
 }
 
 // Closed lid, with the four clear stand-off mounts on its corners as on the car.
 function lid(M: All) {
-  const g = group(slabY(rrShape(X0, -ZW, X1, ZW, 0.016), TOP, LID, 0.0015, M.shell));
+  const g = group(slabY(rrShape(X0 + leanAt(TOP), -ZW, X1 + leanAt(TOP), ZW, 0.016), TOP, LID, 0.0015, M.shell));
   const at: Vec[] = [];
-  for (const x of [-0.08, 0.08]) {
-    for (const z of [-0.047, 0.047]) {
+  for (const x of [-0.1, 0.1]) {
+    for (const z of [-(ZW - 0.018), ZW - 0.018]) {
       g.add(rbox([0.022, 0.005, 0.018], 0.002, M.clear, [x, TOP + LID + 0.0025, z]));
       at.push([x, TOP + LID + 0.0053, z]);
     }
@@ -282,14 +306,15 @@ function bms(M: All) {
   return g;
 }
 
-// LCD 16×2 on the front face, showing a status screen.
+// LCD 16×2 mounted inside the front wall: its bezel sits in a window, so from outside only the screen shows.
 function lcd(M: All, lf: boolean, store: THREE.Texture[]) {
-  const fx = X1, cy = 0.05;
+  const fx = X1, cy = PCB_Y;
   const g = group(
-    rbox([0.0016, 0.036, 0.08], 0.0004, M.fr4, [fx + 0.0008, cy, 0]),
-    rbox([0.007, 0.026, 0.071], 0.0008, M.black, [fx + 0.0051, cy, 0]),
+    rbox([0.0016, 0.036, 0.08], 0.0004, M.fr4, [fx - 0.0081, cy, 0]),
+    rbox([0.007, 0.026, 0.071], 0.0008, M.black, [fx - 0.0038, cy, 0]),
+    mesh(new THREE.PlaneGeometry(0.068, 0.0178).rotateY(Math.PI / 2), M.black, [fx + 0.0002, cy, 0]), // the window's edge
   );
-  for (const y of [cy - 0.0155, cy + 0.0155]) for (const z of [-0.0375, 0.0375]) g.add(cyl(0.0022, 0.0012, M.steel, [fx + 0.0022, y, z], "x", 16));
+  for (const y of [cy - 0.0155, cy + 0.0155]) for (const z of [-0.0375, 0.0375]) g.add(cyl(0.0022, 0.0012, M.steel, [fx - 0.0067, y, z], "x", 16));
   const screen = canvasTexture(
     512,
     118,
@@ -309,31 +334,31 @@ function lcd(M: All, lf: boolean, store: THREE.Texture[]) {
     store,
   );
   const face = new THREE.MeshStandardMaterial({ map: screen, emissive: 0xffffff, emissiveMap: screen, emissiveIntensity: 0.55, roughness: 0.3 });
-  g.add(mesh(new THREE.PlaneGeometry(0.0645, 0.0148).rotateY(Math.PI / 2), face, [fx + 0.0088, cy, 0]));
-  return g;
+  g.add(mesh(new THREE.PlaneGeometry(0.0645, 0.0148).rotateY(Math.PI / 2), face, [fx + 0.0004, cy, 0]));
+  return onWall(g, 1, cy);
 }
 
 // Holder for three 18650 cells in series across the back, offset to the right as on the car.
 function batteryHolder(M: All) {
-  const hz = 0.012, len = 0.078, cx = X0 - 0.0115;
-  const g = group(rbox([0.002, 0.058, len], 0.0006, M.black, [X0 - 0.001, 0.0465, hz]));
-  for (const e of [-1, 1]) g.add(rbox([0.019, 0.058, 0.0025], 0.0006, M.black, [X0 - 0.0105, 0.0465, hz + e * (len / 2 - 0.00125)]));
-  for (const y of [0.0373, 0.0559]) g.add(rbox([0.006, 0.0016, len - 0.004], 0.0004, M.black, [X0 - 0.004, y, hz]));
-  for (const y of [0.028, 0.0466, 0.0652]) {
+  const hz = 0.012, len = 0.078, cx = X0 - 0.0115, dy = FLOOR - 0.015; // dy: the floor's rise since this was placed
+  const g = group(rbox([0.002, 0.058, len], 0.0006, M.black, [X0 - 0.001, 0.0465 + dy, hz]));
+  for (const e of [-1, 1]) g.add(rbox([0.019, 0.058, 0.0025], 0.0006, M.black, [X0 - 0.0105, 0.0465 + dy, hz + e * (len / 2 - 0.00125)]));
+  for (const y of [0.0373 + dy, 0.0559 + dy]) g.add(rbox([0.006, 0.0016, len - 0.004], 0.0004, M.black, [X0 - 0.004, y, hz]));
+  for (const y of [0.028 + dy, 0.0466 + dy, 0.0652 + dy]) {
     g.add(cyl(0.0091, 0.065, M.cell, [cx, y, hz], "z", 36));
     for (const e of [-1, 1]) {
       g.add(cyl(0.0084, 0.0012, M.zinc, [cx, y, hz + e * 0.0331], "z", 28));
       g.add(cyl(0.004, 0.0034, M.steel, [cx, y, hz + e * 0.0348], "z", 12));
     }
   }
-  g.add(wire([[X0 - 0.006, 0.0756, hz + 0.034], [X0 - 0.009, 0.082, hz + 0.036], [X0 - 0.004, 0.084, 0.04]], 0.0009, M.red));
-  g.add(wire([[X0 - 0.006, 0.0756, hz - 0.034], [X0 - 0.009, 0.084, hz - 0.03], [X0 - 0.003, 0.088, -0.02]], 0.0009, M.black));
-  return g;
+  g.add(wire([[X0 - 0.006, 0.0756 + dy, hz + 0.034], [X0 - 0.009, 0.082 + dy, hz + 0.036], [X0 - 0.004, 0.084 + dy, 0.04]], 0.0009, M.red));
+  g.add(wire([[X0 - 0.006, 0.0756 + dy, hz - 0.034], [X0 - 0.009, 0.084 + dy, hz - 0.03], [X0 - 0.003, 0.088 + dy, -0.02]], 0.0009, M.black));
+  return onWall(g, -1, 0.0465 + dy);
 }
 
 // Red rocker switch through the back wall at the rear right.
 function powerSwitch(M: All) {
-  const z = 0.045, y = 0.0838;
+  const z = 0.045, y = TOP - 0.0082;
   const g = group(
     rbox([0.003, 0.015, 0.021], 0.0008, M.black, [X0 - 0.0015, y, z]),
     rbox([0.018, 0.013, 0.019], 0.001, M.black, [X0 + 0.009, y, z]),
@@ -342,7 +367,7 @@ function powerSwitch(M: All) {
   rocker.rotation.z = 0.18;
   g.add(rocker);
   for (const dz of [-0.004, 0.004]) g.add(rbox([0.004, 0.006, 0.0008], 0.0002, M.brass, [X0 + 0.02, y, z + dz]));
-  return g;
+  return onWall(g, -1, y);
 }
 
 /* ---------- line follower ---------- */
@@ -351,7 +376,7 @@ function powerSwitch(M: All) {
 function gearMotor25(M: All, s: 1 | -1) {
   const m = group();
   m.scale.z = s;
-  m.position.set(-AXLE_X, AXLE_Y, 0);
+  m.position.set(-AXLE_X, AXLE_Y, s * DZ);
   m.add(cyl(0.0125, 0.019, M.zinc, [0, 0, 0.0515], "z", 40));
   m.add(cyl(0.0127, 0.0012, M.darkSteel, [0, 0, 0.0425], "z", 40));
   m.add(cyl(0.012, 0.027, M.steel, [0, 0, 0.0285], "z", 40));
@@ -359,7 +384,7 @@ function gearMotor25(M: All, s: 1 | -1) {
   for (const y of [-0.005, 0.005]) m.add(rbox([0.003, 0.0008, 0.004], 0.0002, M.brass, [0, y, 0.0105]));
   m.add(cyl(0.002, 0.018, M.steel, [0, 0, 0.07], "z", 16));
   m.add(screws(M.darkSteel, 0.0018, [[-0.0085, 0, 0.0612], [0.0085, 0, 0.0612]], "z"));
-  for (const z of [0.028, 0.05]) m.add(rbox([0.02, 0.0055, 0.012], 0.001, M.alu, [0, -0.0148, z]));
+  for (const z of [0.028, 0.05]) m.add(rbox([0.02, 0.0055, 0.012], 0.001, M.alu, [0, FLOOR + 0.00275 - AXLE_Y, z]));
   return group(m);
 }
 
@@ -367,22 +392,24 @@ function gearMotor25(M: All, s: 1 | -1) {
 function frontAxles(M: All) {
   const g = group();
   for (const s of [1, -1]) {
-    g.add(rbox([0.016, 0.026, 0.008], 0.001, M.alu, [AXLE_X, FLOOR + 0.013, s * 0.057]));
-    g.add(cyl(0.0035, 0.009, M.darkSteel, [AXLE_X, AXLE_Y, s * 0.0615], "z", 20));
-    g.add(cyl(0.002, 0.02, M.steel, [AXLE_X, AXLE_Y, s * 0.069], "z", 16));
+    g.add(rbox([0.016, 0.026, 0.008], 0.001, M.alu, [AXLE_X, FLOOR + 0.013, s * (0.057 + DZ)]));
+    g.add(cyl(0.0035, 0.009, M.darkSteel, [AXLE_X, AXLE_Y, s * (0.0615 + DZ)], "z", 20));
+    g.add(cyl(0.002, 0.02, M.steel, [AXLE_X, AXLE_Y, s * (0.069 + DZ)], "z", 16));
   }
   return g;
 }
 
 // Three TCRT5000 modules on a strip under the front of the chassis plate, looking at the floor.
 function lineSensors(M: All) {
-  const g = group(rbox([0.012, 0.002, 0.07], 0.0006, M.black, [0.084, FLOOR - 0.004, 0]));
+  const dx = X1 - 0.1; // the front's move since this was placed
+  const g = group(rbox([0.012, 0.002, 0.07], 0.0006, M.black, [0.084 + dx, 0.011, 0]));
+  for (const z of [-0.03, 0.03]) g.add(rbox([0.006, FLOOR - 0.015, 0.006], 0.0005, M.black, [0.084 + dx, (0.012 + FLOOR - 0.003) / 2, z]));
   for (const z of [-0.022, 0, 0.022]) {
-    g.add(rbox([0.032, 0.0016, 0.011], 0.0004, M.pcbBlue, [0.08, 0.0092, z]));
-    g.add(rbox([0.0058, 0.0055, 0.0102], 0.0006, M.black, [0.092, 0.0057, z]));
-    g.add(cyl(0.0024, 0.001, M.lensBlue, [0.092, 0.0027, z - 0.0026], "y", 16));
-    g.add(cyl(0.0024, 0.001, M.chip, [0.092, 0.0027, z + 0.0026], "y", 16));
-    g.add(rbox([0.0025, 0.0025, 0.0076], 0.0003, M.black, [0.0655, 0.0072, z])); // header
+    g.add(rbox([0.032, 0.0016, 0.011], 0.0004, M.pcbBlue, [0.08 + dx, 0.0092, z]));
+    g.add(rbox([0.0058, 0.0055, 0.0102], 0.0006, M.black, [0.092 + dx, 0.0057, z]));
+    g.add(cyl(0.0024, 0.001, M.lensBlue, [0.092 + dx, 0.0027, z - 0.0026], "y", 16));
+    g.add(cyl(0.0024, 0.001, M.chip, [0.092 + dx, 0.0027, z + 0.0026], "y", 16));
+    g.add(rbox([0.0025, 0.0025, 0.0076], 0.0003, M.black, [0.0655 + dx, 0.0072, z])); // header
   }
   return g;
 }
@@ -482,7 +509,7 @@ export async function buildMiniAgv(variant: MiniAgvVariant) {
   const textures: THREE.Texture[] = [];
   const lf = variant === "line-follower";
   const makers: (() => AmrPiece)[] = [
-    () => ({ label: "Body", detail: "on an acrylic chassis plate", object: body(M), offset: [0, 0, 0], stage: 0, shell: { above: 0.019 } }),
+    () => ({ label: "Body", detail: "on an acrylic chassis plate", object: body(M), offset: [0, 0, 0], stage: 0, shell: { above: FLOOR + 0.004 } }),
   ];
   if (lf) {
     makers.push(

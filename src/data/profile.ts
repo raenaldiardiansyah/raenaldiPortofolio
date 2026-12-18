@@ -37,8 +37,8 @@ export const about: Text[] = [
     id: "Saya bekerja di dua sisi kabel. Saya menulis aplikasi web dan firmware, dan juga mengerjakan sisi elektronikanya: pengkabelan, daya, dan PCB tempat semuanya terpasang. Ada proyek yang murni web, ada yang robot, dan yang paling saya nikmati butuh keduanya.",
   },
   {
-    en: "Lately that has meant ROS 2 on a Jetson Orin Nano and STM32 firmware for a mobile robot, KiCad boards for that robot and a line-following AGV, and competition projects in Next.js.",
-    id: "Belakangan ini saya mengerjakan ROS 2 di Jetson Orin Nano dan firmware STM32 untuk robot bergerak, PCB di KiCad untuk robot itu dan untuk AGV pengikut garis, serta proyek lomba dengan Next.js.",
+    en: "Lately that has meant ROS 2 on a Raspberry Pi 5 and STM32 firmware for a mobile robot, KiCad boards for that robot and a line-following AGV, and competition projects in Next.js.",
+    id: "Belakangan ini saya mengerjakan ROS 2 di Raspberry Pi 5 dan firmware STM32 untuk robot bergerak, PCB di KiCad untuk robot itu dan untuk AGV pengikut garis, serta proyek lomba dengan Next.js.",
   },
 ];
 
@@ -50,7 +50,7 @@ export const skills: { group: Text; items: (string | Text)[] }[] = [
       "ESP32",
       "STM32",
       "Arduino",
-      "NVIDIA Jetson",
+      "Raspberry Pi",
       "ROS 2",
       "MQTT",
       { en: "Sensors & actuators", id: "Sensor & aktuator" },

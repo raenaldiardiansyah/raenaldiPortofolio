@@ -20,7 +20,7 @@ export const indonesian: Record<string, ProjectText> = {
     summary:
       "Robot gudang yang memetakan ruangan dengan LiDAR 2D dan berjalan sendiri ke posisi rak. Sekarang sedang dipindahkan ke sasis yang lebih besar.",
     role: "Firmware dan integrasi ROS 2",
-    context: "Proyek tim, Telkom University",
+    context: "Proyek tim, Laboratorium INACOS, Telkom University",
     model: {
       label:
         "Model 3D robot: badan oranye dan hitam dengan empat roda, tiang abu-abu dengan dua penyangga, dan sensor Kinect di bagian atas",
@@ -30,17 +30,19 @@ export const indonesian: Record<string, ProjectText> = {
       caption: "Occupancy grid koridor gedung, dibuat oleh SLAM LiDAR robot.",
     },
     overview: [
-      "Robot membangun peta occupancy di sekitarnya dengan LiDAR 2D, menentukan posisinya dengan menggabungkan encoder roda, IMU, dan odometri laser lewat EKF, lalu bernavigasi ke tujuan dengan Nav2. STM32F407 menjalankan loop kendali motor dan berkomunikasi lewat UART dengan otak robot, yaitu Jetson Orin Nano Developer Kit yang menjalankan ROS 2. Panel kontrol web memungkinkan operator mengirim robot ke rak dari perangkat mana pun di jaringan.",
+      "Robot membangun peta occupancy di sekitarnya dengan LiDAR 2D, menentukan posisinya dengan menggabungkan encoder roda, IMU, dan odometri laser lewat EKF, lalu bernavigasi ke tujuan dengan Nav2. STM32F407 menggerakkan motor, membaca encoder dan IMU, dan berkomunikasi lewat UART dengan otak robot, yaitu Raspberry Pi 5 yang menjalankan ROS 2. Panel kontrol web memungkinkan operator mengirim robot ke rak dari perangkat mana pun di jaringan.",
       "Navigation stack-nya pertama kali dibangun tim pada prototipe kecil. Bagian saya adalah memindahkannya ke robot yang lebih besar: roda dan gearing baru, driver motor berarus lebih tinggi, serta perubahan firmware dan bridge yang dibutuhkan perangkat keras baru.",
     ],
     highlights: [
-      "Menurunkan ulang model robot untuk sasis baru (roda 150 mm, wheelbase 456 mm, 2400 tick encoder per putaran) dan menulis kalkulator gain PI untuk konstanta barunya.",
-      "Menulis ulang tahap keluaran motor untuk dua driver BTS7960 di TIM8 (empat kanal PWM).",
+      "Memindahkan firmware STM32 ke robot yang lebih besar: konstanta baru (roda 150 mm, wheelbase 456 mm), kalkulator gain PI, dan keluaran motor untuk dua driver BTS7960.",
+      "Serial bridge dari ROS 2 ke STM32 yang menghentikan robot saat /cmd_vel tidak lagi masuk.",
+      "Raspberry Pi 5 menyalakan STM32 lewat relay di pin GPIO, dinyalakan saat boot oleh service systemd.",
       "Perbaikan firmware: penerimaan UART pulih setelah overrun, dan watchdog disegarkan selama IMU diinisialisasi.",
-      "Menambahkan timeout /cmd_vel pada serial bridge supaya robot berhenti saat perintah tidak lagi masuk.",
+      "Menemukan penyebab teleop tersendat: Foxglove mengirim perintah sekali per detik, sedangkan timeout bridge 0,5 detik.",
       "Menyiapkan kerangka paket vision untuk Kinect v1 dengan deteksi YOLO11n dan marker AprilTag.",
     ],
     log: [
+      "STM32 dicatu lewat relay dari pin GPIO Raspberry Pi 5, dinyalakan saat boot.",
       "Serial bridge menskalakan kecepatan linear dan angular untuk firmware open-loop; teleop dibatasi 0,45 m/s.",
       "Kerangka paket vision: Kinect v1, YOLO11n, AprilTag.",
       "Firmware dipindahkan ke basis robot besar; keluaran motor untuk 2× BTS7960.",

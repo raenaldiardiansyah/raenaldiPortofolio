@@ -37,6 +37,7 @@ const PART_ID: Record<string, string> = {
   "12 V battery": "Baterai 12 V",
   "controller supply": "catu daya kontroler",
   "Controller PCB": "PCB kontroler",
+  "runs ROS 2": "menjalankan ROS 2",
   "Motor driver ×2": "Driver motor ×2",
   "Battery bay lid": "Tutup ruang baterai",
   Mast: "Tiang",

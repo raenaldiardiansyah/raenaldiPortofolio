@@ -7,7 +7,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
  * floor at y = 0): a 790 × 456 mm base, charcoal below and orange above, 150 mm drive wheels at x = 0, casters at
  * the front, a 40 mm aluminium mast to 1.2 m braced by two struts, the RPLIDAR on top and the Kinect below it.
  * The insides (motors with their gearboxes and encoders, batteries, controller board, BTS7960 drivers and the
- * Jetson) are drawn where they sit. Small parts such as the gear trains illustrate the kind of part, not a
+ * Raspberry Pi 5) are drawn where they sit. Small parts such as the gear trains illustrate the kind of part, not a
  * measured drawing of it. The cart it can tow, a warehouse roll cage on a drawbar, is an illustration too.
  */
 
@@ -564,7 +564,7 @@ function lid(M: Mats) {
 
 function bayCover(M: Mats) {
   const shape = rrShape(0.293, -0.197, 0.562, 0.197, 0.011);
-  for (let i = 0; i < 8; i++) shape.holes.push(rrHole(0.35 + i * 0.016, -0.185, 0.357 + i * 0.016, -0.05, 0.0035)); // over the Jetson
+  for (let i = 0; i < 8; i++) shape.holes.push(rrHole(0.35 + i * 0.016, -0.185, 0.357 + i * 0.016, -0.05, 0.0035)); // over the Raspberry Pi
   for (let i = 0; i < 4; i++) shape.holes.push(rrHole(0.36 + i * 0.028, 0.11, 0.368 + i * 0.028, 0.17, 0.0035)); // over the drivers
   for (const x of [0.305, 0.55]) for (const z of [-0.185, 0.185]) shape.holes.push(circleHole(x, z, 0.003));
   return group(slabY(shape, 0.239, 0.005, 0.0015, M.panel));
@@ -692,44 +692,49 @@ function motorDriver(M: Mats, x: number, z: number) {
   return g;
 }
 
-// Jetson Orin Nano Developer Kit: 100 × 79 mm carrier, module under a finned heatsink with a fan, ports on the back edge.
-function jetson(M: Mats, store: THREE.Texture[]) {
-  const bx = 0.42, bz = -0.115, by = 0.1708, W = 0.1, H = 0.079;
-  const tex = boardTexture(400, 316, "#141518", "#22252a", "#c9cbd0", 21, [{ x: 220, y: 150, w: 260, h: 170 }], store);
+// Raspberry Pi 5: 85 × 56 mm board under the Active Cooler (finned heatsink with a blower fan). USB ×4 and Ethernet
+// on the short back edge, USB-C power and two micro-HDMI on one long edge, the 40-pin header along the other.
+function raspberryPi(M: Mats, store: THREE.Texture[]) {
+  const bx = 0.42, bz = -0.115, by = 0.1708, W = 0.085, H = 0.056;
+  const tex = boardTexture(340, 224, "#1e5c34", "#2a7444", "#e6ece6", 21, [{ x: 150, y: 96, w: 64, h: 64 }, { x: 230, y: 70, w: 36, h: 44 }], store);
   const g = group(
-    mesh(new THREE.BoxGeometry(W, 0.0016, H), M.fr4Black, [bx, by, bz]),
+    mesh(new THREE.BoxGeometry(W, 0.0016, H), M.fr4, [bx, by, bz]),
     mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }), [bx, by + 0.00081, bz]),
   );
-  for (const x of [bx - 0.046, bx + 0.046]) for (const z of [bz - 0.0355, bz + 0.0355]) g.add(cyl(0.0025, 0.008, M.brass, [x, 0.166, z], "y", 6));
-  // Heatsink: base, fins, fan shroud.
-  g.add(rbox([0.07, 0.005, 0.058], 0.001, M.blackSink, [0.425, by + 0.0055, bz + 0.002]));
-  g.add(instances(new THREE.BoxGeometry(0.07, 0.016, 0.0012), M.blackSink, Array.from({ length: 15 }, (_, i) => ({ at: [0.425, by + 0.016, bz - 0.026 + i * 0.0039] as Vec }))));
-  const shroud = rrShape(-0.025, -0.025, 0.025, 0.025, 0.004);
-  shroud.holes.push(circleHole(0, 0, 0.0215));
-  const ring = slabY(shroud, by + 0.024, 0.004, 0.0006, M.plastic);
-  ring.position.set(0.425, 0, bz + 0.002);
+  // Standoffs on the 58 × 49 mm hole pattern, which sits towards the edge away from the USB ports.
+  for (const x of [bx + W / 2 - 0.0035, bx + W / 2 - 0.0615]) for (const z of [bz - 0.0245, bz + 0.0245]) g.add(cyl(0.0025, 0.008, M.brass, [x, 0.166, z], "y", 6));
+  // Active Cooler: base plate and fins over the SoC, the blower in the corner beside them.
+  const cx = bx + 0.006, cz = bz - 0.002;
+  g.add(rbox([0.05, 0.003, 0.04], 0.001, M.blackSink, [cx, by + 0.0035, cz]));
+  g.add(instances(new THREE.BoxGeometry(0.03, 0.01, 0.0012), M.blackSink, Array.from({ length: 9 }, (_, i) => ({ at: [cx - 0.009, by + 0.01, cz - 0.016 + i * 0.004] as Vec }))));
+  const shroud = rrShape(-0.011, -0.011, 0.011, 0.011, 0.003);
+  shroud.holes.push(circleHole(0, 0, 0.0085));
+  const ring = slabY(shroud, by + 0.005, 0.009, 0.0005, M.plastic);
+  ring.position.set(cx + 0.013, 0, cz);
   g.add(ring);
-  const fan = live(group(cyl(0.008, 0.004, M.plastic, [0, 0, 0], "y", 24)));
-  const blade = new THREE.BoxGeometry(0.013, 0.0008, 0.006);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * TAU;
-    fan.add(mesh(blade, M.plastic, [Math.cos(a) * 0.014, 0, Math.sin(a) * 0.014], [0.45, -a, 0]));
+  const fan = live(group(cyl(0.0035, 0.004, M.plastic, [0, 0, 0], "y", 20)));
+  const blade = new THREE.BoxGeometry(0.0055, 0.006, 0.0008);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU;
+    fan.add(mesh(blade, M.plastic, [Math.cos(a) * 0.0058, 0, Math.sin(a) * 0.0058], [0, -a, 0]));
   }
-  fan.position.set(0.425, by + 0.026, bz + 0.002);
+  fan.position.set(cx + 0.013, by + 0.009, cz);
   g.add(fan);
-  // Ports along the back edge: DC jack, DisplayPort, USB-A ×4 (two stacks), Ethernet, USB-C; 40-pin header opposite.
+  // Back edge: two stacks of USB-A and the Ethernet jack.
   const ex = bx - W / 2 + 0.008;
-  g.add(cyl(0.0045, 0.014, M.black, [ex, by + 0.0055, bz - 0.032], "x", 16));
-  g.add(rbox([0.016, 0.007, 0.017], 0.0008, M.steel, [ex, by + 0.0045, bz - 0.018]));
-  for (const z of [bz - 0.001, bz + 0.015]) g.add(rbox([0.017, 0.0155, 0.0145], 0.0008, M.steel, [ex, by + 0.0086, z]));
-  g.add(rbox([0.021, 0.0135, 0.016], 0.0008, M.steel, [ex + 0.002, by + 0.0076, bz + 0.0315]));
-  g.add(rbox([0.0075, 0.0032, 0.009], 0.0012, M.steel, [ex, by + 0.0024, bz - 0.0045]));
-  const hz = bz + H / 2 - 0.004;
-  g.add(rbox([0.051, 0.0025, 0.005], 0.0003, M.black, [bx + 0.012, by + 0.002, hz]));
-  const pins = Array.from({ length: 40 }, (_, i) => ({ at: [bx + 0.012 - 0.0241 + (i >> 1) * 0.00254, by + 0.0045, hz + ((i & 1) - 0.5) * 0.00254] as Vec }));
+  for (const z of [bz - 0.0185, bz + 0.0005]) g.add(rbox([0.017, 0.0155, 0.0135], 0.0008, M.steel, [ex, by + 0.0086, z]));
+  g.add(rbox([0.021, 0.0135, 0.016], 0.0008, M.steel, [ex + 0.002, by + 0.0076, bz + 0.0195]));
+  // Long edge: USB-C and two micro-HDMI.
+  const pz = bz - H / 2 + 0.0035;
+  g.add(rbox([0.009, 0.0032, 0.0075], 0.0012, M.steel, [bx + W / 2 - 0.0112, by + 0.0024, pz]));
+  for (const x of [bx + W / 2 - 0.026, bx + W / 2 - 0.0395]) g.add(rbox([0.0065, 0.003, 0.0075], 0.0008, M.steel, [x, by + 0.0023, pz]));
+  // 40-pin header along the opposite long edge.
+  const hz = bz + H / 2 - 0.0035;
+  g.add(rbox([0.051, 0.0025, 0.005], 0.0003, M.black, [bx + 0.0055, by + 0.002, hz]));
+  const pins = Array.from({ length: 40 }, (_, i) => ({ at: [bx + 0.0055 - 0.0241 + (i >> 1) * 0.00254, by + 0.0045, hz + ((i & 1) - 0.5) * 0.00254] as Vec }));
   g.add(instances(new THREE.BoxGeometry(0.0006, 0.0075, 0.0006), M.gold, pins));
   let spin = 0;
-  return { object: g, update: (_k: number, dt: number) => void (fan.rotation.y = spin += dt * 14) };
+  return { object: g, update: (_k: number, dt: number) => void (fan.rotation.y = spin += dt * 18) };
 }
 
 // Planetary stage: ring teeth = sun + 2 × planet, and sun + ring divisible by 3 so the planets space evenly.
@@ -1018,7 +1023,7 @@ export async function buildAmr() {
     () => ({ object: electronicsPlate(M), offset: [0.3, 0.1, 0], via: [0, 0.12, 0], stage: 4 }),
     () => ({ label: "Controller PCB", detail: "STM32F407", object: controllerPcb(M, textures), offset: [0.3, 0.3, 0], via: [0, 0.2, 0], stage: 5 }),
     () => ({ label: "Motor driver ×2", detail: "BTS7960", object: group(motorDriver(M, 0.38, 0.135), motorDriver(M, 0.455, 0.135)), offset: [0.3, 0.26, 0.16], via: [0, 0.2, 0.02], stage: 5 }),
-    () => ({ label: "Jetson Orin Nano", detail: "Developer Kit", ...jetson(M, textures), offset: [0.3, 0.42, -0.14], via: [0, 0.3, -0.02], stage: 5 }),
+    () => ({ label: "Raspberry Pi 5", detail: "runs ROS 2", ...raspberryPi(M, textures), offset: [0.3, 0.42, -0.14], via: [0, 0.3, -0.02], stage: 5 }),
     () => ({ label: "Battery bay lid", object: lid(M), offset: [0, 0.62, 0], via: [0, 0.4, 0], stage: 6, shell: { above: 0 } }),
     () => ({ object: bayCover(M), offset: [0.3, 0.56, 0], via: [0, 0.4, 0], stage: 6, shell: { above: 0 } }),
     () => ({ ...panelScrews(M, [[-0.16, -0.188], [-0.16, 0.188], [0.065, -0.188], [0.065, 0.188]], 0.249), offset: [0, 0.72, 0], via: [0, 0.6, 0], stage: 7, shell: { above: 0 } }),

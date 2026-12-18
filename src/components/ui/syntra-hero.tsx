@@ -595,7 +595,7 @@ const STAGES = [
   },
   {
     title: { en: 'Robotics', id: 'Robotika' },
-    tools: { en: 'ROS 2, Raspberry Pi, Python', id: 'ROS 2, Raspberry Pi, Python' },
+    tools: { en: 'ROS 2, Raspberry Pi, Jetson', id: 'ROS 2, Raspberry Pi, Jetson' },
     side: 'right',
     main: true
   },

@@ -31,17 +31,20 @@ export const indonesian: Record<string, ProjectText> = {
     },
     overview: [
       "Robot membangun peta occupancy di sekitarnya dengan LiDAR 2D, menentukan posisinya dengan menggabungkan encoder roda, IMU, dan odometri laser lewat EKF, lalu bernavigasi ke tujuan dengan Nav2. STM32F407 menggerakkan motor, membaca encoder dan IMU, dan berkomunikasi lewat UART dengan otak robot, yaitu Raspberry Pi 5 yang menjalankan ROS 2. Panel kontrol web memungkinkan operator mengirim robot ke rak dari perangkat mana pun di jaringan.",
-      "Navigation stack-nya pertama kali dibangun tim pada prototipe kecil. Bagian saya adalah memindahkannya ke robot yang lebih besar: roda dan gearing baru, driver motor berarus lebih tinggi, serta perubahan firmware dan bridge yang dibutuhkan perangkat keras baru.",
+      "Navigation stack-nya pertama kali dibangun tim pada prototipe kecil. Bagian saya adalah memindahkannya ke robot yang lebih besar: roda dan gearing baru, driver motor berarus lebih tinggi, serta perubahan firmware dan bridge yang dibutuhkan perangkat keras baru. Sempat saya pindahkan komputer ROS 2-nya dari Raspberry Pi 5 ke Jetson Orin Nano; setelah Jetson mengalami error, robot kembali memakai Raspberry Pi 5.",
     ],
     highlights: [
       "Memindahkan firmware STM32 ke robot yang lebih besar: konstanta baru (roda 150 mm, wheelbase 456 mm), kalkulator gain PI, dan keluaran motor untuk dua driver BTS7960.",
       "Serial bridge dari ROS 2 ke STM32 yang menghentikan robot saat /cmd_vel tidak lagi masuk.",
+      "Menyiapkan Jetson Orin Nano (JetPack 7.2.1, ROS 2 Jazzy); robot lalu kembali ke Raspberry Pi 5.",
       "Raspberry Pi 5 menyalakan STM32 lewat relay di pin GPIO, dinyalakan saat boot oleh service systemd.",
       "Perbaikan firmware: penerimaan UART pulih setelah overrun, dan watchdog disegarkan selama IMU diinisialisasi.",
       "Menemukan penyebab teleop tersendat: Foxglove mengirim perintah sekali per detik, sedangkan timeout bridge 0,5 detik.",
       "Menyiapkan kerangka paket vision untuk Kinect v1 dengan deteksi YOLO11n dan marker AprilTag.",
     ],
     log: [
+      "Kembali ke Raspberry Pi 5 setelah Jetson mengalami error.",
+      "Pindah ke Jetson Orin Nano: JetPack 7.2.1 di-flash ke NVMe, lalu ROS 2 Jazzy dan workspace robot di-build di atasnya.",
       "STM32 dicatu lewat relay dari pin GPIO Raspberry Pi 5, dinyalakan saat boot.",
       "Serial bridge menskalakan kecepatan linear dan angular untuk firmware open-loop; teleop dibatasi 0,45 m/s.",
       "Kerangka paket vision: Kinect v1, YOLO11n, AprilTag.",

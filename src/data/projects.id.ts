@@ -176,17 +176,17 @@ export const indonesian: Record<string, ProjectText> = {
     role: "Ketua tim, sekaligus membangun sistemnya",
     context: "Proyek tim: saya membangun elektronika, firmware, dan dashboard, dan tim melakukan pengujian dan menulis laporan",
     image: {
-      alt: "Skema KiCad mobil RC IoT per blok berlabel: baterai 3S dengan BMS dan saklar, regulator 5 V, ESP32, dua driver TB6612FNG dengan empat motor TT, dua encoder LM393, dan LCD I2C.",
-      caption: "Skema di KiCad.",
+      alt: "Dashboard kendali mobil RC IoT bertema gelap: sidebar dengan tombol daya, menu, dan status koneksi, tombol arah besar dengan maju ditekan, serta kartu setpoint RPM, jarak HC-SR04, RPM kiri dan kanan, dan tes per roda.",
+      caption: "Dashboard kendali, di sini dalam mode simulasinya: tombol arah, setpoint RPM, RPM kiri dan kanan, jarak HC-SR04, dan tes per roda.",
     },
     overview: [
       "Mobil empat roda yang dikendalikan seperti mobil RC, tetapi remotenya berupa dashboard web yang berjalan di HP atau laptop dan terhubung ke mobil lewat MQTT.",
       "ESP32 membaca encoder di tiap sisi dan menjaga kecepatan roda dengan PID. Dashboard bisa merekam satu percobaan ke CSV, dengan atau tanpa PID, sehingga keduanya bisa dibandingkan saat pengujian.",
     ],
     highlights: [
-      "Empat motor TT pada dua driver TB6612FNG, dengan encoder LM393 di kiri dan kanan.",
+      "Empat motor TT pada dua driver TB6612FNG, encoder LM393 di kiri dan kanan, dan sensor HC-SR04 untuk menghindari halangan.",
       "Kendali kecepatan PID di ESP32, dan pembaruan firmware lewat Wi-Fi (OTA).",
-      "Dashboard React dan Vite: mengendalikan mobil, merekam percobaan open-loop dan closed-loop ke CSV, serta menampilkan bacaan encoder dan serial monitor.",
+      "Dashboard React dan Vite: mengendalikan mobil, menjalankannya lewat waypoint, merekam percobaan open-loop dan closed-loop ke CSV, dan punya serial monitor.",
       "Skema digambar di KiCad.",
     ],
   },

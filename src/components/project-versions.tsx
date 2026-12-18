@@ -133,7 +133,7 @@ export function ProjectVersions({ versions, active, onSelect, image }: Select & 
           </figcaption>
         </figure>
 
-        {image && v.id === DASHBOARD_VERSION && (
+        {image && (versions.length === 1 || v.id === DASHBOARD_VERSION) && (
           <figure className="mt-8">
             <img
               src={image.src}

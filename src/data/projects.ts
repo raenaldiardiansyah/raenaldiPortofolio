@@ -355,20 +355,20 @@ export const projects: Project[] = [
     stack: ["ESP32", "MQTT", "PID", "C/C++", "React", "Vite", "KiCad"],
     links: [{ label: "Source", href: "https://github.com/Yosafatadventio/RC-IoT" }],
     image: {
-      src: "/images/mini-agv-rc.webp",
-      alt: "KiCad schematic of the RC IoT car in labelled blocks: 3S battery with BMS and on/off switch, 5 V regulator, ESP32, two TB6612FNG drivers with four TT motors, two LM393 encoders and an I2C LCD.",
-      caption: "Schematic in KiCad.",
-      width: 2339,
-      height: 1654,
+      src: "/images/rc-iot-dashboard.webp",
+      alt: "Dark control dashboard of the RC IoT car: a sidebar with power, menu and connection status, a large four-way pad with forward pressed, and cards for the RPM setpoint, the HC-SR04 distance, the left and right RPM and a test for each wheel.",
+      caption: "Control dashboard, shown here in its simulation mode: four-way pad, RPM setpoint, left and right RPM, HC-SR04 distance and a test for each wheel.",
+      width: 1600,
+      height: 1000,
     },
     overview: [
       "A four-wheel car driven like an RC car, except the remote is a web dashboard that runs on a phone or a laptop and talks to the car over MQTT.",
       "The ESP32 reads an encoder on each side and holds the wheel speed with PID. The dashboard can record a run to CSV, with or without the PID loop, so the two can be compared in testing.",
     ],
     highlights: [
-      "Four TT motors on two TB6612FNG drivers, with LM393 encoders on the left and right.",
+      "Four TT motors on two TB6612FNG drivers, LM393 encoders on the left and right, and an HC-SR04 sensor to avoid obstacles.",
       "PID speed control on the ESP32, and firmware updates over Wi-Fi (OTA).",
-      "React and Vite dashboard: drives the car, logs open-loop and closed-loop runs to CSV, and shows encoder readings and a serial monitor.",
+      "React and Vite dashboard: drives the car, sends it along waypoints, logs open-loop and closed-loop runs to CSV, and has a serial monitor.",
       "Schematic drawn in KiCad.",
     ],
     versions: [

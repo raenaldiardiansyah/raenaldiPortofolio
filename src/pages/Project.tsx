@@ -117,7 +117,7 @@ export default function Project() {
           </Part>
 
           {p.versions && (
-            <Part title={t("Versions", "Versi")} wide>
+            <Part title={p.versions.length > 1 ? t("Versions", "Versi") : t("Hardware", "Perangkat keras")} wide>
               <ProjectVersions versions={p.versions} active={version} onSelect={setVersion} image={p.image} />
             </Part>
           )}

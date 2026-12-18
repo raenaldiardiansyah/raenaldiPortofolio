@@ -273,7 +273,7 @@ export const projects: Project[] = [
     slug: "agv-line-follower",
     title: "Mini AGV",
     summary:
-      "A compact automated guided vehicle in two versions: one follows a line and carries up to 5 kg, the other is driven like an RC car from a web dashboard on a phone or laptop.",
+      "A compact automated guided vehicle that follows a line and carries up to 5 kg, with a web dashboard that shows its load, battery and status.",
     category: "Robotics & IoT",
     status: "Completed",
     year: "2025–26",
@@ -281,8 +281,8 @@ export const projects: Project[] = [
     start: "2025-01",
     end: "2026-03",
     role: "Team lead, and built the system",
-    context: "Team project: I built the electronics, firmware and dashboard for both versions. A teammate built the chassis and body; the team ran the tests and wrote the report",
-    stack: ["ESP32", "MQTT", "C/C++", "KiCad", "React", "React Three Fiber"],
+    context: "Team project: I built the electronics, firmware and dashboard, and a teammate built the chassis and body",
+    stack: ["ESP32", "MQTT", "C/C++", "KiCad", "React"],
     links: [
       { label: "Dashboard", href: "https://agv-iot-dashboard.vercel.app" },
       { label: "Firmware", href: `${GH}/AGV-IDE` },
@@ -296,12 +296,11 @@ export const projects: Project[] = [
       height: 737,
     },
     overview: [
-      "A compact automated guided vehicle designed to transport payloads of up to 5 kg, with an emphasis on mechanical stability, space efficiency and reliable operation. Tested with a 5 kg load: it follows the line, though less smoothly than the second version drives.",
+      "A compact automated guided vehicle designed to transport payloads of up to 5 kg, with an emphasis on mechanical stability, space efficiency and reliable operation. Tested with a 5 kg load, it follows the line.",
       "The dashboard presents battery level, system status and load in real time. Operation is largely automated, so interaction is limited to monitoring and starting or stopping the vehicle.",
-      "The second version is a four-wheel car driven like an RC car, except the remote is a web dashboard that runs on a phone or a laptop. Its code is still in development.",
     ],
     highlights: [
-      "Line-following firmware on an ESP32 with a TB6612FNG motor driver; the RC version uses two drivers for four motors.",
+      "Line-following firmware on an ESP32 with a TB6612FNG motor driver.",
       "HX711 load cell for payload weight and an I2C LCD on the vehicle.",
       "Custom PCB designed in KiCad.",
       "Web dashboard connected to the vehicle through an MQTT broker.",
@@ -339,6 +338,40 @@ export const projects: Project[] = [
           { group: "interface", refs: "D1, R4", part: "LED with 220 Ω resistor", role: { en: "Status light", id: "Lampu status" } },
         ],
       },
+    ],
+  },
+  {
+    slug: "rc-iot",
+    title: "RC IoT Car",
+    summary:
+      "A four-wheel car driven like an RC car, except the remote is a web dashboard on a phone or laptop. The ESP32 holds the wheel speed with PID from the encoders.",
+    category: "Robotics & IoT",
+    status: "In development",
+    year: "2025–26",
+    timeline: "2025 — now",
+    start: "2025-01",
+    role: "Team lead, and built the system",
+    context: "Team project: I built the electronics, firmware and dashboard, and the team ran the tests and wrote the report",
+    stack: ["ESP32", "MQTT", "PID", "C/C++", "React", "Vite", "KiCad"],
+    links: [{ label: "Source", href: "https://github.com/Yosafatadventio/RC-IoT" }],
+    image: {
+      src: "/images/mini-agv-rc.webp",
+      alt: "KiCad schematic of the RC IoT car in labelled blocks: 3S battery with BMS and on/off switch, 5 V regulator, ESP32, two TB6612FNG drivers with four TT motors, two LM393 encoders and an I2C LCD.",
+      caption: "Schematic in KiCad.",
+      width: 2339,
+      height: 1654,
+    },
+    overview: [
+      "A four-wheel car driven like an RC car, except the remote is a web dashboard that runs on a phone or a laptop and talks to the car over MQTT.",
+      "The ESP32 reads an encoder on each side and holds the wheel speed with PID. The dashboard can record a run to CSV, with or without the PID loop, so the two can be compared in testing.",
+    ],
+    highlights: [
+      "Four TT motors on two TB6612FNG drivers, with LM393 encoders on the left and right.",
+      "PID speed control on the ESP32, and firmware updates over Wi-Fi (OTA).",
+      "React and Vite dashboard: drives the car, logs open-loop and closed-loop runs to CSV, and shows encoder readings and a serial monitor.",
+      "Schematic drawn in KiCad.",
+    ],
+    versions: [
       {
         id: "remote-control",
         name: { en: "Remote control", id: "Kendali jarak jauh" },

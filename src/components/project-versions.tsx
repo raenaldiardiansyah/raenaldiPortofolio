@@ -38,6 +38,8 @@ function VersionTabs({ versions, active, onSelect, id }: Select & { id: string }
     tabs.current[next]?.focus();
   };
 
+  // One version needs no tabs.
+  if (versions.length < 2) return null;
   return (
     <div
       role="tablist"
@@ -90,7 +92,7 @@ export function VersionModel({ versions, active, onSelect }: Select) {
   return (
     <div>
       <VersionTabs versions={versions} active={v.id} onSelect={onSelect} id="model" />
-      <div id="model-panel" role="tabpanel" aria-labelledby={`model-tab-${v.id}`} className="mt-4">
+      <div id="model-panel" role={versions.length > 1 ? "tabpanel" : undefined} aria-labelledby={versions.length > 1 ? `model-tab-${v.id}` : undefined} className={versions.length > 1 ? "mt-4" : undefined}>
         {model && (
           <ModelViewer key={v.id} model={model} label={t(`${v.name.en} version in 3D`, `Versi ${v.name.id.toLowerCase()} dalam 3D`)} />
         )}
@@ -112,7 +114,7 @@ export function ProjectVersions({ versions, active, onSelect, image }: Select & 
     <div>
       <VersionTabs versions={versions} active={v.id} onSelect={onSelect} id="version" />
 
-      <div id="version-panel" role="tabpanel" aria-labelledby={`version-tab-${v.id}`} className="mt-6">
+      <div id="version-panel" role={versions.length > 1 ? "tabpanel" : undefined} aria-labelledby={versions.length > 1 ? `version-tab-${v.id}` : undefined} className={versions.length > 1 ? "mt-6" : undefined}>
         <p className="max-w-2xl">{v.summary[lang]}</p>
 
         <figure className="mt-6">

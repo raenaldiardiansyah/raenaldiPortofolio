@@ -151,23 +151,43 @@ export const indonesian: Record<string, ProjectText> = {
   "agv-line-follower": {
     title: "Mini AGV",
     summary:
-      "Automated guided vehicle ringkas dalam dua versi: satu mengikuti garis dan membawa beban sampai 5 kg, satu lagi dikendalikan seperti mobil RC lewat dashboard web di HP atau laptop.",
+      "Automated guided vehicle ringkas yang mengikuti garis dan membawa beban sampai 5 kg, dengan dashboard web yang menampilkan muatan, baterai, dan statusnya.",
     role: "Ketua tim, sekaligus membangun sistemnya",
-    context: "Proyek tim: saya membangun elektronika, firmware, dan dashboard untuk kedua versi. Teman satu tim membuat sasis dan bodinya; tim melakukan pengujian dan menulis laporan",
+    context: "Proyek tim: saya membangun elektronika, firmware, dan dashboard, dan teman satu tim membuat sasis dan bodinya",
     image: {
       alt: "Dashboard pemantauan gelap dengan pengukur berat muatan dan intensitas cahaya, indikator level baterai, dan tombol mulai.",
       caption: "Dashboard pemantauan: berat muatan, intensitas cahaya, baterai, dan kendali mesin lewat MQTT.",
     },
     overview: [
-      "Automated guided vehicle ringkas yang dirancang untuk mengangkut muatan sampai 5 kg, dengan penekanan pada kestabilan mekanis, efisiensi ruang, dan operasi yang andal. Sudah diuji dengan beban 5 kg: kendaraan mengikuti garis, meski tidak semulus versi kedua saat dikendalikan.",
+      "Automated guided vehicle ringkas yang dirancang untuk mengangkut muatan sampai 5 kg, dengan penekanan pada kestabilan mekanis, efisiensi ruang, dan operasi yang andal. Sudah diuji dengan beban 5 kg dan kendaraan mengikuti garis.",
       "Dashboard menampilkan level baterai, status sistem, dan muatan secara real-time. Operasinya sebagian besar otomatis, jadi interaksi terbatas pada memantau serta menjalankan atau menghentikan kendaraan.",
-      "Versi kedua adalah mobil empat roda yang dikendalikan seperti mobil RC, tetapi remotenya berupa dashboard web yang berjalan di HP atau laptop. Kodenya masih dalam pengembangan.",
     ],
     highlights: [
-      "Firmware pengikut garis di ESP32 dengan driver motor TB6612FNG; versi RC memakai dua driver untuk empat motor.",
+      "Firmware pengikut garis di ESP32 dengan driver motor TB6612FNG.",
       "Load cell HX711 untuk berat muatan dan LCD I2C di kendaraan.",
       "PCB khusus yang dirancang di KiCad.",
       "Dashboard web yang terhubung ke kendaraan lewat broker MQTT.",
+    ],
+  },
+  "rc-iot": {
+    title: "Mobil RC IoT",
+    summary:
+      "Mobil empat roda yang dikendalikan seperti mobil RC, tetapi remotenya berupa dashboard web di HP atau laptop. ESP32 menjaga kecepatan roda dengan PID dari encoder.",
+    role: "Ketua tim, sekaligus membangun sistemnya",
+    context: "Proyek tim: saya membangun elektronika, firmware, dan dashboard, dan tim melakukan pengujian dan menulis laporan",
+    image: {
+      alt: "Skema KiCad mobil RC IoT per blok berlabel: baterai 3S dengan BMS dan saklar, regulator 5 V, ESP32, dua driver TB6612FNG dengan empat motor TT, dua encoder LM393, dan LCD I2C.",
+      caption: "Skema di KiCad.",
+    },
+    overview: [
+      "Mobil empat roda yang dikendalikan seperti mobil RC, tetapi remotenya berupa dashboard web yang berjalan di HP atau laptop dan terhubung ke mobil lewat MQTT.",
+      "ESP32 membaca encoder di tiap sisi dan menjaga kecepatan roda dengan PID. Dashboard bisa merekam satu percobaan ke CSV, dengan atau tanpa PID, sehingga keduanya bisa dibandingkan saat pengujian.",
+    ],
+    highlights: [
+      "Empat motor TT pada dua driver TB6612FNG, dengan encoder LM393 di kiri dan kanan.",
+      "Kendali kecepatan PID di ESP32, dan pembaruan firmware lewat Wi-Fi (OTA).",
+      "Dashboard React dan Vite: mengendalikan mobil, merekam percobaan open-loop dan closed-loop ke CSV, serta menampilkan bacaan encoder dan serial monitor.",
+      "Skema digambar di KiCad.",
     ],
   },
 };

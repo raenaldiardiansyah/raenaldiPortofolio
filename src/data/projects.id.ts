@@ -152,8 +152,8 @@ export const indonesian: Record<string, ProjectText> = {
     title: "Mini AGV",
     summary:
       "Automated guided vehicle ringkas dalam dua versi: satu mengikuti garis dan membawa beban sampai 5 kg, satu lagi dikendalikan seperti mobil RC lewat dashboard web di HP atau laptop.",
-    role: "Ketua proyek",
-    context: "Proyek tim: tim merancang sistemnya, saya memimpin proyek",
+    role: "Ketua tim, sekaligus membangun sistemnya",
+    context: "Proyek tim: saya membangun elektronika, firmware, dan dashboard untuk kedua versi. Teman satu tim membuat sasis dan bodinya; tim melakukan pengujian dan menulis laporan",
     image: {
       alt: "Dashboard pemantauan gelap dengan pengukur berat muatan dan intensitas cahaya, indikator level baterai, dan tombol mulai.",
       caption: "Dashboard pemantauan: berat muatan, intensitas cahaya, baterai, dan kendali mesin lewat MQTT.",

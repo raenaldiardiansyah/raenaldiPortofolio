@@ -280,8 +280,8 @@ export const projects: Project[] = [
     timeline: "2025 — 2026",
     start: "2025-01",
     end: "2026-03",
-    role: "Project lead",
-    context: "Team project: the team designed the system, I led the project",
+    role: "Team lead, and built the system",
+    context: "Team project: I built the electronics, firmware and dashboard for both versions. A teammate built the chassis and body; the team ran the tests and wrote the report",
     stack: ["ESP32", "MQTT", "C/C++", "KiCad", "React", "React Three Fiber"],
     links: [
       { label: "Dashboard", href: "https://agv-iot-dashboard.vercel.app" },

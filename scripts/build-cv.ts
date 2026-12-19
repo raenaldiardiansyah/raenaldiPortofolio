@@ -20,7 +20,9 @@ const bulletsFor = (i: number) => (i < 2 ? 3 : i < 5 ? 2 : 1);
 const esc = (s: string) => s.replace(/–/g, "-").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 // Plain hyphens and "Present" are what parsers read dates by.
-const date = (s: string) => esc(s.replace(/ — /g, " - ").replace(/\bnow\b/i, "Present"));
+// A range within one year gets the year on both ends ("Apr - Aug 2026" becomes "Apr 2026 - Aug 2026"), so parsers read both dates.
+const date = (s: string) =>
+  esc(s.replace(/ — /g, " - ").replace(/\bnow\b/i, "Present").replace(/^(\p{L}{3}) - (\p{L}{3}) (\d{4})$/u, "$1 $3 - $2 $3"));
 
 function page(lang: "en" | "id") {
   const h = HEADINGS[lang];
@@ -36,7 +38,7 @@ function page(lang: "en" | "id") {
       entry(
         p.title,
         p.timeline,
-        `${p.role}. ${p.context}.`,
+        `${p.role}. ${p.context.replace(/\.$/, "")}.`,
         `<ul>${p.highlights.slice(0, bulletsFor(i)).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
          <p>${h.stack}: ${esc(p.stack.join(", "))}</p>
          ${p.links[0] ? `<p>${h.link}: <a href="${p.links[0].href}">${esc(bare(p.links[0].href))}</a></p>` : ""}`,
@@ -50,16 +52,17 @@ function page(lang: "en" | "id") {
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${NAME} - CV</title><style>
     @page { size: A4; margin: 12mm 16mm; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font: 9.75pt/1.32 Arial, Helvetica, sans-serif; color: #16181d; }
+    body { font: 10pt/1.3 Arial, Helvetica, sans-serif; color: #16181d; }
     a { color: inherit; text-decoration: none; }
     h1 { font-size: 19pt; line-height: 1.2; }
     h2 { font-size: 11.5pt; margin: 8pt 0 3pt; padding-bottom: 2.5pt; border-bottom: 0.75pt solid #16181d; break-after: avoid; }
     article { margin-bottom: 6pt; break-inside: avoid; }
     ul { padding-left: 13pt; margin: 2pt 0; }
     .contact { margin-top: 3pt; }
+    .contact a { white-space: nowrap; } /* an address never breaks across lines, so it reads as one in plain text */
   </style></head><body>
     <h1>${NAME}</h1>
-    <p class="contact">${esc(PLACE[lang])} | <a href="tel:+62${PHONE.slice(1)}">${PHONE}</a> | <a href="mailto:${EMAIL}">${EMAIL}</a> | <a href="${LINKEDIN}">${bare(LINKEDIN)}</a> | <a href="${GITHUB}">${bare(GITHUB)}</a> | <a href="${WEBSITE}">${bare(WEBSITE)}</a></p>
+    <p class="contact">${esc(PLACE[lang])} | <a href="tel:+62${PHONE.slice(1)}">+62 ${PHONE.slice(1, 4)}-${PHONE.slice(4, 8)}-${PHONE.slice(8)}</a> | <a href="mailto:${EMAIL}">${EMAIL}</a> | <a href="${LINKEDIN}">${bare(LINKEDIN)}</a> | <a href="${GITHUB}">${bare(GITHUB)}</a> | <a href="${WEBSITE}">${bare(WEBSITE)}</a></p>
     <h2>${h.summary}</h2><p>${esc(intro[lang])}</p>
     <h2>${h.education}</h2>${of("education")}
     <h2>${h.work}</h2>${of("work")}

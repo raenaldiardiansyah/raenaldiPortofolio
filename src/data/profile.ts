@@ -71,7 +71,10 @@ export const experience: { kind: "work" | "organisation" | "education"; period: 
     org: { en: "INACOS Laboratory, Telkom University", id: "Laboratorium INACOS, Telkom University" },
     points: [
       { en: "Develop STM32 firmware and ROS 2 integration for the lab's autonomous mobile robot (AMR).", id: "Mengembangkan firmware STM32 dan integrasi ROS 2 untuk autonomous mobile robot (AMR) laboratorium." },
-      { en: "Contribute to the lab's 3D LiDAR project.", id: "Berkontribusi pada proyek LiDAR 3D laboratorium." },
+      {
+        en: "PIC for the localisation of the lab's 3D LiDAR AGV in ROS 2: designed the pipeline (KISS-ICP LiDAR odometry, two EKFs fusing wheel, IMU and GPS data from a Pixhawk over MAVROS) and direct the team working out the EKFs (design stage).",
+        id: "PIC lokalisasi AGV LiDAR 3D laboratorium di ROS 2: merancang alur sistemnya (odometri LiDAR KISS-ICP, dua EKF yang menggabungkan data roda, IMU, dan GPS dari Pixhawk lewat MAVROS) dan mengarahkan tim yang menghitung EKF (tahap desain).",
+      },
       {
         en: "Lead recruitment for the Curriculum and Assessment Division.",
         id: "Memimpin rekrutmen Divisi Kurikulum dan Penilaian.",

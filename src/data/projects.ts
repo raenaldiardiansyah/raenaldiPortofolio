@@ -30,6 +30,8 @@ export interface Project {
   end?: string;
   role: string;
   context: string;
+  /** The CV's shorter context line, without how the project ended; the site keeps `context`. */
+  cvContext?: string;
   stack: string[];
   links: { label: string; href: string }[];
   image?: { src: string; alt: string; caption: string; width: number; height: number };
@@ -105,6 +107,7 @@ export const projects: Project[] = [
     end: "2026-09",
     role: "Full-stack and IoT development",
     context: "KAI challenge, team project. It led to a planned collaboration with the company, which the company later cancelled.",
+    cvContext: "KAI challenge, team project",
     stack: ["Next.js", "TypeScript", "MapLibre GL", "Recharts", "Zustand", "FastAPI", "PostgreSQL"],
     links: [
       { label: "Live site", href: "https://kai-challange-frontend.vercel.app" },
@@ -180,6 +183,7 @@ export const projects: Project[] = [
     end: "2026-07",
     role: "Development, as the team's only developer",
     context: "BRIN competition, team project; stopped at the first stage",
+    cvContext: "BRIN competition, team project",
     stack: ["Next.js", "TypeScript", "GSAP", "Motion", "pnpm workspaces"],
     links: [
       { label: "Live site", href: "https://tautin-web.vercel.app" },
@@ -253,6 +257,7 @@ export const projects: Project[] = [
     end: "2026-03",
     role: "Development",
     context: "PKM (Student Creativity Programme) proposal, team project; not selected for funding",
+    cvContext: "PKM (Student Creativity Programme) proposal, team project",
     stack: ["React", "TypeScript", "Leaflet", "Mapbox", "Supabase"],
     links: [
       { label: "Live site", href: "https://bojong-travel.vercel.app" },

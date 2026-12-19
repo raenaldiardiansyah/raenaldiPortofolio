@@ -38,7 +38,7 @@ function page(lang: "en" | "id") {
       entry(
         p.title,
         p.timeline,
-        `${p.role}. ${p.context.replace(/\.$/, "")}.`,
+        `${p.role}. ${(p.cvContext ?? p.context).replace(/\.$/, "")}.`,
         `<ul>${p.highlights.slice(0, bulletsFor(i)).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
          <p>${h.stack}: ${esc(p.stack.join(", "))}</p>
          ${p.links[0] ? `<p>${h.link}: <a href="${p.links[0].href}">${esc(bare(p.links[0].href))}</a></p>` : ""}`,

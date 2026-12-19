@@ -8,6 +8,7 @@ interface ProjectText {
   summary: string;
   role: string;
   context: string;
+  cvContext?: string;
   overview: string[];
   highlights: string[];
   log?: string[];
@@ -58,6 +59,7 @@ export const indonesian: Record<string, ProjectText> = {
       "Dashboard pemeliharaan prediktif untuk armada kereta: alarm, skor kesehatan, dan telemetri dalam satu tampilan operator.",
     role: "Pengembangan full-stack dan IoT",
     context: "Tantangan KAI, proyek tim. Berlanjut ke rencana kerja sama dengan perusahaan, yang kemudian dibatalkan oleh pihak perusahaan.",
+    cvContext: "Tantangan KAI, proyek tim",
     image: {
       alt: "Dashboard operasional KAI RAMS: deretan gerbong dengan penanda alarm, ringkasan prioritas dengan skor risiko 94 dari 100 untuk sistem rem, peta prioritas armada, jumlah armada, grafik alarm, dan insight prediktif dengan rekomendasi.",
       caption: "Dashboard operasional dengan data demo: insight prioritas dengan skor risiko, peta armada, alarm, dan insight prediktif.",
@@ -99,6 +101,7 @@ export const indonesian: Record<string, ProjectText> = {
     summary: "Prototipe jejaring profesional yang disusun di sekitar proyek, dengan bukti pada setiap kontribusi.",
     role: "Pengembangan, satu-satunya developer di tim",
     context: "Lomba BRIN, proyek tim; berhenti di tahap awal",
+    cvContext: "Lomba BRIN, proyek tim",
     image: {
       alt: "Landing page TautIn: judul 'Bangun identitas profesional dari pekerjaan nyata', dua tombol, dan lima map berlabel Project, Contribution, Evidence, Matching, dan Collaboration.",
       caption: "Landing page: proyek, kontribusi, bukti, pencocokan, dan kolaborasi dalam satu alur.",
@@ -140,6 +143,7 @@ export const indonesian: Record<string, ProjectText> = {
     summary: "Jadwal bus, simulasi rute di peta satelit, dan panduan makanan serta tempat berdasarkan lokasi.",
     role: "Pengembangan",
     context: "Proposal PKM (Program Kreativitas Mahasiswa), proyek tim; tidak lolos pendanaan",
+    cvContext: "Proposal PKM (Program Kreativitas Mahasiswa), proyek tim",
     image: {
       alt: "Halaman peta Bojongsoang Travel: panel samping dengan pencarian rute dan simulasi pelacakan langsung, peta OpenStreetMap wilayah tersebut, dan panel obrolan BojongBot dengan saran wisata, makanan, dan transportasi.",
       caption: "Peta rute dengan simulasi pelacakan langsung, dan BojongBot menjawab pertanyaan tentang makanan, tempat, dan transportasi.",

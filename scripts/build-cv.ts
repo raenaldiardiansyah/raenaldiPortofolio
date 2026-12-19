@@ -65,11 +65,11 @@ function page(lang: "en" | "id") {
     <p class="contact">${esc(PLACE[lang])} | <a href="tel:+62${PHONE.slice(1)}">+62 ${PHONE.slice(1, 4)}-${PHONE.slice(4, 8)}-${PHONE.slice(8)}</a> | <a href="mailto:${EMAIL}">${EMAIL}</a> | <a href="${LINKEDIN}">${bare(LINKEDIN)}</a> | <a href="${GITHUB}">${bare(GITHUB)}</a> | <a href="${WEBSITE}">${bare(WEBSITE)}</a></p>
     <h2>${h.summary}</h2><p>${esc(intro[lang])}</p>
     <h2>${h.education}</h2>${of("education")}
-    <h2>${h.work}</h2>${of("work")}
-    <h2>${h.organisation}</h2>${of("organisation")}
     <h2>${h.skills}</h2>${groups}
-    <h2>${h.languages}</h2><p>${esc(languages.map((l) => l[lang]).join(", "))}</p>
+    <h2>${h.work}</h2>${of("work")}
     <h2>${h.projects}</h2>${work}
+    <h2>${h.organisation}</h2>${of("organisation")}
+    <h2>${h.languages}</h2><p>${esc(languages.map((l) => l[lang]).join(", "))}</p>
   </body></html>`;
 }
 

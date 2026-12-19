@@ -74,10 +74,10 @@ export const projects: Project[] = [
     ],
     highlights: [
       "Moved the STM32 firmware to the larger robot: new constants (150 mm wheels, 456 mm wheelbase), a PI gain calculator, and motor output for two BTS7960 drivers.",
-      "Serial bridge from ROS 2 to the STM32 that stops the robot when /cmd_vel stops arriving.",
+      "Fixed the STM32 firmware: UART receive now recovers after an overrun, and the watchdog is refreshed while the IMU initialises.",
       "Set up a Jetson Orin Nano (JetPack 7.2.1, ROS 2 Jazzy); the robot later went back to a Raspberry Pi 5.",
+      "Serial bridge from ROS 2 to the STM32 that stops the robot when /cmd_vel stops arriving.",
       "The Raspberry Pi 5 powers the STM32 through a relay on a GPIO pin, switched on at boot by a systemd service.",
-      "Firmware fixes: UART receive recovers after an overrun, and the watchdog is refreshed while the IMU initialises.",
       "Found why teleop stuttered: Foxglove published once a second, against the bridge's 0.5 s timeout.",
       "Scaffolded a vision package for a Kinect v1 with YOLO11n detection and AprilTag markers.",
     ],
@@ -122,13 +122,13 @@ export const projects: Project[] = [
       "My part: the interface, the IoT data link, the backend, authentication, and the alerts. When an operator finds a problem, one click in the dashboard sends it automatically through a Telegram bot and by Gmail.",
     ],
     highlights: [
-      "Overview shows the trainset that needs attention first: a 0–100 risk score with the evidence behind it (brake pressure deviation, valve response delay, leak probability), plus actions to open the insight, review evidence or create a work order.",
+      "Built the overview that shows the trainset needing attention first: a 0–100 risk score with the evidence behind it (brake pressure deviation, valve response delay, leak probability), plus actions to open the insight, review evidence or create a work order.",
+      "Built login on a FastAPI authentication service with PostgreSQL, access and refresh tokens, and Argon2 password hashing.",
+      "Added one-click problem reports: the dashboard sends the alarm to a Telegram bot and by email through Gmail, with no copying by hand.",
       "A priority map of the fleet, an alarm chart and an LLM-generated predictive insight with a recommended check, alongside live counts of active fleet, online cars and global health.",
       "Screens for overview, alarm centre, live monitoring, trainset and car detail, predictive maintenance, work orders and reports.",
       "A service layer that switches between dummy data and the backend API with one environment flag, so the interface could be built before the API existed.",
       "Fleet map with MapLibre GL and trend charts with Recharts, responsive down to mobile.",
-      "Login backed by a FastAPI authentication service on PostgreSQL, with access and refresh tokens and Argon2 password hashing.",
-      "One-click problem reports: the dashboard sends the alarm to a Telegram bot and an email through Gmail, with no copying by hand.",
     ],
   },
   {
@@ -161,9 +161,9 @@ export const projects: Project[] = [
       "My part in the team of three was the web app.",
     ],
     highlights: [
-      "Separate portals for each role: government auditor dashboard, supplier verification, payment verification, distribution monitoring, food audit and feedback from schools.",
+      "Built separate portals for each role: government auditor dashboard, supplier verification, payment verification, distribution monitoring, food audit and feedback from schools.",
+      "Built delivery monitoring on a map, QR code scanning, and a supplier reputation dashboard.",
       "A vendor registry smart contract (Solidity, OpenZeppelin) deployed with Hardhat and called from an Express API through ethers.js.",
-      "Delivery monitoring on a map, QR code scanning, and a supplier reputation dashboard.",
       "One Turborepo monorepo for the web app, API, contracts and a small Python service.",
     ],
   },
@@ -197,8 +197,8 @@ export const projects: Project[] = [
       "I was the team's only developer and built the prototype.",
     ],
     highlights: [
-      "One AI hub with entry points from a project, a profile or an organisation: collaboration matching, novelty checker, research gap and funding recommendations.",
-      "Every AI result shows its reason, evidence, confidence, data gaps and limitations. A claim without evidence can never be marked verified.",
+      "Built one AI hub with entry points from a project, a profile or an organisation: collaboration matching, novelty checker, research gap and funding recommendations.",
+      "Made every AI result show its reason, evidence, confidence, data gaps and limitations, so a claim without evidence can never be marked verified.",
       "Free, Pro and Organisation tiers simulated in the prototype, with limitation notices and upgrade prompts instead of dead pages.",
       "Monorepo with a Next.js frontend, a separate API and shared type contracts.",
     ],
@@ -234,7 +234,7 @@ export const projects: Project[] = [
     ],
     highlights: [
       "Registered with Indonesia's copyright office (DJKI) as a computer program, \"Portal RW 25\", record no. 001345590. Telkom University holds the copyright; I am one of its six named creators.",
-      "Admin area covering resident data, family cards, mutations, social aid, election data, activities, requests, reports and access rights.",
+      "Built the admin area covering resident data, family cards, mutations, social aid, election data, activities, requests, reports and access rights.",
       "Resident portal: register, wait for verification, then manage the household, request services and follow schedules.",
       "Hono API with Zod contracts shared between frontend and backend, plus PDF and Excel export for reports.",
       "Authentication with better-auth and Drizzle on serverless Postgres.",
@@ -270,7 +270,7 @@ export const projects: Project[] = [
       "Built as a PKM (Student Creativity Programme) proposal, which was not selected for funding. I was the team's developer.",
     ],
     highlights: [
-      "Route data, bus arrival simulation and a satellite map in one view, so a user can follow a bus and see what is near each stop.",
+      "Built one view with route data, bus arrival simulation and a satellite map, so a user can follow a bus and see what is near each stop.",
       "BojongBot, a rule-based chatbot that answers questions about tourist spots and destinations, and recommends food and places from the user's location.",
     ],
   },
@@ -305,7 +305,7 @@ export const projects: Project[] = [
       "The dashboard presents battery level, system status and load in real time. Operation is largely automated, so interaction is limited to monitoring and starting or stopping the vehicle.",
     ],
     highlights: [
-      "Line-following firmware on an ESP32 with a TB6612FNG motor driver.",
+      "Wrote line-following firmware on an ESP32 with a TB6612FNG motor driver.",
       "HX711 load cell for payload weight and an I2C LCD on the vehicle.",
       "Custom PCB designed in KiCad.",
       "Web dashboard connected to the vehicle through an MQTT broker.",
@@ -371,7 +371,7 @@ export const projects: Project[] = [
       "The ESP32 reads an encoder on each side and holds the wheel speed with PID. The dashboard can record a run to CSV, with or without the PID loop, so the two can be compared in testing.",
     ],
     highlights: [
-      "Four TT motors on two TB6612FNG drivers, LM393 encoders on the left and right, and an HC-SR04 sensor to avoid obstacles.",
+      "Built the drive and sensing: four TT motors on two TB6612FNG drivers, LM393 encoders on the left and right, and an HC-SR04 sensor to avoid obstacles.",
       "PID speed control on the ESP32, and firmware updates over Wi-Fi (OTA).",
       "React and Vite dashboard: drives the car, sends it along waypoints, logs open-loop and closed-loop runs to CSV, and has a serial monitor.",
       "Schematic drawn in KiCad.",

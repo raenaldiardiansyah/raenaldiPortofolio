@@ -29,8 +29,8 @@ export const lead: Text = {
 
 /** The CV's summary. */
 export const intro: Text = {
-  en: "Computer engineering student at Telkom University. I write web apps and firmware, and I also handle the electrical side: wiring, power and PCB design.",
-  id: "Mahasiswa Teknik Komputer di Telkom University. Saya menulis aplikasi web dan firmware, dan juga mengerjakan sisi elektronikanya: pengkabelan, daya, dan desain PCB.",
+  en: "Computer engineering student at Telkom University working in embedded systems, robotics and full-stack web development. Experience with STM32 and ESP32 firmware, ROS 2 on mobile robots, PCB design in KiCad, and web apps in Next.js, TypeScript and PostgreSQL.",
+  id: "Mahasiswa Teknik Komputer di Telkom University yang bekerja di bidang sistem embedded, robotika, dan pengembangan web full-stack. Berpengalaman dengan firmware STM32 dan ESP32, ROS 2 pada robot bergerak, desain PCB di KiCad, serta aplikasi web dengan Next.js, TypeScript, dan PostgreSQL.",
 };
 
 export const about: Text[] = [
@@ -45,7 +45,7 @@ export const about: Text[] = [
 ];
 
 export const skills: { group: Text; items: (string | Text)[] }[] = [
-  { group: { en: "Languages", id: "Bahasa pemrograman" }, items: ["TypeScript", "JavaScript", "C/C++", "Python", "Java"] },
+  { group: { en: "Programming languages", id: "Bahasa pemrograman" }, items: ["TypeScript", "JavaScript", "C/C++", "Python", "Java"] },
   {
     group: { en: "Embedded & robotics", id: "Embedded & robotika" },
     items: [
@@ -70,11 +70,11 @@ export const experience: { kind: "work" | "organisation" | "education"; period: 
     title: { en: "Laboratory Assistant", id: "Asisten Laboratorium" },
     org: { en: "INACOS Laboratory, Telkom University", id: "Laboratorium INACOS, Telkom University" },
     points: [
-      { en: "Work on the lab's AMR project.", id: "Mengerjakan proyek AMR laboratorium." },
-      { en: "Work on the lab's 3D LiDAR project.", id: "Mengerjakan proyek LiDAR 3D laboratorium." },
+      { en: "Develop STM32 firmware and ROS 2 integration for the lab's autonomous mobile robot (AMR).", id: "Mengembangkan firmware STM32 dan integrasi ROS 2 untuk autonomous mobile robot (AMR) laboratorium." },
+      { en: "Contribute to the lab's 3D LiDAR project.", id: "Berkontribusi pada proyek LiDAR 3D laboratorium." },
       {
-        en: "Head of recruitment for the Curriculum and Assessment Division.",
-        id: "Ketua rekrutasi Divisi Kurikulum dan Penilaian.",
+        en: "Lead recruitment for the Curriculum and Assessment Division.",
+        id: "Memimpin rekrutmen Divisi Kurikulum dan Penilaian.",
       },
     ],
   },

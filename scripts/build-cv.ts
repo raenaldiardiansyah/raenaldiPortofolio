@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { projectsIn } from "../src/data/projects.id.ts";
-import { CV, EMAIL, experience, GITHUB, intro, languages, LINKEDIN, NAME, PHONE, PLACE, skills } from "../src/data/profile.ts";
+import { CV, EMAIL, experience, GITHUB, intro, languages, LINKEDIN, NAME, PHONE, PLACE, skills, WEBSITE } from "../src/data/profile.ts";
 
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const HEADINGS = {
@@ -59,7 +59,7 @@ function page(lang: "en" | "id") {
     .contact { margin-top: 3pt; }
   </style></head><body>
     <h1>${NAME}</h1>
-    <p class="contact">${esc(PLACE[lang])} | <a href="tel:+62${PHONE.slice(1)}">${PHONE}</a> | <a href="mailto:${EMAIL}">${EMAIL}</a> | <a href="${LINKEDIN}">${bare(LINKEDIN)}</a> | <a href="${GITHUB}">${bare(GITHUB)}</a></p>
+    <p class="contact">${esc(PLACE[lang])} | <a href="tel:+62${PHONE.slice(1)}">${PHONE}</a> | <a href="mailto:${EMAIL}">${EMAIL}</a> | <a href="${LINKEDIN}">${bare(LINKEDIN)}</a> | <a href="${GITHUB}">${bare(GITHUB)}</a> | <a href="${WEBSITE}">${bare(WEBSITE)}</a></p>
     <h2>${h.summary}</h2><p>${esc(intro[lang])}</p>
     <h2>${h.education}</h2>${of("education")}
     <h2>${h.work}</h2>${of("work")}

@@ -7,6 +7,8 @@ export const EMAIL = "raenaldi.ardiansyah30@gmail.com";
 /** Shown on the CV only, not on the site. */
 export const PHONE = "089602788393";
 export const GITHUB = "https://github.com/raenaldiardiansyah";
+/** The portfolio itself, printed on the CV. */
+export const WEBSITE = "https://raenaldiportofolio.vercel.app";
 export const LINKEDIN = "https://www.linkedin.com/in/raenaldi-ardiansyah/";
 export const PLACE: Text = { en: "Bandung, Indonesia", id: "Bandung, Indonesia" };
 

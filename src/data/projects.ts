@@ -59,7 +59,7 @@ export const projects: Project[] = [
     role: "Firmware and ROS 2 integration",
     context: "Team project, INACOS Laboratory, Telkom University",
     stack: ["ROS 2 Jazzy", "Nav2", "SLAM Toolbox", "Raspberry Pi 5", "Jetson Orin Nano", "STM32F407", "FreeRTOS", "RPLIDAR", "OpenCV", "YOLO11n", "KiCad", "C", "Python"],
-    links: [{ label: "Source", href: `${GH}/AMR-orange` }],
+    links: [{ label: "Source", href: `${GH}/AMR-orange/tree/dimensi-baru` }],
     model: {
       label: "3D model of the robot: an orange and black base with four wheels, a grey mast braced by two struts, and a Kinect sensor at the top",
     },

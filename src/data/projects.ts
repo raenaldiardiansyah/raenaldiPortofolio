@@ -72,7 +72,7 @@ export const projects: Project[] = [
     },
     overview: [
       "The robot builds an occupancy map of its surroundings with a 2D LiDAR, localises by fusing wheel encoders, an IMU and laser odometry through an EKF, and navigates to goals with Nav2. An STM32F407 drives the motors, reads the encoders and the IMU, and talks over UART to the robot's brain, a Raspberry Pi 5 that runs ROS 2. A web control panel lets an operator send the robot to a rack from any device on the network.",
-      "The navigation stack was first built by the team on a small prototype. My part is moving it onto a larger robot: new wheels and gearing, higher-current motor drivers, and the firmware and bridge changes the new hardware needs. For a while I moved its ROS 2 computer from the Raspberry Pi 5 to a Jetson Orin Nano; after the Jetson developed a fault, the robot went back to the Raspberry Pi 5.",
+      "The navigation stack was first built by the team on a small prototype. My part is moving it onto a larger robot: new wheels and gearing, higher-current motor drivers, and the firmware and bridge changes the new hardware needs. For a while I moved its ROS 2 computer from the Raspberry Pi 5 to a Jetson Orin Nano; it now runs on the Raspberry Pi 5 again.",
     ],
     highlights: [
       "Moved the STM32 firmware to the larger robot: new constants (150 mm wheels, 456 mm wheelbase), a PI gain calculator, and motor output for two BTS7960 drivers.",
@@ -84,7 +84,7 @@ export const projects: Project[] = [
       "Found why teleop stuttered: Foxglove published once a second, against the bridge's 0.5 s timeout.",
     ],
     log: [
-      { date: "Dec 2026", text: "Back on the Raspberry Pi 5 after the Jetson developed a fault." },
+      { date: "Dec 2026", text: "ROS 2 computer moved back to the Raspberry Pi 5." },
       { date: "Nov 2026", text: "Moved to a Jetson Orin Nano: JetPack 7.2.1 flashed to NVMe, then ROS 2 Jazzy and the robot workspace built on it." },
       { date: "Nov 2026", text: "STM32 powered through a relay from a Raspberry Pi 5 GPIO pin, switched on at boot." },
       { date: "Nov 2026", text: "Serial bridge scales linear and angular velocity for the open-loop firmware; teleop capped at 0.45 m/s." },

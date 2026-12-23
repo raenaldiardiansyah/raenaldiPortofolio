@@ -59,6 +59,10 @@ export const skills: { group: Text; items: (string | Text)[] }[] = [
       { en: "PCB design", id: "Desain PCB" },
     ],
   },
+  {
+    group: { en: "Computer vision", id: "Computer vision" },
+    items: ["OpenCV", "YOLO", { en: "Object detection", id: "Deteksi objek" }, { en: "ArUco & AprilTag markers", id: "Marker ArUco & AprilTag" }],
+  },
   { group: { en: "Web", id: "Web" }, items: ["React", "Next.js", "Tailwind CSS", "Vite", "Supabase", "PostgreSQL"] },
   { group: { en: "Tools", id: "Alat" }, items: ["Git", "KiCad", "Figma", "VS Code", "Arduino IDE"] },
 ];

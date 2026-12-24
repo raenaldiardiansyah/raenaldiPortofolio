@@ -1,0 +1,485 @@
+@import url("https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap");
+
+.n02 {
+  font-family: Overpass, "Highway Gothic", Arial, sans-serif;
+  --beside: 72px;
+  --home: 460px;
+  --end: 96px;
+  --road: var(--gutter); /* the blue path comes down here, from the last project to the end of the page */
+  font-size: 16px;
+  line-height: 1.5;
+}
+.n02 .ride {
+  position: relative;
+  height: 675svh; /* floor.ts: RIDE screens of scroll, and the stage itself */
+}
+.n02 .ride[data-plain] {
+  height: auto;
+}
+/* The floor: it stays in the window while the robot drives over it. */
+.n02 .first {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: 100svh;
+  overflow: clip;
+}
+.n02 [data-plain] .first {
+  position: relative;
+}
+.n02 .first .still img {
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* the letters stand in front of it */
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.n02 .stage {
+  position: absolute;
+  inset: 0;
+}
+.n02 h1 {
+  color: #14171c;
+  font-weight: 800;
+  font-size: 200px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.n02 h1 {
+  opacity: var(--name, 1);
+}
+.n02 .paint {
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: #14171c;
+  font-weight: 800;
+  font-size: 200px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  visibility: hidden;
+}
+/* Each line is laid on the floor with a matrix3d: floor.ts. */
+.n02 h1 span,
+.n02 .paint span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  white-space: nowrap;
+}
+.n02 .say {
+  position: absolute;
+  bottom: 22px;
+  left: var(--gutter);
+  width: 340px;
+  max-width: calc(100vw - 2 * var(--gutter));
+  opacity: calc(1 - var(--off, 0));
+}
+.n02 .say p {
+  color: var(--grey);
+}
+.n02 .act {
+  display: flex;
+  gap: 24px;
+}
+.n02 .act > * {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 150ms;
+}
+.n02 .act > *:hover {
+  text-decoration-color: currentColor;
+}
+.n02 .act button {
+  color: var(--blue);
+}
+.n02 h2 {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* ---------- the eight stops ---------- */
+.n02 .mark {
+  position: absolute;
+  inset: 100svh 0 0;
+  pointer-events: none;
+}
+.n02 .work {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.n02 .pane {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  opacity: 0;
+  transition: opacity 180ms, visibility 0s 180ms;
+  visibility: hidden;
+}
+.n02 .pane[data-on] {
+  opacity: 1;
+  transition: opacity 260ms;
+  visibility: visible;
+}
+.n02 .pane a,
+.n02 .pane button {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.n02 .names {
+  position: absolute;
+  top: 88px;
+  right: var(--gutter);
+  text-align: right;
+}
+.n02 .names h2 {
+  font-size: 15px;
+  line-height: 32px;
+}
+.n02 .names a {
+  display: inline-flex;
+  min-width: 44px;
+  height: 34px;
+  align-items: center;
+  justify-content: flex-end;
+  color: #3b434e;
+  font-size: 16px;
+  transition: color 150ms;
+}
+.n02 .names a:hover {
+  color: var(--ink);
+}
+.n02 .names a[aria-current] {
+  color: var(--blue);
+  font-weight: 700;
+}
+.n02 .stop {
+  position: absolute;
+  bottom: 40px;
+  left: var(--gutter);
+  width: 400px;
+  max-width: 34vw;
+  animation: n02-in 260ms;
+  transition: opacity 260ms;
+}
+.n02 [data-moving] .stop {
+  opacity: 0;
+  transition-duration: 180ms;
+}
+@keyframes n02-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The name is painted on the floor; here it is for screen readers, and in sight once the camera leaves the floor. */
+.n02 .ride:not([data-plain], [data-open]) .stop h3 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.n02 .stop h3 {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.n02 .stop .meta,
+.n02 .stop .cap {
+  color: var(--grey);
+  font-size: 15px;
+}
+.n02 .stop .sum {
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.n02 [data-open] .stop .meta,
+.n02 .stop .cap {
+  margin-top: 8px;
+}
+.n02 .stop .go {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+.n02 .stop .go > * {
+  min-height: 44px;
+  font-weight: 700;
+}
+.n02 .btn {
+  display: inline-flex;
+  height: 48px;
+  align-items: center;
+  padding: 0 20px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  white-space: nowrap;
+  transition: background-color 150ms;
+}
+.n02 .btn:hover {
+  background: var(--blue);
+}
+.n02 .stop .go button {
+  text-decoration: underline var(--blue) 2px;
+  text-underline-offset: 6px;
+}
+.n02 .back {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.n02 .bar {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 40px;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 20px;
+}
+.n02 .bar button {
+  min-width: 44px;
+  height: 44px;
+  font-weight: 700;
+}
+.n02 .bar button:hover:not(:disabled) {
+  color: var(--blue);
+}
+.n02 .bar button:disabled {
+  color: #8b929c;
+  cursor: default;
+}
+.n02 .bar .count {
+  color: var(--grey);
+  font-weight: 400;
+  pointer-events: none; /* the names are in view here; on phones it opens them */
+}
+/* Without WebGL, or with reduced motion: eight blocks, one after the other. */
+.n02 [data-plain] .mark {
+  position: static;
+  scroll-margin-top: 56px;
+}
+.n02 [data-plain] .work,
+.n02 [data-plain] .pane,
+.n02 [data-plain] .names,
+.n02 [data-plain] .stop {
+  position: static;
+  width: auto;
+  height: auto;
+  text-align: left;
+  pointer-events: auto;
+}
+.n02 [data-plain] .work {
+  padding: 96px var(--gutter) 0;
+}
+.n02 [data-plain] .names h2 {
+  font-size: 32px;
+}
+.n02 [data-plain] .stop {
+  max-width: 720px;
+  margin-top: 56px;
+  animation: none;
+}
+.n02 [data-plain] .stop img {
+  max-height: 480px;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+}
+
+/* ---------- the rest: beside the path ---------- */
+.n02 .rest {
+  position: relative;
+  margin-top: -20svh; /* the ride ends with the path alone down there */
+}
+.n02 [data-plain] + .rest {
+  margin-top: 0;
+}
+.n02 .rest::before {
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--end) + var(--home) - 1px);
+  left: calc(var(--road) - 2px);
+  width: 4px;
+  background: var(--blue);
+  content: "";
+}
+.n02 .rest .home {
+  height: var(--home);
+  margin: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--gutter) - var(--beside));
+}
+.n02 .rest section {
+  max-width: 720px;
+  margin-left: var(--beside);
+  padding: 64px 0;
+}
+.n02 .rest .part-now {
+  padding-top: 72px;
+}
+.n02 .rest .body {
+  max-width: 640px;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.n02 .rest .go {
+  margin-top: 8px;
+  font-weight: 700;
+}
+.n02 .part-about .body,
+.n02 .part-xp ol {
+  display: grid;
+  gap: 20px;
+}
+.n02 .part-xp ol {
+  gap: 40px;
+}
+.n02 .part-xp .when {
+  color: var(--grey);
+  font-size: 15px;
+}
+.n02 .part-xp h3 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.n02 .part-xp .what p,
+.n02 .part-xp ul {
+  font-size: 16px;
+}
+.n02 .part-xp ul {
+  margin-top: 10px;
+}
+.n02 .part-skills dl {
+  display: grid;
+  gap: 12px;
+}
+.n02 .part-skills dt,
+.n02 .part-skills dd {
+  display: inline;
+}
+.n02 .part-skills dt {
+  margin-right: 8px;
+  font-weight: 700;
+}
+.n02 .rest .part-contact {
+  max-width: none;
+  padding-bottom: var(--end);
+}
+.n02 .rest .mail {
+  margin-bottom: 20px;
+  font-size: min(6vw, 32px);
+  font-weight: 700;
+}
+.n02 .rest .part-contact li .send {
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.n02 .rest .part-contact li .send:hover {
+  background: var(--blue);
+}
+
+@media (pointer: coarse) {
+  .n02 .names a {
+    height: 44px;
+  }
+}
+@media (min-width: 1680px) {
+  .n02 {
+    --gutter: 56px;
+  }
+}
+@media (max-width: 1099px) {
+  /* The floor above, the words below it, a bar at the foot. */
+  .n02 .ride:not([data-plain]) .names {
+    right: 0;
+    bottom: 56px;
+    left: 0;
+    top: auto;
+    padding: 12px var(--gutter);
+    border-top: 1px solid var(--line);
+    background: #fff;
+    text-align: left;
+    visibility: hidden;
+  }
+  .n02 .ride:not([data-plain]) .names[data-all] {
+    z-index: 1;
+    visibility: visible;
+  }
+  .n02 .names a {
+    height: 48px;
+    font-size: 17px;
+  }
+  .n02 .ride:not([data-plain]) .stop {
+    right: 0;
+    bottom: 56px;
+    left: 0;
+    width: auto;
+    max-width: none;
+    padding: 20px var(--gutter) 12px;
+    background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.94) 28px); /* the path runs under the words */
+  }
+  .n02 .ride:not([data-plain]) .stop > * {
+    max-width: 560px;
+  }
+  .n02 .stop .sum {
+    font-size: 16px;
+  }
+  .n02 [data-open] .stop[data-web] .sum {
+    display: none;
+  }
+  .n02 [data-open] .stop h3 {
+    font-size: 26px;
+  }
+  .n02 .bar {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 56px;
+    justify-content: space-between;
+    padding: 0 var(--gutter);
+    border-top: 1px solid var(--line);
+    background: #fff;
+    pointer-events: auto;
+  }
+  .n02 .bar .count {
+    color: var(--ink);
+    pointer-events: auto;
+    text-decoration: underline var(--blue) 2px;
+    text-underline-offset: 6px;
+  }
+}
+@media (max-width: 767px) {
+  .n02 .rest section {
+    padding: 48px 0;
+  }
+  .n02 {
+    --beside: 24px;
+    --home: 380px;
+    --end: 64px;
+  }
+  .n02 .say {
+    bottom: 12px;
+  }
+  .n02 .say p {
+    max-width: 300px;
+  }
+}

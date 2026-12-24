@@ -1,0 +1,639 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&family=Source+Sans+3:wght@400;500;600&display=swap");
+
+.n05 {
+  --gutter: 48px;
+  --serif: "Source Serif 4", Georgia, serif;
+  font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+/* Written by scene.ts: --dusk and --night (0 to 1) are the room's light, --in the first half of the scroll, --lx, --ly
+   and --lr the lens in pixels. */
+.n05 .ride {
+  --dusk: 0;
+  --night: 0;
+  --wipe: 0;
+  --in: 0;
+  --lx: -999px;
+  --ly: 0px;
+  --lr: 0px;
+  position: relative;
+  isolation: isolate;
+  height: 250svh;
+}
+.n05 .grounds {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.n05 .grounds > div {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.n05 .room,
+.n05 .night {
+  position: absolute;
+  inset: 0;
+}
+.n05 .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  touch-action: pan-y;
+}
+.n05 .first {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  touch-action: pan-y;
+}
+.n05 .first > :not(.still) {
+  opacity: calc(1 - var(--in));
+}
+.n05 .first .still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.n05 .night {
+  background: linear-gradient(#2a2f37, #1f242b 60%, #181c22);
+  clip-path: inset(calc((1 - var(--wipe)) * 100%) 0 0);
+}
+.n05 .room {
+  background:
+    radial-gradient(60% 46% at 66% 74%, rgb(255 255 255 / 0.8) 0, rgb(255 255 255 / 0) 100%),
+    linear-gradient(#fff 0, #f4f6f8 34%, #dfe3e8 66%, #d3d8de);
+  opacity: calc(var(--dusk) * (1 - var(--in)));
+}
+/* The light on the ground behind the robot: full in the middle, gone a little outside the hairline. */
+.n05 .pool {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--lr) * 3.2);
+  height: calc(var(--lr) * 3.2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0, rgb(255 255 255 / 0.94) 34%, rgb(255 255 255 / 0.62) 56%, rgb(255 255 255 / 0.2) 78%, rgb(255 255 255 / 0) 100%);
+  transform: translate(var(--lx), var(--ly)) translate(-50%, -50%);
+  opacity: calc(1 - var(--in));
+  z-index: -1;
+}
+.n05 .lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--lr) * 2);
+  height: calc(var(--lr) * 2);
+  border: 1px solid rgb(34 99 195 / 0.75);
+  border-radius: 50%;
+  transform: translate(var(--lx), var(--ly)) translate(-50%, -50%);
+  pointer-events: none;
+}
+.n05 h1 {
+  position: absolute;
+  top: 96px;
+  left: calc(var(--gutter) - 2px);
+  font-family: var(--serif);
+  font-size: clamp(76px, 7.22vw, 136px);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  pointer-events: none;
+}
+.n05 .say {
+  position: absolute;
+  bottom: 28px;
+  left: var(--gutter);
+  width: 340px;
+  max-width: calc(100vw - 2 * var(--gutter));
+  color: #3b434e;
+}
+.n05 .stops {
+  position: relative;
+  height: 44px;
+  margin-bottom: 8px;
+}
+.n05 .stops li {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 180ms;
+  pointer-events: none;
+}
+.n05 .stops li[data-on],
+.n05 .stops li:focus-within {
+  opacity: 1;
+  transition: opacity 260ms 120ms;
+}
+.n05 .stops button {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.n05 .stops span {
+  color: #3b434e;
+  font-weight: 400;
+}
+.n05 .act {
+  display: flex;
+  gap: 24px;
+}
+.n05 .act > * {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline transparent 1.5px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 150ms;
+}
+.n05 .act > *:hover {
+  text-decoration-color: currentColor;
+}
+.n05 .act button {
+  color: #1c56ac;
+}
+.n05 h2 {
+  font-family: var(--serif);
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- the row at night ---------- */
+.n05 #work {
+  position: absolute;
+  inset: 100svh 0 0;
+  touch-action: pan-y;
+}
+.n05 .pane {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  color: #b4bcc7;
+  opacity: var(--words, 0);
+}
+.n05[data-night] .sa-header {
+  border-color: rgb(255 255 255 / 0.14);
+  background: #2a2f37;
+  transition: none;
+  color: #f3f5f7;
+}
+.n05[data-night] .sa-lang [aria-pressed="false"] {
+  color: #b4bcc7;
+}
+.n05[data-night] .sa-header a:hover,
+.n05[data-night] .sa-header button:hover {
+  color: #fff;
+}
+.n05[data-night] .sa-header :focus-visible,
+.n05 .pane :focus-visible {
+  outline-color: #fff;
+}
+.n05 .names {
+  position: absolute;
+  top: 64px;
+  right: var(--gutter);
+  left: var(--gutter);
+}
+.n05 .names h2 {
+  color: #b4bcc7;
+  font: 600 15px/24px "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0;
+}
+.n05 .names ul {
+  display: flex;
+  max-width: 56vw; /* the mast goes up beside them */
+  flex-wrap: wrap;
+  column-gap: min(24px, 1.7vw);
+}
+.n05 .names a {
+  position: relative;
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  color: #b4bcc7;
+  font-size: clamp(15px, 1.18vw, 19px);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 150ms;
+}
+.n05 .names a:hover,
+.n05 .names a[aria-current] {
+  color: #fff;
+}
+.n05 .names a[aria-current]::after {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  height: 2px;
+  background: #4d8be6; /* the blue, one step lighter on the dark ground */
+  content: "";
+}
+.n05 .words {
+  position: absolute;
+  bottom: 40px;
+  left: var(--gutter);
+  width: 440px;
+  max-width: 34vw;
+  animation: n05-in 260ms both;
+}
+@keyframes n05-in {
+  from {
+    opacity: 0;
+  }
+}
+.n05 .words h3 {
+  color: #f3f5f7;
+  font-family: var(--serif);
+  font-size: clamp(40px, 4.2vw, 60px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.n05 .words .meta {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.n05 .words .sum {
+  margin-top: 12px;
+}
+.n05 .words .go {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+.n05 .words .go > * {
+  min-height: 44px;
+  color: #f3f5f7;
+  font-weight: 600;
+}
+.n05 .words .btn {
+  display: inline-flex;
+  height: 48px;
+  align-items: center;
+  padding: 0 22px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 150ms;
+}
+.n05 .words .btn:hover {
+  background: #dfe3e8;
+}
+.n05 .look,
+.n05 .bar button,
+.n05 .back {
+  cursor: pointer;
+  text-underline-offset: 5px;
+}
+.n05 .look {
+  text-decoration: underline #4d8be6 1.5px;
+}
+.n05 .back {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-weight: 600;
+}
+.n05 .cap {
+  position: fixed;
+  bottom: 9svh;
+  left: 41vw;
+  max-width: 560px;
+  font-size: 15px;
+}
+.n05 .bar {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 40px;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 20px;
+}
+.n05 .bar button {
+  min-width: 44px;
+  height: 44px;
+  color: #f3f5f7;
+  font-weight: 600;
+}
+.n05 .bar button:hover,
+.n05 .look:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.n05 .bar .count {
+  color: #b4bcc7;
+  font-weight: 400;
+  pointer-events: none; /* the names are in view here; on phones it opens them */
+}
+.n05 .pin {
+  position: absolute;
+  top: -10px;
+  left: 22px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: rgb(20 23 28 / 0.86);
+  opacity: 0;
+  transition: opacity 180ms;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* To the left of its part: on the right it would lie on the mast. */
+.n05 .pin[data-pin^="12 V"] {
+  right: calc(100% + 60px);
+  left: auto;
+}
+.n05 .pic {
+  position: absolute;
+  top: 54%;
+  right: var(--gutter);
+  width: 56vw;
+  max-height: 60svh;
+  object-fit: contain;
+  transform: translateY(-50%);
+}
+/* Without WebGL the night is simply there. */
+.n05 [data-stage="fallback"] ~ #work {
+  background: #1b1f25;
+}
+.n05 [data-stage="fallback"] ~ #work .pane {
+  opacity: 1;
+}
+
+/* ---------- the rest: lights on, serif left, text right ---------- */
+.n05 .rest section {
+  display: grid;
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: 72px 0;
+  column-gap: 48px;
+  grid-template-columns: repeat(12, 1fr);
+}
+.n05 .rest .part-now {
+  padding-top: 144px;
+}
+.n05 .rest h2 {
+  grid-column: 1 / span 4;
+}
+.n05 .rest .body {
+  font-size: 18px;
+  line-height: 1.6;
+  grid-column: 5 / span 7;
+}
+.n05 .rest .lede {
+  font-family: var(--serif);
+  font-size: 28px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.n05 .rest .part-now .go {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.n05 .part-about .body,
+.n05 .part-xp ol {
+  display: grid;
+  gap: 20px;
+}
+.n05 .part-xp ol {
+  gap: 40px;
+}
+.n05 .part-xp ol > li {
+  display: flex;
+  flex-direction: column;
+}
+.n05 .part-xp h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.n05 .part-xp .when {
+  color: var(--grey);
+  font-size: 16px;
+}
+.n05 .part-xp .what p,
+.n05 .part-xp ul {
+  font-size: 16px;
+}
+.n05 .part-xp ul {
+  margin-top: 12px;
+}
+.n05 .part-skills dl {
+  display: grid;
+  gap: 28px 48px;
+  grid-template-columns: 1fr 1fr;
+}
+.n05 .part-skills dt {
+  font-weight: 600;
+}
+.n05 .part-skills dd {
+  color: #3b434e;
+}
+/* The lens once more, under the heading. */
+.n05 .rest .again {
+  height: 380px;
+  margin: 96px 0 0 -48px;
+  grid-column: 1 / span 4;
+}
+.n05 .part-skills > * {
+  grid-row: 1;
+}
+.n05 .again canvas,
+.n05 .again img {
+  mask-image: linear-gradient(transparent, #000 30%, #000 85%, transparent), linear-gradient(90deg, #000 85%, transparent);
+  mask-composite: intersect;
+}
+.n05 .rest .part-contact {
+  padding-bottom: 160px;
+}
+.n05 .rest .part-contact h2,
+.n05 .rest .part-contact .body {
+  grid-column: 1 / -1;
+}
+.n05 .rest .mail {
+  margin: 32px 0 24px;
+  font-family: var(--serif);
+  font-size: min(6.2vw, 72px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.n05 .rest .part-contact li .send {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.n05 .rest .part-contact li .send:hover {
+  background: var(--blue);
+  color: #fff;
+}
+.n05 ::selection {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* The mast goes up behind the header here, so the header gets its ground at once. */
+@media (max-width: 899px) {
+  .n05 .sa-header {
+    background: #fff;
+  }
+  .n05 h1 {
+    top: 84px;
+    font-size: clamp(44px, 11.8vw, 84px);
+    line-height: 0.98;
+  }
+  /* The thing above, its words below, a bar at the foot. */
+  .n05 .names {
+    top: 50svh;
+    bottom: 64px;
+    visibility: hidden;
+  }
+  .n05 .names[data-all] {
+    visibility: visible;
+  }
+  .n05 .names ul {
+    display: grid;
+    max-width: none;
+    grid-template-columns: 1fr 1fr;
+  }
+  .n05 .names a {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .n05 .names a[aria-current]::after {
+    right: auto;
+    bottom: 4px;
+    width: 32px;
+  }
+  .n05 .words {
+    top: 50svh;
+    bottom: 64px;
+    width: auto;
+    max-width: 560px;
+    right: var(--gutter);
+  }
+  .n05 .words[data-hide] {
+    visibility: hidden;
+  }
+  .n05 .words h3 {
+    font-size: 36px;
+  }
+  .n05 .words .meta {
+    margin-top: 6px;
+  }
+  .n05 .words .sum {
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  .n05 .words .go {
+    margin-top: 14px;
+  }
+  .n05 [data-inside="web"] .sum {
+    display: none;
+  }
+  .n05 .cap {
+    position: static;
+    margin-top: 8px;
+  }
+  .n05 .bar {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 56px;
+    justify-content: space-between;
+    padding: 0 var(--gutter);
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .n05 .bar .count {
+    color: #f3f5f7;
+    pointer-events: auto;
+    text-decoration: underline #4d8be6 1.5px;
+  }
+  .n05 .pin[data-pin^="Raspberry"] {
+    display: none;
+  }
+  .n05 .pin[data-pin^="12 V"] {
+    right: calc(100% + 24px);
+  }
+  .n05 .pin {
+    left: 14px;
+    font-size: 14px;
+  }
+  .n05 .pic {
+    top: 28svh;
+    left: var(--gutter);
+    width: calc(100vw - 2 * var(--gutter));
+    max-height: 38svh;
+  }
+  .n05 .rest section {
+    display: block;
+    padding: 48px 0;
+  }
+  .n05 .rest .part-now {
+    padding-top: 96px;
+  }
+  .n05 .rest h2 {
+    font-size: 36px;
+  }
+  .n05 .rest .body {
+    margin-top: 16px;
+    font-size: 17px;
+  }
+  .n05 .rest .lede {
+    font-size: 26px;
+  }
+  .n05 .rest .again {
+    height: 300px;
+    margin: 24px 0 0;
+  }
+  .n05 .part-skills dl {
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+  .n05 .rest .mail {
+    margin: 0 0 16px;
+    font-size: min(9vw, 56px);
+  }
+  .n05 .rest .part-contact {
+    padding-bottom: 96px;
+  }
+}
+@media (max-width: 767px) {
+  .n05 {
+    --gutter: 20px;
+    font-size: 16px;
+  }
+  .n05 .say {
+    bottom: 12px;
+    width: 350px;
+  }
+  .n05 .stops {
+    margin-bottom: 0;
+  }
+}

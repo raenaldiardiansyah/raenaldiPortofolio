@@ -1,0 +1,611 @@
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap");
+
+.n04 {
+  font-family: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.n04 .ride {
+  position: relative;
+}
+.n04 .first {
+  position: relative;
+  height: 100svh;
+  isolation: isolate;
+}
+/* One stage for two screens: it leaves with the first and is there again, pinned, with the projects. */
+.n04 .hold {
+  position: absolute;
+  inset: 0;
+}
+.n04 .stage {
+  position: relative;
+  height: 100svh;
+  overflow: clip;
+  touch-action: pan-y;
+}
+.n04 [data-work] .hold {
+  top: 100svh;
+  z-index: 1;
+  pointer-events: none;
+}
+.n04 [data-work] .stage {
+  position: sticky;
+  top: 0;
+}
+.n04 [data-work] .stage canvas {
+  mask-image: none !important;
+}
+/* White takes the picture back above and below, so no point touches the header or the name. */
+.n04 .stage canvas {
+  mask-image: linear-gradient(transparent 52px, #000 88px, #000 74%, transparent 79%);
+}
+.n04 h1 {
+  position: absolute;
+  bottom: 88px;
+  left: calc(var(--gutter) - 4px);
+  font-size: min(9.05vw, 200px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.n04 .say {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 21px;
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  color: var(--grey);
+}
+.n04 .say small {
+  order: 1;
+  margin-left: auto;
+  font-size: 13px;
+}
+.n04 .act {
+  order: 2;
+  display: flex;
+  gap: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.n04 .act :is(a, button) {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline transparent 1.5px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 150ms;
+}
+.n04 .act button {
+  color: var(--blue);
+}
+.n04 .act :is(a, button):hover {
+  text-decoration-color: currentColor;
+}
+.n04 .ride:has([data-stage="fallback"]) .still {
+  display: block;
+}
+.n04 .first .still img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- projects: the list is the scanner ---------- */
+.n04 #work {
+  height: 150svh;
+}
+.n04 .board {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 640px;
+  z-index: 2;
+  --left: 38.9%;
+}
+.n04 .fan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.n04 .fan polygon {
+  fill: rgb(34 99 195 / 0.12);
+}
+.n04 .names {
+  position: absolute;
+  top: calc(50svh - 300px);
+  left: var(--gutter);
+  z-index: 2;
+}
+.n04 .names h2 {
+  margin-bottom: 14px;
+  color: var(--grey);
+  font-weight: 500;
+}
+.n04 .names li > a {
+  display: inline-flex;
+  height: 58px;
+  align-items: center;
+  color: #6b7480;
+  font-size: min(30px, 2.1vw);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: color 150ms;
+}
+.n04 .names li > a:hover {
+  color: var(--ink);
+}
+.n04 .names li[data-on] > a {
+  color: var(--blue);
+}
+.n04 .field {
+  position: absolute;
+  top: calc(50svh - 310px);
+  right: var(--gutter);
+  left: var(--left);
+  z-index: 2;
+  height: min(510px, 100svh - 330px);
+  pointer-events: none;
+}
+.n04 .frame {
+  --line: 1;
+  --beam: 0;
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+.n04 .shot {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio));
+  height: min(100cqh, 100cqw / var(--ratio));
+}
+.n04 .shot img {
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 0 calc((1 - var(--line)) * 100%) 0);
+}
+.n04 .line {
+  position: absolute;
+  top: calc(var(--line) * 100%);
+  right: -6px;
+  left: -6px;
+  height: 2px;
+  background: var(--blue);
+  opacity: var(--beam);
+}
+/* The three robots stand there themselves; their picture is for a page without WebGL. */
+.n04 .shot[data-robot] {
+  display: none;
+}
+.n04 .ride:has([data-stage="fallback"]) .shot[data-robot] {
+  display: block;
+}
+.n04 .beside {
+  position: absolute;
+  top: calc(50svh - 310px + min(510px, 100svh - 330px) + 24px);
+  right: var(--gutter);
+  left: var(--left);
+  z-index: 2;
+}
+.n04 .under {
+  display: none;
+}
+.n04 .words {
+  display: grid;
+  align-items: start;
+  gap: 4px 40px;
+  animation: n04-in 260ms;
+  grid-template-columns: minmax(0, 520px) auto;
+  justify-content: space-between;
+}
+@keyframes n04-in {
+  from {
+    opacity: 0;
+  }
+}
+.n04 .sum {
+  font-size: 18px;
+  line-height: 1.45;
+}
+.n04 .words .meta {
+  color: var(--grey);
+  grid-row: 2;
+}
+.n04 .words .go {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  white-space: nowrap;
+}
+.n04 .btn {
+  display: inline-flex;
+  height: 46px;
+  align-items: center;
+  padding: 0 20px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 150ms;
+}
+.n04 .btn:hover {
+  background: var(--blue);
+}
+.n04 .look,
+.n04 .words .go > a:not(.btn) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline var(--blue) 1.5px;
+  text-underline-offset: 5px;
+}
+
+/* ---------- up close ---------- */
+.n04 .top {
+  position: absolute;
+  top: 72px;
+  right: var(--gutter);
+  left: var(--gutter);
+  z-index: 3;
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 28px;
+  animation: n04-in 260ms;
+}
+.n04 .top button {
+  height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.n04 .top .back {
+  color: var(--blue);
+}
+.n04 .top h3 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.n04 .turn {
+  display: flex;
+  gap: 24px;
+  margin-left: auto;
+}
+.n04 .turn button:hover {
+  color: var(--blue);
+}
+.n04 [data-inside="web"] .names {
+  opacity: 0;
+}
+.n04 [data-inside="web"] .field {
+  top: 128px;
+  left: var(--gutter);
+  height: calc(100svh - 128px - 152px);
+}
+.n04 [data-inside="web"] .frame {
+  justify-content: center;
+}
+.n04 [data-inside="web"] .beside {
+  top: calc(100svh - 132px);
+  left: var(--gutter);
+}
+.n04 [data-inside="robot"] .field {
+  top: 128px;
+  height: calc(100svh - 128px - 160px);
+}
+.n04 [data-inside="robot"] .beside {
+  top: calc(100svh - 136px);
+}
+.n04 .pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  visibility: hidden;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.n04 .pin[data-on] {
+  visibility: visible;
+  opacity: 1;
+}
+.n04 .pin::before {
+  position: absolute;
+  top: 12px;
+  left: -10px;
+  width: var(--reach);
+  height: 1px;
+  background: var(--blue);
+  content: "";
+  transform: rotate(var(--lean));
+  transform-origin: 0 0;
+}
+
+/* ---------- the rest hangs on two edges ---------- */
+.n04 .rest {
+  padding-top: 40px;
+  padding-bottom: 120px;
+}
+.n04 .rest section {
+  display: grid;
+  margin-bottom: 120px;
+  grid-template-columns: calc(38.9% - var(--gutter) * 0.6) 1fr;
+}
+.n04 .rest h2 {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.n04 .rest .lede {
+  max-width: 760px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.n04 .rest .go {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.n04 .part-about .body {
+  display: grid;
+  max-width: 640px;
+  gap: 16px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.n04 .part-xp ol {
+  display: grid;
+  gap: 40px;
+}
+.n04 .part-xp ol > li {
+  position: relative;
+  max-width: 680px;
+}
+.n04 .part-xp .when {
+  font-weight: 500;
+}
+.n04 .part-xp h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.n04 .part-xp ul {
+  margin-top: 12px;
+}
+.n04 .part-skills dl {
+  display: grid;
+  max-width: 760px;
+  gap: 14px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.n04 .part-skills dl > div > * {
+  display: inline;
+}
+.n04 .part-skills dt {
+  margin-right: 10px;
+  color: var(--grey);
+}
+.n04 .rest .part-contact {
+  margin-bottom: 0;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 1fr minmax(0, 400px);
+}
+.n04 .rest .again {
+  height: 520px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.n04 .rest .mail {
+  margin: 8px 0 20px;
+  font-size: min(3.7vw, 60px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.n04 .part-contact ul {
+  font-weight: 600;
+}
+@media (max-width: 1199px) {
+  .n04 .say {
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+  .n04 .say p {
+    width: 100%;
+  }
+  .n04 .say small {
+    order: 3;
+  }
+  .n04 h1 {
+    bottom: 112px;
+  }
+}
+@media (max-width: 1099px) {
+  .n04 .words {
+    grid-template-columns: 1fr;
+  }
+  .n04 .words .meta {
+    grid-row: auto;
+  }
+  .n04 h1 {
+    width: min-content;
+    min-width: 7.6em;
+    font-size: 13vw;
+    white-space: normal;
+  }
+  .n04 .stage canvas {
+    mask-image: linear-gradient(transparent 52px, #000 88px, #000 62%, transparent 70%);
+  }
+}
+@media (max-width: 767px) {
+  .n04 .stage canvas {
+    mask-image: linear-gradient(transparent 52px, #000 92px, #000 55%, transparent 64%);
+  }
+  .n04 h1 {
+    bottom: 168px;
+    left: 18px;
+    min-width: 0;
+    font-size: min(58px, 14.8vw);
+    line-height: 0.92;
+  }
+  .n04 .say {
+    bottom: 18px;
+    font-size: 15px;
+  }
+  .n04 .say small {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* ---------- projects on a small screen: the field on top, the names under it ---------- */
+@media (max-width: 899px) {
+  .n04 #work {
+    height: auto;
+  }
+  .n04 .ride {
+    --tall: min(300px, 40svh);
+    --head: 56px;
+  }
+  .n04 [data-work] .stage {
+    background: linear-gradient(#fff calc(var(--head) + var(--tall)), transparent 0);
+  }
+  /* Whatever flies or falls apart stays over the names, never on them. */
+  .n04 [data-work] .stage canvas {
+    clip-path: inset(0 0 calc(100% - var(--head) - var(--tall)) 0);
+  }
+  .n04 .board {
+    z-index: auto; /* the names pass under the stage, the picture stays over it */
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: var(--head) var(--gutter) 40px;
+  }
+  .n04 .field,
+  .n04 [data-inside] .field {
+    position: sticky;
+    inset: var(--head) auto auto;
+    height: var(--tall);
+  }
+  .n04 .frame,
+  .n04 [data-inside="web"] .frame {
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .n04 [data-inside] .frame {
+    height: calc(100% - 56px);
+    margin-top: 56px;
+  }
+  .n04 .shot {
+    width: min(100cqw, (100cqh - 24px) * var(--ratio));
+    height: min(100cqh - 24px, 100cqw / var(--ratio));
+  }
+  .n04 .fan {
+    position: fixed;
+    z-index: 2;
+  }
+  .n04 .top {
+    position: fixed; /* the way back stays in sight, wherever the list stands */
+    top: 57px;
+    right: 0;
+    left: 0;
+    gap: 16px;
+    padding: 0 var(--gutter);
+    background: #fff;
+  }
+  .n04 .top h3 {
+    overflow: hidden;
+    font-size: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .n04 .names,
+  .n04 [data-inside="web"] .names {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    padding-top: 8px;
+    opacity: 1;
+  }
+  .n04 .names h2 {
+    margin: 0;
+  }
+  .n04 .names li > a {
+    height: 50px;
+    font-size: 22px;
+  }
+  .n04 .beside {
+    display: none;
+  }
+  .n04 .under {
+    display: block;
+    padding: 6px 0 18px;
+  }
+  .n04 .under .words {
+    grid-template-columns: 1fr;
+  }
+  .n04 .under .sum {
+    font-size: 16px;
+  }
+  .n04 .words .meta {
+    grid-row: auto;
+    font-size: 15px;
+  }
+  .n04 .words .go {
+    margin-top: 8px;
+  }
+  .n04 .top .turn {
+    display: none; /* the names under it do that */
+  }
+  .n04 .ride:has([data-inside="robot"]) {
+    --tall: min(400px, 48svh);
+  }
+  .n04 .pin {
+    font-size: 13px;
+  }
+  .n04 .rest .again {
+    height: 380px;
+    margin-top: 24px;
+  }
+  .n04 .rest section {
+    display: block;
+    margin-bottom: 72px;
+  }
+  .n04 .rest h2 {
+    margin-bottom: 14px;
+    font-size: 28px;
+  }
+  .n04 .rest .lede {
+    font-size: 24px;
+  }
+  .n04 .part-skills dl {
+    font-size: 18px;
+  }
+  .n04 .rest .mail {
+    font-size: min(7.6vw, 64px);
+  }
+}

@@ -6,6 +6,7 @@ import { splashReady } from "./lib/splash";
 import Home from "./pages/Home";
 import Project from "./pages/Project";
 import NotFound from "./pages/not-found";
+import HomeLab from "./pages/HomeLab";
 
 export default function App() {
   useEffect(splashReady, []);
@@ -15,6 +16,7 @@ export default function App() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/work/:slug" component={Project} />
+          <Route path="/lab/home/:id?" component={HomeLab} />
           {/* Addresses of the old project pages, kept so existing links still land somewhere. */}
           <Route path="/AGV-LineFollower">
             <Redirect to="/work/agv-line-follower" replace />

@@ -1,0 +1,58 @@
+/* The bare structure; sizes, columns and faces belong to each option. */
+.shell-a .rest {
+  display: flow-root; /* the last margin stays inside the white page */
+  padding: 0 var(--gutter);
+}
+.shell-a .rest section {
+  scroll-margin-top: 0;
+}
+.shell-a .rest .lede span,
+.shell-a .rest .when,
+.shell-a .rest .what p {
+  color: var(--grey);
+}
+.shell-a .rest .lede b {
+  font-weight: inherit;
+}
+.shell-a .rest .part-xp ul {
+  display: grid;
+  gap: 8px;
+}
+.shell-a .rest .go,
+.shell-a .rest .part-contact li > * {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline var(--blue) 1.5px;
+  text-underline-offset: 5px;
+}
+.shell-a .rest .go:hover,
+.shell-a .rest .part-contact li > *:hover,
+.shell-a .rest .mail a:hover {
+  color: var(--blue);
+}
+.shell-a .rest .part-contact ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+}
+.shell-a .rest .mail a {
+  overflow-wrap: anywhere;
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 150ms;
+}
+.shell-a .rest .mail a:hover {
+  text-decoration-color: currentColor;
+}
+/* Pictures that stand in for the 3D scene where there is no WebGL. */
+.shell-a .still {
+  display: none;
+}
+.shell-a [data-stage="fallback"] .still,
+.shell-a :has(> [data-stage="fallback"]) .still {
+  display: block;
+}

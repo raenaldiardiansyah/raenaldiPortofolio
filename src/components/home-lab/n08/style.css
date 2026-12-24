@@ -1,0 +1,110 @@
+@import url("https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500&family=Chivo:wght@300;400;500;600&display=swap");
+.n08 { font-family: Chivo, "Helvetica Neue", Arial, sans-serif; }
+.n08 .board { position: relative; }
+.n08 .stage { height: 100svh; min-height: 600px; overflow: hidden; }
+.n08 .hold { left: 30%; top: 40%; width: 40%; height: 45%; }
+.n08 .frame { position: absolute; left: 46%; right: 16%; top: 76px; bottom: 120px; }
+.n08 .touch { position: absolute; inset: 0; }
+.n08 .name { position: absolute; left: var(--m); right: var(--m); top: 84px; pointer-events: none; }
+.n08 h1 { margin-left: -.04em; font-weight: 300; font-size: clamp(64px, 6.1vw, 116px); line-height: .98; letter-spacing: -.05em; white-space: nowrap; }
+.n08 h1 span { display: block; }
+.n08 .name .what { max-width: 400px; margin-top: 14px; font-size: 20px; line-height: 30px; color: var(--ink); }
+.n08 .name p { margin-top: 18px; font-size: 17px; line-height: 26px; color: var(--grey); }
+.n08 .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #fff; }
+.n08 .strip::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 56px; background: linear-gradient(to top, #fff, rgb(255 255 255 / 0)); pointer-events: none; }
+.n08 .strip ul { display: flex; gap: 28px; height: 100%; padding: 6px var(--m) 0; overflow-x: auto; scrollbar-width: none; font-size: 15px; }
+.n08 .strip li { flex: none; }
+.n08 .strip a { position: relative; display: inline-flex; align-items: center; height: 44px; color: var(--grey); white-space: nowrap; transition: color .15s; }
+.n08 .strip a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .22s cubic-bezier(.22,1,.36,1); }
+.n08 .strip a[data-on] { color: var(--ink); }
+.n08 .strip a[data-on]::after { transform: none; }
+.n08 .strip a:focus-visible { outline-offset: -2px; }
+@media (min-width: 768px) { .n08.hb { --m: 36px; } }
+.n08 .board { --words: 62%; }
+.n08 .name, .n08 .strip { transition: opacity .25s; }
+.n08 [data-open] :is(.name, .strip) { opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.n08 [data-open] .touch { pointer-events: none; }
+/* An open chip. */
+.n08 .hb-panel h2 { margin-top: 12px; font-weight: 300; font-size: clamp(40px, 3.8vw, 56px); line-height: 1.04; letter-spacing: -.035em; }
+/* Names of parts stand over the board's own print: a white ground keeps them readable. */
+.n08 .hb-part { padding: 2px 6px; background: #fff; }
+.n08 .hb-sum { margin-top: 14px; font-size: 18px; line-height: 28px; }
+.n08 .hb-tabs { margin-top: 18px; }
+.n08 .hb-tabs li { position: relative; }
+.n08 .hb-tabs button { width: 100%; height: 46px; padding-left: 38px; text-align: left; font-size: 17px; font-weight: 500; color: var(--grey); }
+.n08 .hb-tabs button[aria-pressed="true"] { color: var(--ink); }
+/* Each layer has a leg, like a chip's. */
+.n08 .hb-tabs li::before { content: ""; position: absolute; left: 0; top: 22px; width: 24px; height: 3px; background: #b9bfca; transform: scaleX(.5); transform-origin: left; transition: transform .2s cubic-bezier(.22,1,.36,1), background-color .2s; }
+.n08 .hb-tabs li:has([aria-pressed="true"])::before { transform: none; background: var(--accent); }
+.n08 .hb-line { padding: 0 0 12px 38px; font-size: 17px; line-height: 27px; }
+.n08 .hb-meta { margin-top: 12px; }
+.n08 .hb-links { margin-top: 18px; }
+/* Under the board: white, like silkscreen, with one trace down the side. */
+.n08 .trace { position: relative; margin: 0 var(--m); padding-top: 60px; }
+.n08 .trace > svg { position: absolute; left: 0; top: 0; width: 26px; height: 100%; overflow: visible; }
+.n08 .trace > svg path { fill: none; stroke: #c6cdd8; stroke-width: 1; stroke-dasharray: 1; }
+.n08 .rs { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; padding: 60px 0 90px; font-size: 17px; line-height: 28px; }
+.n08 .rs > h2 { grid-column: 2 / 5; font-weight: 300; font-size: 34px; line-height: 40px; letter-spacing: -.025em; }
+.n08 .rs-body { grid-column: 5 / 12; }
+.n08 .rs-all { display: none; }
+.n08:has([data-stage="fallback"]) .rs-all { display: grid; }
+.n08 .rs-all li { border-top: 1px solid var(--line); }
+.n08 .rs-all .k { margin-left: auto; }
+.n08 .rs h3 { font-family: inherit; font-weight: 500; font-size: 20px; line-height: 28px; }
+.n08 .rs-now h3 { font-size: 28px; line-height: 38px; font-weight: 400; letter-spacing: -.02em; }
+.n08 .rs-now .k, .n08 .rs-exp .row > .k { font: 400 14px/28px "Chivo Mono", ui-monospace, monospace; }
+.n08 .rs-log { margin-top: 18px; }
+.n08 .rs-log .row { display: grid; grid-template-columns: 110px 1fr; margin-top: 8px; }
+.n08 .rs-also { margin-top: 22px; }
+.n08 .big { font-weight: 300; font-size: 34px; line-height: 46px; letter-spacing: -.02em; }
+.n08 .more { margin-top: 28px; max-width: 640px; color: var(--grey); }
+.n08 .rs-exp .row { display: grid; grid-template-columns: 220px 1fr; padding-bottom: 36px; }
+.n08 .rs-exp .org { font-size: 16px; color: var(--grey); }
+.n08 .rs-exp li { margin-top: 10px; font-size: 16px; line-height: 26px; }
+.n08 .rs-skills .rs-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 24px; }
+.n08 .rs-skills .k { font-weight: 500; font-size: 16px; color: var(--ink); }
+.n08 .rs-skills .v span { display: block; font-size: 16px; line-height: 28px; color: var(--grey); }
+.n08 .rs-skills .v i { display: none; }
+.n08 .mail { font-weight: 300; font-size: clamp(18px, 3.7vw, 56px); line-height: 1.15; letter-spacing: -.035em; white-space: nowrap; }
+.n08 .rs-contact { padding-bottom: 110px; }
+.n08 .last { grid-column: 5 / 13; height: min(64vh, 540px); margin-top: -20px; mask-image: linear-gradient(to right, transparent, #000 16%, #000 82%, transparent), linear-gradient(#000 80%, transparent); mask-composite: intersect; }
+.n08 .rs-contact .also { margin-top: 18px; }
+@media (max-width: 1023px) { .n08 .rs > h2, .n08 .rs-body { grid-column: 2 / 13; } .n08 .last { grid-column: 2 / 13; } .n08 .rs-body { margin-top: 20px; } .n08 .rs-skills .rs-body { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1279px) and (min-width: 1024px) { .n08 .strip ul { gap: 20px; font-size: 14px; } }
+@media (max-width: 1023px) {
+  .n08 h1 { font-size: 80px; line-height: 78px; }
+  .n08 .frame { left: 8%; right: 8%; top: 404px; bottom: 190px; }
+}
+@media (max-width: 1023px) and (min-width: 768px) {
+  .n08 .strip { height: 112px; }
+  .n08 .strip ul { display: grid; grid-template-columns: repeat(4, auto); gap: 0; align-content: start; }
+}
+@media (max-width: 767px) {
+  .n08.hb { --m: 18px; }
+  .n08 .name { top: 72px; }
+  .n08 h1 { font-size: 45px; line-height: 45px; }
+  .n08 .frame { left: 4%; right: 4%; top: 272px; bottom: 44px; }
+  .n08 .name .what { margin-top: 8px; font-size: 16px; line-height: 23px; }
+  .n08 .name p { margin-top: 12px; font-size: 14px; line-height: 22px; }
+  /* All eight names, in two columns, on the first screen. */
+  .n08 .stage { height: calc(100svh - 204px); min-height: 560px; }
+  .n08 [data-open] .stage { height: 100svh; }
+  .n08 .strip { position: relative; height: auto; }
+  .n08 .strip ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 0 var(--m); height: auto; }
+  .n08 .strip a { display: flex; height: 48px; border-top: 1px solid var(--line); font-size: 14px; }
+  .n08 .strip a::after { bottom: 6px; }
+  .n08 .hb-panel h2 { margin-top: 4px; font-size: 36px; }
+  .n08 .hb-sum { font-size: 17px; line-height: 26px; }
+  .n08 .trace { padding-top: 30px; }
+  .n08 .rs { grid-template-columns: 100%; padding: 40px 0 56px 34px; }
+  .n08 .rs > h2, .n08 .rs-body { grid-column: 1; }
+  .n08 .rs > h2 { font-size: 30px; }
+  .n08 .rs-now h3 { font-size: 22px; line-height: 30px; }
+  .n08 .rs-log .row, .n08 .rs-exp .row { grid-template-columns: 1fr; }
+  .n08 .big { font-size: 24px; line-height: 34px; }
+  .n08 .rs-skills .rs-body { grid-template-columns: 1fr; gap: 22px; }
+  .n08 .rs-contact { padding-bottom: 60px; }
+  .n08 .rs-contact .last { grid-column: 1; height: 340px; margin-top: 0; }
+}
+@media (max-width: 379px) { .n08 h1 { font-size: 40px; line-height: 40px; } }
+@media (max-height: 759px) and (min-width: 1024px) { .n08 .name { top: 72px; } .n08 .name p { margin-top: 8px; } }

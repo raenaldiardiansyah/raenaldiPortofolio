@@ -60,7 +60,6 @@ export function highlight(s: Studio, amr: Thing) {
       chosen = next;
       turn = !!chosen && !fresh;
       if (!chosen) return;
-      chosen.wake?.();
       from.copy(aim);
       chosen.root.getWorldPosition(to).setY(0.15);
       if (fresh) from.copy(to);
@@ -77,7 +76,7 @@ export function highlight(s: Studio, amr: Thing) {
       const robot = !!chosen!.out, w = s.host.clientWidth;
       // On a phone the AMR stands left of the middle: its parts' names need the room on the right.
       const rect = phone() ? { x: chosen === amr && w < 600 ? -0.07 : 0.05, y: 0.1, w: 0.9, h: 0.38 } : robot ? { x: 0.4, y: 0.1, w: 0.56, h: 0.82 } : { x: 0.37, y: 0.175, w: 0.6, h: 0.62 };
-      return { fit: box, azimuth: chosen!.wake ? 65 : 90, elevation: robot ? 14 : 1, fov: 24, pad: !robot ? 0.02 : phone() ? (w < 600 ? -0.02 : 0.04) : chosen === amr ? -0.12 : 0.03, rect };
+      return { fit: box, azimuth: robot && chosen !== amr ? 65 : 90, elevation: robot ? 14 : 1, fov: 24, pad: !robot ? 0.02 : phone() ? (w < 600 ? -0.02 : 0.04) : chosen === amr ? -0.12 : 0.03, rect };
     },
     /** Before the camera. `day` is the light of the place he comes from. */
     update(t: number, dt: number, day: Room) {
@@ -88,8 +87,6 @@ export function highlight(s: Studio, amr: Thing) {
       const step = still ? 1 : dt / GONE;
       night = towards(night, !!chosen, step);
       const k = span(night, 0, 1);
-      const ready = chosen ? !!chosen.robot || !!chosen.lit : false;
-      if (chosen?.wake && !ready) since = Math.min(since, wait); // the real robot is still on its way
       if (house) {
         cover(house.veil, night);
         house.edge = 1 - k;
@@ -116,7 +113,13 @@ export function highlight(s: Studio, amr: Thing) {
         const out = on && since > wait + 1.05;
         const apart = still ? +on : towards(o.apart, out, dt / (out ? 0.8 : 0.5));
         if (apart !== o.apart) o.robot.set((o.apart = apart), { stagger: 0.5 });
-        shut(o.robot, !(on && night === 1) && !apart && drawn > 3); // seen whole in the first frames, so nothing has to be prepared at the click
+        const first = drawn <= 3; // all of it is seen in the first frames, so nothing has to be prepared at the click
+        shut(o.robot, !(on && night === 1) && !apart && !first);
+        if (o.closed) {
+          const parts = on || apart > 0;
+          for (const m of o.solid!) m.visible = parts || first;
+          o.closed.visible = !parts || first;
+        }
         if (o !== amr && o.root.visible) o.robot.update(apart ? t : 0, dt);
       }
       const bench = chosen?.out ? span(since, wait, wait + 0.6) : 0;

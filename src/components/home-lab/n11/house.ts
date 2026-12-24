@@ -34,8 +34,9 @@ export interface Thing {
   lit?: (v: number) => void;
   /** What a screen stands on once the shelf is dark. */
   stand?: { root: THREE.Object3D; veil: Veil };
-  /** Loads the real robot behind a closed copy. */
-  wake?: () => void | Promise<void>;
+  /** A robot by day: few meshes in place of its parts, and what they stand in for. */
+  closed?: THREE.Object3D;
+  solid?: THREE.Object3D[];
   /** A robot with all its parts out, in its root's own metres. */
   out?: THREE.Box3;
   apart: number;
@@ -51,29 +52,32 @@ export const shut = (r: Robot, on: boolean) => {
   }
 };
 
-/** Everything that never moves, as one mesh per material: a third of the draw calls. */
-function merged(from: THREE.Group) {
+/** Everything that never moves, as one mesh per material: a third of the draw calls. With `copy` it goes in there, in
+ *  finishes of its own, and `from` stays as it is. Returns what was merged; `turning` leaves out what moves by itself. */
+export function merged(from: THREE.Object3D, copy?: THREE.Group, turning = false) {
   from.updateWorldMatrix(true, true);
-  const home = from.matrixWorld.clone().invert();
+  const home = copy ? new THREE.Matrix4() : from.matrixWorld.clone().invert();
   const sets = new Map<string, THREE.Mesh[]>();
+  const moves = (o: THREE.Object3D | null): boolean => !!o && o !== from && (!!o.userData.live || moves(o.parent));
   from.traverseVisible((o) => {
     const m = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
-    if (!m.isMesh || Array.isArray(m.material)) return;
+    if (!m.isMesh || Array.isArray(m.material) || (turning && moves(m))) return;
     const key = [m.material.uuid, m.castShadow, m.receiveShadow, m.layers.mask, m.renderOrder, !!m.geometry.index, Object.keys(m.geometry.attributes).sort()].join();
     sets.set(key, [...(sets.get(key) ?? []), m]);
   });
   Array.from(sets.values()).forEach((set) => {
-    if (set.length < 2) return;
+    if (set.length < 2 && !copy) return;
     const geometry = mergeGeometries(set.map((m) => m.geometry.clone().applyMatrix4(home.clone().multiply(m.matrixWorld))));
     if (!geometry) return;
-    const one = new THREE.Mesh(geometry, set[0].material);
+    const own = set[0].material as THREE.Material, one = new THREE.Mesh(geometry, copy ? own.clone() : own);
     one.castShadow = set[0].castShadow;
     one.receiveShadow = set[0].receiveShadow;
     one.layers.mask = set[0].layers.mask;
     one.renderOrder = set[0].renderOrder;
-    set.forEach((m) => m.removeFromParent());
-    from.add(one);
+    if (!copy) set.forEach((m) => m.removeFromParent());
+    (copy ?? from).add(one);
   });
+  return Array.from(sets.values()).flat();
 }
 
 export type House = Awaited<ReturnType<typeof house>>;
@@ -96,8 +100,15 @@ export async function house(s: Studio) {
   const grey = new THREE.Color("#aeb6c1"), beam = new THREE.Color("#bcc3cd");
 
   /** On a phone the rails, too thin there to see their round edges, are plain boxes. */
+  const cut = new Map<string, THREE.BufferGeometry>(); // the same few lengths of steel, each worked out once
   const rail = (w: number, h: number, d: number, m: THREE.Material, [x, y, z]: [number, number, number], radius: number) => {
-    if (!s.touch) return block(w, h, d, m, [x, y, z], radius);
+    if (!s.touch) {
+      const size = [w, h, d, radius].join(), known = cut.get(size);
+      const one = known ? new THREE.Mesh(known, m) : block(w, h, d, m, [x, y, z], radius);
+      cut.set(size, one.geometry);
+      one.position.set(x, y, z);
+      return one;
+    }
     const plain = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
     plain.position.set(x, y, z);
     return plain;
@@ -185,21 +196,18 @@ export async function house(s: Studio) {
       veil(s, view.root, cover);
       return { slug: p.slug, root: group, veil: cover, lit: view.lit, stand: { root: stand, veil: hidden }, apart: 0, off: 0 };
     }
-    // One closed copy in few meshes, and the real one once somebody goes near it.
-    const place = (r: Robot) => {
-      r.root.scale.setScalar(4);
-      r.root.rotation.y = -0.35;
-      r.root.updateMatrixWorld(true);
-      return r.root;
-    };
-    const closed = new THREE.Group(), copy = await loadRobot(p.robot!, s);
-    const out = copy.apartBox().applyMatrix4(place(copy).matrixWorld);
-    shut(copy, true);
-    closed.add(copy.root);
+    // The robot in its parts for the highlight, and a closed copy in few meshes that stands there by day.
+    const closed = new THREE.Group(), robot = await loadRobot(p.robot!, s), out = robot.apartBox();
+    robot.root.scale.setScalar(4);
+    robot.root.rotation.y = -0.35;
+    robot.root.updateMatrixWorld(true);
+    out.applyMatrix4(robot.root.matrixWorld);
+    shut(robot, true);
+    merged(robot.root, closed);
+    const open = cutaway(robot, s, { color: new THREE.Color("#c9cfd8") });
     group.position.set(p.x, 0.14, BAY);
-    group.add(closed);
-    merged(closed);
-    veil(s, closed, cover);
+    group.add(closed, robot.root);
+    for (const o of [closed, robot.root]) veil(s, o, cover);
     // On a phone one plain block, never seen itself, casts the closed robot's shadow.
     if (s.touch) {
       const size = new THREE.Box3().setFromObject(closed).getSize(new THREE.Vector3());
@@ -208,22 +216,7 @@ export async function house(s: Studio) {
       cast.castShadow = true;
       closed.add(cast);
     }
-    let asked = false;
-    const thing: Thing = {
-      slug: p.slug, root: group, veil: cover, apart: 0, off: 0, out,
-      wake: async () => {
-        if (asked) return;
-        asked = true;
-        const live = await loadRobot(p.robot!, s);
-        const cut = cutaway(live, s, { color: new THREE.Color("#c9cfd8") });
-        veil(s, live.root, cover);
-        await s.renderer.compileAsync(place(live), s.camera, s.scene);
-        group.add(live.root);
-        closed.removeFromParent();
-        Object.assign(thing, { robot: live, cut });
-      },
-    };
-    return thing;
+    return { slug: p.slug, root: group, veil: cover, apart: 0, off: 0, out, robot, cut: open, closed, solid: [robot.root] };
   }));
   s.shadows(still, 0.05);
   slab.receiveShadow = slab.castShadow = false;

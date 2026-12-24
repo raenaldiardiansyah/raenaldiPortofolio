@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { ACCENT, cameraRig, cutaway, driveTo, flatMaterial, floorPlan, loadRobot, planRoute, span, type Studio, type View } from "../kit/three";
 import { pathLine } from "../shell-a/path-line";
 import { lay, layoutFor, SCALE, START } from "./floor";
-import { house as buildHouse, type House, type Thing } from "./house";
+import { house as buildHouse, merged, shut, type Thing } from "./house";
 import { highlight } from "./light";
+import { pace } from "./pace";
 import { patrol as startPatrol, turned } from "./patrol";
 import { clear, veil } from "./veil";
 
@@ -45,16 +46,24 @@ function fanAhead(s: Studio) {
 
 export default async function scene(s: Studio) {
   const amr = await loadRobot("amr", s, { origin: "axle" });
+  // All of it is built behind the still picture, so nothing is left to do while somebody scrolls. Nothing goes into the
+  // scene before that: the canvas draws already, and would prepare each finish by itself, one after the other.
+  const house = await buildHouse(s);
   amr.root.rotation.order = "YXZ";
-  s.scene.add(amr.root);
-  const self: Thing = { slug: "amr", root: amr.root, robot: amr, cut: cutaway(amr, s, { color: new THREE.Color("#c9cfd8") }), veil: clear(), off: 0, apart: 0, out: amr.apartBox() };
-  veil(s, amr.root, self.veil);
   // By day a phone leaves the wheels and a lid, half the triangles, out of the robot's shadow: the body's covers theirs.
   const heavy: THREE.Mesh[] = [];
   if (s.touch) amr.root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.isMesh && m.castShadow && (m.geometry.index ?? m.geometry.attributes.position).count > 27_000) heavy.push(m);
   });
+  for (const m of heavy) m.castShadow = false;
+  const out = amr.apartBox(), closed = new THREE.Group();
+  shut(amr, true);
+  const solid = merged(amr.root, closed, true);
+  amr.root.add(closed);
+  s.scene.add(amr.root);
+  const self: Thing = { slug: "amr", root: amr.root, robot: amr, cut: cutaway(amr, s, { color: new THREE.Color("#c9cfd8") }), veil: clear(), off: 0, apart: 0, out, closed, solid };
+  veil(s, amr.root, self.veil);
   const fog = (s.scene.fog = new THREE.Fog(0xffffff, 40, 60));
   const fan = fanAhead(s);
   s.scene.add(fan.mesh);
@@ -101,30 +110,19 @@ export default async function scene(s: Studio) {
   ];
   const cam = cameraRig(s, now.layout.view);
 
-  /* ---------- the warehouse, once the first screen stands ---------- */
+  /* ---------- the warehouse ---------- */
   const show = highlight(s, self);
-  let fresh = 0; // frames since the house was built: the first two draw all of it, unseen behind the camera
+  let fresh = 0; // the first frames draw all of it, unseen behind the camera
   const early: THREE.Object3D[] = [];
-  let house: House | undefined, work: ReturnType<typeof startPatrol> | undefined, wanted: string | null = null, asked = false;
-  const load = async () => {
-    if (asked) return;
-    asked = true;
-    const h = await buildHouse(s);
-    await s.renderer.compileAsync(h.root, s.camera, s.scene);
-    h.root.traverse((o) => o.frustumCulled && early.push(o));
-    early.forEach((o) => (o.frustumCulled = false));
-    s.scene.add(h.root);
-    show.house = house = h;
-    work = startPatrol(s, amr, h.root);
-    if (!s.touch) window.setTimeout(() => h.things.forEach((t) => t.wake?.()), 1500);
-    show.choose(wanted, false);
-  };
+  house.root.traverse((o) => o.frustumCulled && early.push(o));
+  early.forEach((o) => (o.frustumCulled = false));
+  s.scene.add(house.root);
+  show.house = house;
+  const work = startPatrol(s, amr, house.root), quality = pace(s);
   const scrolled = () => Math.max(0, -ride.getBoundingClientRect().top / window.innerHeight);
   /** The project that is open already when the page comes back: its robot is there before the first frame, and nothing moves. */
   const left = () => ride.querySelector<HTMLElement>("[data-entry][aria-current]")?.dataset.entry ?? null;
-  if (scrolled() > 0.2 || s.reduceMotion || left()) await load();
-  await house?.things.find((o) => o.slug === left())?.wake?.();
-  if (house) show.choose((wanted = left()), true);
+  show.choose(left(), true);
 
   let widths = lines.map((l) => l.offsetWidth);
   const watch = new ResizeObserver(() => (widths = lines.map((l) => l.offsetWidth)));
@@ -145,19 +143,16 @@ export default async function scene(s: Studio) {
   const api: Api = {
     point(slug) {
       pointed = slug;
-      if (slug) house?.things.find((t) => t.slug === slug)?.wake?.();
     },
-    choose(slug) {
-      wanted = slug;
-      if (house) show.choose(slug, false);
-    },
-    pick: (e) => (house && u > 0.9 && !show.chosen ? house.pick(e) : null),
+    choose: (slug) => show.choose(slug, false),
+    pick: (e) => (u > 0.9 && !show.chosen ? house.pick(e) : null),
   };
 
   return {
     api,
     update(t: number, dt: number) {
       clock = t;
+      quality(t);
       const size = `${s.host.clientWidth}x${s.host.clientHeight}`;
       if (built !== size) {
         built = size;
@@ -170,7 +165,6 @@ export default async function scene(s: Studio) {
       }
       const { route, layout } = now;
       const screens = scrolled();
-      if (screens > 0.02 || parked > (s.touch ? 1.5 : 0.4)) load();
       // Critically damped behind the scroll, so a mouse wheel does not jerk it.
       const want = s.reduceMotion ? +(screens > 0.5) : span(screens, 0.03, 0.97), w = 8;
       const jump = !dt || s.reduceMotion || (t < 1 && want > 0.9 && !working);
@@ -214,10 +208,10 @@ export default async function scene(s: Studio) {
       const pose = route.at(at);
 
       /* ---------- at work ---------- */
-      if (work && !working && u === 1 && at === 1) {
+      if (!working && u === 1 && at === 1) {
         working = true;
         work.start(pose);
-      } else if (work && working && u < 0.985) {
+      } else if (working && u < 0.985) {
         working = false;
         const p = work.at;
         Object.assign(gap, { x: p.x - pose.x, z: p.z - pose.z, heading: turned(pose.heading, p.heading) });
@@ -227,8 +221,8 @@ export default async function scene(s: Studio) {
       settling += (+working - settling) * (1 - Math.exp(-dt * 5));
       if (s.reduceMotion) settling = +working;
       if (working) {
-        if (jump && look !== null) work!.turnTo(look);
-        work!.update(dt, !!pointed || !!show.chosen, look, 1 - night);
+        if (jump && look !== null) work.turnTo(look);
+        work.update(dt, !!pointed || !!show.chosen, look, 1 - night);
       } else {
         const k = Math.exp(-dt * 6);
         gap.x *= k;
@@ -241,13 +235,11 @@ export default async function scene(s: Studio) {
       const lean = dt && !working ? THREE.MathUtils.clamp(((speed - before) / dt) * 0.0032, -0.008, 0.008) : 0;
       pitch += (lean - pitch) * (1 - Math.exp(-dt * 7));
       amr.root.rotation.z = pitch;
-      const here = working && !show.chosen ? work!.here : null;
+      const here = working && !show.chosen ? work.here : null;
       if (here !== told) api.onStop?.((told = here));
-      house?.mark((slug) => slug === here || slug === pointed || (working && work!.near(slug)), dt);
-      if (house) {
-        if (++fresh === 3) early.forEach((o) => (o.frustumCulled = true));
-        house.root.visible = u > 0.02 || fresh < 3;
-      }
+      house.mark((slug) => slug === here || slug === pointed || (working && work.near(slug)), dt);
+      if (++fresh === 3) early.forEach((o) => (o.frustumCulled = true));
+      house.root.visible = u > 0.02 || fresh < 3;
 
       /* ---------- the light ---------- */
       show.update(t, dt, { key: 1, env: 1, rim: 1, shadow: THREE.MathUtils.lerp(2, 1.15, span(u, 0.4, 0.9)) });
@@ -290,7 +282,7 @@ export default async function scene(s: Studio) {
       cam.update(dt);
       now.line.opacity = seen * (1 - 0.72 * settling) * (1 - night);
       now.line.update();
-      work?.draw();
+      work.draw();
       show.draw();
       tell(ride, "--night", night.toFixed(3));
       tell(header, "--night", night.toFixed(3));

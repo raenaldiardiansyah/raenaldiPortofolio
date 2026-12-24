@@ -262,7 +262,7 @@ export function createStudio(ctx: SceneContext) {
   const cleanups: (() => void)[] = [];
   const ticks = new Set<(dt: number) => void>();
   let gone = false;
-  let frame = 0;
+  let frame = 0, every = touch ? 3 : 1;
 
   const api = {
     scene,
@@ -294,6 +294,10 @@ export function createStudio(ctx: SceneContext) {
           c.dispose();
         },
       };
+    },
+    /** Draws the shadows in every n-th frame only, for a slow machine. */
+    shadowsEvery(n: number) {
+      if (!touch) every = n;
     },
     /** Runs a function every frame, before the scene's own update. Returns stop. */
     onFrame(fn: (dt: number) => void) {
@@ -430,7 +434,7 @@ export function createStudio(ctx: SceneContext) {
     after() {
       camera.updateMatrixWorld();
       // Two shadow passes are half of a frame; a phone does them every third frame.
-      if (!touch || frame % 3 === 0) {
+      if (frame % every === 0) {
         renderer.shadowMap.needsUpdate = true;
         drawContact();
       }

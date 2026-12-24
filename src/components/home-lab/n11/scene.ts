@@ -120,7 +120,11 @@ export default async function scene(s: Studio) {
     show.choose(wanted, false);
   };
   const scrolled = () => Math.max(0, -ride.getBoundingClientRect().top / window.innerHeight);
-  if (scrolled() > 0.2 || s.reduceMotion) await load();
+  /** The project that is open already when the page comes back: its robot is there before the first frame, and nothing moves. */
+  const left = () => ride.querySelector<HTMLElement>("[data-entry][aria-current]")?.dataset.entry ?? null;
+  if (scrolled() > 0.2 || s.reduceMotion || left()) await load();
+  await house?.things.find((o) => o.slug === left())?.wake?.();
+  if (house) show.choose((wanted = left()), true);
 
   let widths = lines.map((l) => l.offsetWidth);
   const watch = new ResizeObserver(() => (widths = lines.map((l) => l.offsetWidth)));
@@ -145,7 +149,7 @@ export default async function scene(s: Studio) {
     },
     choose(slug) {
       wanted = slug;
-      if (house) show.choose(slug, clock < 0.3);
+      if (house) show.choose(slug, false);
     },
     pick: (e) => (house && u > 0.9 && !show.chosen ? house.pick(e) : null),
   };
@@ -223,7 +227,7 @@ export default async function scene(s: Studio) {
       settling += (+working - settling) * (1 - Math.exp(-dt * 5));
       if (s.reduceMotion) settling = +working;
       if (working) {
-        if (s.reduceMotion && look !== null) work!.turnTo(look);
+        if (jump && look !== null) work!.turnTo(look);
         work!.update(dt, !!pointed || !!show.chosen, look, 1 - night);
       } else {
         const k = Math.exp(-dt * 6);

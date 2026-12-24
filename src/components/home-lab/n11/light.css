@@ -1,26 +1,35 @@
 /* ---------- one of them in the light ---------- */
-.n11[data-night] .sa-header {
-  border-color: rgb(255 255 255 / 0.14);
-  color: #f3f5f7;
+/* The scene writes data-night; before it is there, or without WebGL, an open project says it. */
+.n11:is([data-night], :has([data-open] [data-stage]:not([data-stage="ready"]))) {
+  .sa-header {
+    border-color: rgb(255 255 255 / 0.14);
+    color: #f3f5f7;
+  }
+  .sa-lang [aria-pressed="false"] {
+    color: #b4bcc7;
+  }
+  .sa-tools [aria-current]::after,
+  .sa-lang [aria-pressed="true"]::after {
+    background: #4d8be6;
+  }
+  .sa-header :is(a, button):hover {
+    color: #fff;
+  }
+  .sa-header :focus-visible {
+    outline-color: #fff;
+  }
 }
 .n11 .sa-header[data-scrolled] {
   background: color-mix(in srgb, #2a2f37 calc(var(--night) * 100%), #fff);
   transition: none;
 }
-.n11[data-night] .sa-lang [aria-pressed="false"] {
-  color: #b4bcc7;
-}
-.n11[data-night] .sa-tools [aria-current]::after,
-.n11[data-night] .sa-lang [aria-pressed="true"]::after {
-  background: #4d8be6;
-}
-.n11[data-night] .sa-header a:hover,
-.n11[data-night] .sa-header button:hover {
-  color: #fff;
-}
-.n11[data-night] .sa-header :focus-visible,
 .n11 [data-open] .pane :focus-visible {
   outline-color: #fff;
+}
+/* An open project is on the screen already as a picture or as words: the 3D takes over without a fade. */
+.n11 [data-open] .stage :is(canvas, div:has(> canvas)) {
+  transition: none;
+  animation: none;
 }
 .n11 [data-open] .pane {
   color: #b4bcc7;
@@ -76,7 +85,7 @@
   width: 460px;
   max-width: 34vw;
 }
-.n11 .words > * {
+.n11 .words:not([data-back]) > * {
   animation: n11-in 260ms 350ms both; /* the next one, once it has the light */
 }
 .n11 .words h3 {

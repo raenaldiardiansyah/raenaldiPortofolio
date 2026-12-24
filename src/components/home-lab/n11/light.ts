@@ -67,6 +67,10 @@ export function highlight(s: Studio, amr: Thing) {
       wait = 0.6;
       since = atOnce || s.reduceMotion ? 99 : 0;
       if (atOnce || s.reduceMotion) night = 1;
+      if (atOnce) {
+        for (const o of all()) o.off = +(o !== chosen);
+        chosen.robot?.set((chosen.apart = 1), { stagger: 0.5 });
+      }
     },
     view(): View {
       measure();
@@ -122,6 +126,7 @@ export function highlight(s: Studio, amr: Thing) {
       s.light(room, 0);
       // The lamp runs ahead of the camera.
       const lit = chosen ?? last;
+      if (chosen === amr) amr.root.getWorldPosition(to).setY(0.15); // on a page that comes back it is only placed after it was chosen
       if (chosen) aim.lerpVectors(from, to, still ? 1 : span(since, 0, 0.42));
       lamp.light.shadow.intensity = span(k, 0.35, 1); // the floor counts the shadow of a lamp that is off, too
       lamp.light.shadow.autoUpdate = s.touch ? night === 1 : k > 0;

@@ -69,16 +69,17 @@ export default function Home() {
     const r = mark.current!.getBoundingClientRect();
     return { top: r.top + scrollY, last: r.bottom + scrollY - innerHeight };
   };
+  /** The project that was open when the page came back: its words are there at once. */
+  const back = useRef(open);
+  useEffect(() => {
+    if (open !== back.current) back.current = null;
+  }, [open]);
   const down = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (ready && api.current) api.current.onStop = setAt;
   }, [ready]);
   useEffect(() => void api.current?.choose(open), [open, ready]);
-  // The scene says when the header is over the dark; without it the open project does.
-  useEffect(() => {
-    if (!section.current!.querySelector('[data-stage="ready"]')) section.current!.closest(".n11")!.toggleAttribute("data-night", !!open);
-  }, [open]);
   useEffect(() => void api.current?.point(over), [over]);
   useEffect(() => setAll(false), [open]);
   useEffect(() => {
@@ -204,7 +205,7 @@ export default function Home() {
             {p && (
               <>
                 <img className="still pic" src={p.image!.src} alt={p.image!.alt} />
-                <article className="words" key={p.slug} data-hide={all || undefined}>
+                <article className="words" key={p.slug} data-back={back.current === p.slug || undefined} data-hide={all || undefined}>
                   <button type="button" className="back" onClick={() => close()}>
                     <span aria-hidden="true">←</span> {t("Back to the warehouse", "Kembali ke gudang")}
                   </button>

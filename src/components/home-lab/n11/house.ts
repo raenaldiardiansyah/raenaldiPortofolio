@@ -35,7 +35,7 @@ export interface Thing {
   /** What a screen stands on once the shelf is dark. */
   stand?: { root: THREE.Object3D; veil: Veil };
   /** Loads the real robot behind a closed copy. */
-  wake?: () => void;
+  wake?: () => void | Promise<void>;
   /** A robot with all its parts out, in its root's own metres. */
   out?: THREE.Box3;
   apart: number;

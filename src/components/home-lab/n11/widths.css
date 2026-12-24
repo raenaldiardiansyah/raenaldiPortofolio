@@ -1,0 +1,149 @@
+@media (min-width: 1680px) {
+  .n11 {
+    --gutter: 56px;
+  }
+}
+@media (max-width: 1199px) {
+  .n11 .ride:not([data-open]) .names {
+    height: 124px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .n11 .frame {
+    bottom: 136px;
+  }
+}
+@media (max-width: 899px) {
+  .n11 .sa-footer ul :is(a, button) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .n11 .sa-footer ul {
+    gap: 0;
+  }
+  .n11 .rest .mail a {
+    display: inline-block;
+    min-height: 44px;
+  }
+  /* The warehouse above, the names in two columns under it. */
+  .n11 .frame {
+    inset: 116px 0 calc(4 * 52px + 28px);
+  }
+  .n11 .pane h2 {
+    top: 72px;
+    font-size: 26px;
+  }
+  .n11 .pane small {
+    top: 78px;
+  }
+  .n11 .ride:not([data-open]) .names {
+    bottom: 12px;
+    height: auto;
+    column-gap: 20px;
+    box-shadow: calc(var(--gutter) * -1) 0 #fff, var(--gutter) 0 #fff, 0 12px #fff, -20px 12px #fff, 20px 12px #fff;
+    grid-template-columns: 1fr 1fr;
+  }
+  .n11 .ride:not([data-open]) .names a {
+    display: flex;
+    min-height: 51px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  /* The product above, its words below, a bar at the foot. */
+  .n11 [data-open] .pane h2 {
+    clip-path: inset(50%);
+  }
+  .n11 [data-open] .names {
+    top: 50svh;
+    right: var(--gutter);
+    bottom: 64px;
+    display: grid;
+    max-width: none;
+    align-content: start;
+    visibility: hidden;
+    grid-template-columns: 1fr 1fr;
+  }
+  .n11 [data-open] .names[data-all] {
+    visibility: visible;
+  }
+  .n11 [data-open] .names a {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .n11 [data-open] .names li::before {
+    right: auto;
+    bottom: 2px;
+    width: 32px;
+  }
+  .n11 .words {
+    top: 50svh;
+    right: var(--gutter);
+    bottom: 64px;
+    width: auto;
+    max-width: 560px;
+  }
+  .n11 .words[data-hide] {
+    visibility: hidden;
+  }
+  .n11 .words h3 {
+    font-size: 34px;
+  }
+  .n11 .words .meta {
+    margin-top: 6px;
+  }
+  .n11 .words .sum {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .n11 .words .go {
+    margin-top: 14px;
+  }
+  .n11 [data-inside="web"] .sum,
+  .n11 .ride:has([data-stage="fallback"]) .sum {
+    display: none;
+  }
+  .n11 .cap {
+    position: static;
+    margin-top: 8px;
+  }
+  .n11 .bar {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 56px;
+    justify-content: space-between;
+    padding: 0 var(--gutter);
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .n11 .bar .count {
+    color: #f3f5f7;
+    pointer-events: auto;
+    text-decoration: underline #4d8be6 1.5px;
+  }
+  .n11 .pin {
+    font-size: 14px;
+  }
+  .n11 .pic {
+    top: 28svh;
+    left: var(--gutter);
+    width: calc(100vw - 2 * var(--gutter));
+    max-height: 38svh;
+  }
+}
+@media (max-width: 767px) {
+  .n11 .rest section {
+    padding: 48px 0;
+  }
+  .n11 {
+    --beside: 24px;
+    --home: 380px;
+    --end: 64px;
+  }
+  .n11 .say {
+    bottom: 12px;
+  }
+  .n11 .say p {
+    max-width: 300px;
+  }
+}

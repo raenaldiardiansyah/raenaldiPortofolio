@@ -1,0 +1,209 @@
+@import url("https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap");
+
+.n11 {
+  font-family: Overpass, "Highway Gothic", Arial, sans-serif;
+  --beside: 72px;
+  --home: 460px;
+  --end: 96px;
+  --road: var(--gutter); /* the blue path comes down here, from the last project to the end of the page */
+  font-size: 16px;
+  line-height: 1.5;
+}
+/* Written by scene.ts: --off the first screen's words going, --words the warehouse's names coming, --night the lights
+   going down (0 to 1 each). Before the scene is there an open project is simply dark. */
+.n11 {
+  --night: 0;
+  --words: 1;
+}
+.n11:has([data-open]) :is(.ride, .sa-header) {
+  --night: 1;
+}
+.n11 .ride {
+  position: relative;
+  height: 230svh; /* one screen of way, a moment in the warehouse, and the stage itself */
+}
+/* The floor: it stays in the window while the robot drives over it. */
+.n11 .first {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: 100svh;
+  overflow: clip;
+}
+.n11 .night {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#2a2f37, #1f242b 60%, #181c22); /* veil.ts paints the same */
+  opacity: max(0.004, var(--night)); /* never quite gone: the first click would wait for the layer */
+  will-change: opacity;
+}
+.n11 .first .still img {
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* the letters stand in front of it */
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.n11 .stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+/* Where the warehouse stands: the camera fits it in here. */
+.n11 .frame {
+  position: absolute;
+  inset: 84px 0 92px;
+  pointer-events: none;
+}
+.n11 h1 {
+  color: #14171c;
+  font-weight: 800;
+  font-size: 200px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.n11 h1 {
+  opacity: var(--name, 1);
+}
+/* Each line is laid on the floor with a matrix3d: floor.ts. */
+.n11 h1 span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  white-space: nowrap;
+}
+.n11 .say {
+  position: absolute;
+  bottom: 22px;
+  left: var(--gutter);
+  width: 400px; /* two lines in both languages, clear of the name */
+  max-width: calc(100vw - 2 * var(--gutter));
+  opacity: calc(1 - var(--off, 0));
+}
+.n11 .say p {
+  color: var(--grey);
+}
+.n11 .act {
+  display: flex;
+  gap: 24px;
+}
+.n11 .act > * {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 150ms;
+}
+.n11 .act > *:hover {
+  text-decoration-color: currentColor;
+}
+.n11 .act button {
+  color: var(--blue);
+}
+
+/* ---------- the warehouse ---------- */
+.n11 .mark {
+  position: absolute;
+  inset: 100svh 0 0;
+  pointer-events: none;
+}
+.n11 .choose {
+  position: absolute;
+  inset: 100svh 0 0;
+  touch-action: pan-y;
+}
+/* With the scene its words stand still from halfway down, and come up as the warehouse does. */
+.n11 .ride:has([data-stage="ready"]) .choose {
+  top: 45svh;
+}
+.n11 .ride:has([data-stage="ready"]):not([data-there]) .choose {
+  pointer-events: none;
+}
+.n11 .choose[data-over] {
+  cursor: pointer;
+}
+.n11 .pane {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  opacity: var(--words);
+}
+.n11 h2 {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.n11 .pane h2 {
+  position: absolute;
+  top: 80px;
+  left: var(--gutter);
+}
+.n11 .pane small {
+  position: absolute;
+  top: 88px;
+  right: var(--gutter);
+  color: var(--grey);
+  font-size: 14px;
+}
+.n11 .names {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 0;
+  left: var(--gutter);
+  display: grid;
+  height: 84px;
+  background: #fff;
+  box-shadow: calc(var(--gutter) * -1) 0 #fff, var(--gutter) 0 #fff;
+  grid-template-columns: repeat(8, 1fr);
+}
+.n11 .names li {
+  position: relative;
+  border-top: 1px solid var(--ink);
+}
+.n11 .names li::before {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--blue);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.n11 .names li[data-on]::before {
+  transform: none;
+}
+.n11 .names a {
+  display: block;
+  height: 100%;
+  min-height: 44px;
+  padding: 12px 16px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: color 150ms;
+}
+.n11 .names a:hover,
+.n11 .names li[data-on] a {
+  color: var(--blue);
+}
+/* The warehouse's names go and come with its light, the project's words with the dark. */
+.n11 .ride:not([data-open]) :is(.names, .pane h2, .pane small) {
+  opacity: calc(1 - 5 * var(--night));
+}
+.n11 [data-open] :is(.names, .pane h2, .words, .bar) {
+  opacity: calc(8 * var(--night) - 7);
+}
+@keyframes n11-in {
+  from {
+    opacity: 0;
+  }
+}

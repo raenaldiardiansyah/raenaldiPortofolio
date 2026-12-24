@@ -11,7 +11,7 @@ const options = Object.fromEntries(
 const thumbs = import.meta.glob<string>("../components/home-lab/thumbs/*.jpg", { eager: true, import: "default" });
 const names: Record<string, string> = {
   n01: "Perakitan", n02: "Rute", n03: "Gudang", n04: "Pindai", n05: "Sorot",
-  n06: "Pilih robot", n07: "Meja", n08: "Papan", n09: "Kamera", n10: "Kotak",
+  n06: "Pilih robot", n07: "Meja", n08: "Papan", n09: "Kamera", n10: "Kotak", n11: "Kombinasi",
 };
 
 export default function HomeLab() {

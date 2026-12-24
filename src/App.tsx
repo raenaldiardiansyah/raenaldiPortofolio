@@ -9,28 +9,32 @@ import HomeLab from "./pages/HomeLab";
 
 const Home = lazy(() => import("./components/home-lab/n11"));
 
-export default function App() {
+/** Beside the page: its effect only runs once the page itself has loaded, so the splash never opens onto nothing. */
+function Ready() {
   useEffect(splashReady, []);
+  return null;
+}
+
+export default function App() {
   return (
     <LangProvider>
       <MotionConfig reducedMotion="user">
-        <Switch>
-          <Route path="/">
-            <Suspense fallback={null}>
-              <Home />
-            </Suspense>
-          </Route>
-          <Route path="/work/:slug" component={Project} />
-          <Route path="/lab/home/:id?" component={HomeLab} />
-          {/* Addresses of the old project pages, kept so existing links still land somewhere. */}
-          <Route path="/AGV-LineFollower">
-            <Redirect to="/work/agv-line-follower" replace />
-          </Route>
-          <Route path="/Bojong-Travel">
-            <Redirect to="/work/bojong-travel" replace />
-          </Route>
-          <Route component={NotFound} />
-        </Switch>
+        <Suspense fallback={null}>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/work/:slug" component={Project} />
+            <Route path="/lab/home/:id?" component={HomeLab} />
+            {/* Addresses of the old project pages, kept so existing links still land somewhere. */}
+            <Route path="/AGV-LineFollower">
+              <Redirect to="/work/agv-line-follower" replace />
+            </Route>
+            <Route path="/Bojong-Travel">
+              <Redirect to="/work/bojong-travel" replace />
+            </Route>
+            <Route component={NotFound} />
+          </Switch>
+          <Ready />
+        </Suspense>
       </MotionConfig>
     </LangProvider>
   );

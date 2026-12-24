@@ -1,39 +1,22 @@
 import { Skeleton } from "../ui/skeleton";
 import { cn } from "../../lib/utils";
 
+// The outline of each model as its viewer first shows it, so the robot arrives in its own place.
+const OUTLINE = { amr: "amr", "mini-agv-line-follower": "agv-line-follower", "mini-agv-remote-control": "rc-iot" };
+
 /**
- * What a 3D view shows while its model, map or shaders load: the rough shape of what is coming, pulsing.
- * `robot` is the AMR (with label stubs when `labels`), `map` the corridor map of the navigation view, and
- * `nodes` any other scene.
+ * What a 3D view shows while its model, map or shaders load: the rough shape of what is coming, with a light passing over
+ * it. `robot` is the outline of `model`, `map` the corridor map of the navigation view, and `nodes` any other scene.
  */
-export function SceneSkeleton({ kind = "nodes", labels = false }: { kind?: "robot" | "map" | "nodes"; labels?: boolean }) {
+export function SceneSkeleton({ kind = "nodes", model = "amr" }: { kind?: "robot" | "map" | "nodes"; model?: keyof typeof OUTLINE }) {
   const bone = "absolute motion-reduce:animate-none";
+  const outline = `url(/skeleton/${OUTLINE[model]}.webp)`;
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {kind === "robot" && (
-        <>
-          <div className="absolute left-1/2 top-[14%] h-[72%] w-[46%] max-w-72 -translate-x-1/2">
-            <Skeleton className={cn(bone, "left-[42%] top-0 h-[6%] w-[16%]")} />
-            <Skeleton className={cn(bone, "left-[47%] top-[7%] h-[60%] w-[6%] rounded-sm")} />
-            <Skeleton className={cn(bone, "left-[26%] top-[16%] h-[5%] w-[18%]")} />
-            <Skeleton className={cn(bone, "bottom-[10%] left-0 h-[22%] w-full rounded-xl")} />
-            <Skeleton className={cn(bone, "bottom-0 left-[10%] aspect-square w-[17%] rounded-full")} />
-            <Skeleton className={cn(bone, "bottom-0 right-[10%] aspect-square w-[17%] rounded-full")} />
-          </div>
-          {labels &&
-            [
-              "left-[8%] top-[24%]",
-              "left-[8%] top-[44%]",
-              "left-[8%] top-[64%]",
-              "right-[8%] top-[34%]",
-              "right-[8%] top-[54%]",
-              "right-[8%] top-[74%]",
-            ].map((at) => <Skeleton key={at} className={cn(bone, at, "h-3 w-[18%] max-w-24 rounded-sm")} />)}
-        </>
-      )}
+      {kind === "robot" && <div className="outline-bone absolute inset-0" style={{ maskImage: outline, WebkitMaskImage: outline }} />}
       {kind === "map" && (
         <>
           <Skeleton className={cn(bone, "left-[34%] top-0 h-[66%] w-[14%] rounded-sm")} />

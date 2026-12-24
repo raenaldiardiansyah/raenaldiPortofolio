@@ -117,6 +117,21 @@
   color: hsl(var(--foreground));
 }
 
+/* A robot's outline while its 3D loads (scene-skeleton.tsx; index.html draws the same before the script is there). */
+.outline-bone {
+  background: linear-gradient(100deg, transparent 35%, hsl(var(--primary) / 0.16) 50%, transparent 65%) 0 0 / 250% 100% hsl(var(--primary) / 0.14);
+  mask: center / contain no-repeat;
+  animation: bone-light 1.8s linear infinite;
+}
+@keyframes bone-light {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -131,7 +146,8 @@
   html {
     scroll-behavior: auto;
   }
-  .rise {
+  .rise,
+  .outline-bone {
     animation: none;
   }
   * {

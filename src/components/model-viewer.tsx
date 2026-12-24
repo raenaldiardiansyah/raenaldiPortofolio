@@ -328,7 +328,7 @@ function ModelStage({
           line = mark("-mt-px h-px w-px origin-left bg-signal/50");
           dot = mark("-ml-[3px] -mt-[3px] size-1.5 rounded-full bg-signal");
           tag = mark(
-            `whitespace-nowrap bg-background/85 px-1.5 py-0.5 leading-tight text-foreground ${mode === "expanded" ? "text-xs" : "text-[11px]"}`,
+            `whitespace-nowrap bg-background/85 px-1.5 py-0.5 leading-tight text-foreground ${mode === "expanded" ? "text-xs" : "text-xs lg:text-[13px]"}`,
           );
         }
         return {
@@ -695,11 +695,11 @@ function ModelStage({
         }
         // Names on the same side never stack on each other: each is pushed below the one above it (the first
         // below the top edge), then any pushed past the bottom edge are pushed back up, so the column stays inside.
-        // On a narrow panel the right column starts below the button in the corner.
+        // Where there is a button in the corner, the right column starts below it.
         for (const side of [true, false]) {
           const column = placed.filter((l) => l.right === side).sort((a, b) => a.y - b.y);
           column.forEach((l, i) => {
-            l.at = Math.max(l.at, i ? column[i - 1].at + (column[i - 1].h + l.h) / 2 + 3 : l.h / 2 + (side && narrow ? 62 : 4));
+            l.at = Math.max(l.at, i ? column[i - 1].at + (column[i - 1].h + l.h) / 2 + 3 : l.h / 2 + (side && (narrow || mode === "parts") ? 62 : 4));
           });
           for (let i = column.length - 1; i >= 0; i--) {
             const l = column[i], below = column[i + 1];
@@ -777,13 +777,14 @@ function ModelStage({
       role={mode === "parts" ? "group" : "img"}
       aria-label={`${label}. ${hint}`}
       tabIndex={0}
+      data-view={mode === "parts" ? "robot" : undefined}
       className={`relative w-full select-none [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full ${
         mode === "expanded"
           ? "h-[78vh] cursor-grab touch-none bg-card active:cursor-grabbing"
           : "aspect-[4/5] cursor-pointer touch-pan-y border bg-card md:aspect-video md:max-h-[calc(100svh-7rem)]"
       }`}
     >
-      {state === "loading" && <SceneSkeleton kind="robot" labels />}
+      {state === "loading" && <SceneSkeleton kind="robot" model={model} />}
       {mode === "parts" && (
         <button
           type="button"

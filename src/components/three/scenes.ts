@@ -7,6 +7,7 @@ import { trail } from "./trailer";
 export const GREY = new THREE.Color("#8a93a1");
 export const SIGNAL = new THREE.Color("#2f7de0");
 const INK = new THREE.Color("#16181d");
+const PALE = new THREE.Color("#dfe4ea"); // the walls on a dark page
 
 /* ------------------------------------------------------------------ */
 /* Navigation: the AMR driving the building corridor it really mapped (its SLAM occupancy grid), steering
@@ -46,6 +47,8 @@ export interface NavControl {
   paused: boolean;
   /** Whether the robot pulls the cart. Switched off mid-run, it drops the cart where it is and drives on. */
   towing: boolean;
+  /** The page under the map is dark. */
+  dark?: boolean;
   report?: (stats: NavStats) => void;
 }
 
@@ -82,7 +85,7 @@ export const navigationScene =
     new THREE.Mesh(
       new THREE.PlaneGeometry(MAP.w * PX, MAP.h * PX).rotateX(-Math.PI / 2),
       new THREE.ShaderMaterial({
-        uniforms: { uMap: { value: mapTex }, uSeen: { value: seenTex }, uGrey: { value: GREY }, uInk: { value: INK } },
+        uniforms: { uMap: { value: mapTex }, uSeen: { value: seenTex }, uGrey: { value: GREY }, uInk: { value: control.dark ? PALE : INK } },
         transparent: true,
         depthWrite: false,
         vertexShader: /* glsl */ `

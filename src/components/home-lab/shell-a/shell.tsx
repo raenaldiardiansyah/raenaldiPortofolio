@@ -1,7 +1,8 @@
-// The page round every option n01 to n05: skip link, header, main, and the dark footer the page slides off.
+// The page round every option n01 to n05 and round the project pages: skip link, header, main, and the dark footer the
+// page slides off.
 // Same items and behaviour as SiteLayout; the options restyle the header through --gutter and their own font.
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUp, Download } from "lucide-react";
+import { ArrowLeft, ArrowUp, Download } from "lucide-react";
 import { EMAIL, GITHUB, lead, LINKEDIN } from "../../../data/profile";
 import { useLang, type Lang } from "../../../lib/lang";
 import { CvDialog } from "../../cv-dialog";
@@ -47,9 +48,13 @@ function useCurrentSection() {
   return current;
 }
 
-export function Shell({ id, children }: { id: string; children: ReactNode }) {
+/** On a page of its own (`back`) the links go to the home page, Work is the marked one, and an arrow leads back to it.
+ *  `night`: the header lies over a dark part of the page. */
+export function Shell({ id, back, night, children }: { id: string; back?: string; night?: boolean; children: ReactNode }) {
   const { lang, setLang, t } = useLang();
-  const current = useCurrentSection();
+  const read = useCurrentSection();
+  const current = back ? "work" : read;
+  const home = back ? "/" : "";
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const read = () => setScrolled(window.scrollY > 0);
@@ -58,13 +63,19 @@ export function Shell({ id, children }: { id: string; children: ReactNode }) {
     return () => window.removeEventListener("scroll", read);
   }, []);
   return (
-    <div className={`shell-a ${id}`}>
+    <div className={`shell-a ${id}`} data-night={night || undefined}>
       <div className="sa-page">
         <a href="#main" className="sa-skip">
           {t("Skip to content", "Lewati ke konten")}
         </a>
         <header className="sa-header" data-scrolled={scrolled || undefined}>
-          <a href="#main" className="sa-home">
+          {back && (
+            <a href="/#work" className="sa-back" aria-label={back}>
+              <ArrowLeft aria-hidden="true" />
+              <span>{back}</span>
+            </a>
+          )}
+          <a href={home || "#main"} className="sa-home">
             {/* The splash in index.html flies its own copy of this name here; keep the type settings in step. */}
             <span data-wordmark="">Raenaldi A. S.</span>
           </a>
@@ -73,7 +84,7 @@ export function Shell({ id, children }: { id: string; children: ReactNode }) {
               <ul>
                 {NAV.map((n) => (
                   <li key={n.id}>
-                    <a href={`#${n.id}`} aria-current={current === n.id ? "location" : undefined}>
+                    <a href={`${home}#${n.id}`} aria-current={current === n.id ? "location" : undefined}>
                       {n.label[lang]}
                     </a>
                   </li>
@@ -105,13 +116,13 @@ export function Shell({ id, children }: { id: string; children: ReactNode }) {
         </header>
         <main id="main">{children}</main>
       </div>
-      <RevealFooter />
+      <RevealFooter home={home} />
     </div>
   );
 }
 
 // Copied from SiteLayout as it is (it is not exported there); only the links stay on this page.
-function RevealFooter() {
+function RevealFooter({ home }: { home: string }) {
   const { lang, t } = useLang();
   const links = "transition-colors duration-150 hover:text-signal";
   return (
@@ -132,7 +143,7 @@ function RevealFooter() {
             <ul className="mt-4 space-y-2.5 text-base">
               {NAV.map((item) => (
                 <li key={item.id}>
-                  <a href={`#${item.id}`} className={links}>
+                  <a href={`${home}#${item.id}`} className={links}>
                     {item.label[lang]}
                   </a>
                 </li>

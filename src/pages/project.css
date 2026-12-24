@@ -1,0 +1,387 @@
+/* A project's own page in the look of the home page: the dark first screen of its highlight, then the white page beside
+   the blue path. The header and the footer come with the shell (home-lab/shell-a). index.html draws the first screen's
+   skeleton with the same measures before the script is there: keep the two in step. */
+.project {
+  --beside: 72px;
+  font-family: Overpass, "Highway Gothic", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ---------- the dark first screen ---------- */
+.project .top {
+  color-scheme: dark;
+  --background: 217 13% 13%;
+  --foreground: 210 9% 96%;
+  --card: 217 13% 13%;
+  --primary: 0 0% 100%;
+  --muted: 217 13% 24%;
+  --muted-foreground: 215 17% 74%;
+  --border: 217 10% 32%;
+  --ring: 0 0% 100%;
+  --signal: 216 75% 60%;
+  position: relative;
+  display: grid;
+  min-height: max(640px, min(100svh, 1080px));
+  padding: 56px var(--gutter) 0;
+  background: linear-gradient(#2a2f37, #1f242b 60%, #181c22);
+  color: #b4bcc7;
+  column-gap: 32px;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 62fr);
+}
+.project .words {
+  align-self: end;
+  padding-bottom: 40px;
+}
+.project h1 {
+  margin-top: 8px;
+  color: #f3f5f7;
+  font-size: clamp(40px, 3.9vw, 58px);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.project .meta {
+  font-size: 15px;
+}
+.project .dot {
+  margin: 0 0.18em 0 0.1em; /* the dot of this face sits hard against what follows */
+}
+.project .sum {
+  max-width: 460px;
+  margin-top: 14px;
+  font-size: 17px;
+}
+.project .links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 20px;
+}
+.project .links a {
+  min-height: 48px;
+  color: #f3f5f7;
+  font-weight: 700;
+  text-decoration: underline #4d8be6 1.5px;
+  text-underline-offset: 5px;
+}
+.project .links a:hover {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+.project .links li:first-child a {
+  padding: 0 22px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms;
+}
+.project .links li:first-child a:hover {
+  background: #dfe3e8;
+}
+.project .top :focus-visible {
+  outline-color: #fff;
+}
+.project .top ::selection {
+  background: #4d8be6;
+}
+
+/* The robot stands in the light, without a frame; everything between the header and the fold is its room. */
+.project .stage {
+  display: grid;
+  min-width: 0;
+  padding: 12px 0 24px;
+}
+.project .stage > *,
+.project .stage figure {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+.project .stage :is([role="tabpanel"], #model-panel, [data-view]) {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+.project .stage :is([role="tabpanel"], #model-panel) {
+  display: flex;
+}
+.project .stage [data-view] {
+  isolation: isolate;
+  border: 0;
+  background: none;
+}
+.project .stage [data-view="robot"]::before {
+  position: absolute;
+  inset: 58% -4% -6%;
+  z-index: -1;
+  background: radial-gradient(closest-side, #f1f3f6 0, #d5d9df 34%, rgb(160 168 179 / 0.45) 62%, transparent);
+  content: "";
+  transition: opacity 500ms;
+}
+/* The lamp goes on when the robot is there; until then its outline shows best in the dark. */
+.project .stage [data-view="robot"]:has(.outline-bone)::before {
+  opacity: 0;
+}
+.project .stage figcaption {
+  font-size: 14px;
+}
+.project .stage button[aria-label]:not([role]) {
+  border-color: rgb(255 255 255 / 0.24);
+  border-radius: 6px;
+}
+
+.project .picture {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, (100svh - 200px) * var(--shape), 860px * var(--shape));
+}
+.project .picture > div {
+  overflow: hidden;
+  border-radius: 6px;
+  aspect-ratio: var(--shape);
+}
+.project .picture .wait {
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.1) 50%, transparent 65%) 0 0 / 250% 100% rgb(255 255 255 / 0.08);
+  animation: bone-light 1.8s linear infinite;
+}
+.project .picture img {
+  width: 100%;
+  height: 100%;
+  transition: opacity 250ms;
+}
+.project .picture .wait img {
+  opacity: 0;
+}
+.project .picture figcaption {
+  margin-top: 12px;
+}
+
+/* ---------- the header over it ---------- */
+.project .sa-header {
+  transition: none; /* the words change colour at once, so the ground does too */
+}
+.project[data-night] .sa-header {
+  border-color: rgb(255 255 255 / 0.14);
+  background: #2a2f37;
+  color: #f3f5f7;
+}
+.project[data-night] .sa-lang [aria-pressed="false"] {
+  color: #b4bcc7;
+}
+.project[data-night] .sa-tools [aria-current]::after,
+.project[data-night] .sa-lang [aria-pressed="true"]::after {
+  background: #4d8be6;
+}
+.project[data-night] .sa-header :is(a, button):hover {
+  color: #fff;
+}
+.project[data-night] .sa-header :focus-visible {
+  outline-color: #fff;
+}
+.project .sa-back {
+  display: inline-flex;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-right: 12px;
+  font-weight: 700;
+}
+.project .sa-back svg {
+  width: 18px;
+  height: 18px;
+}
+.project .sa-back:hover {
+  color: var(--blue);
+}
+.project .sa-home {
+  margin-right: auto;
+}
+
+/* ---------- the write-up, beside the path ---------- */
+.project .body {
+  position: relative;
+  padding: 72px var(--gutter) 96px calc(var(--gutter) + var(--beside));
+}
+/* It comes out of the dark, runs down past every part and turns off towards the next project. */
+.project .body::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 200px;
+  left: calc(var(--gutter) - 2px);
+  border: solid var(--blue);
+  border-width: 0 0 4px 4px;
+  border-radius: 0 0 0 56px;
+  content: "";
+  mask: linear-gradient(transparent, #000 160px);
+  pointer-events: none;
+}
+.project .facts {
+  display: grid;
+  max-width: 1120px;
+  gap: 24px 40px;
+  grid-template-columns: repeat(4, 1fr);
+}
+.project .facts dt,
+.project .when {
+  color: var(--grey);
+  font-size: 15px;
+}
+.project .facts dd {
+  margin-top: 2px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.project .body > section {
+  display: grid;
+  max-width: 1120px;
+  padding-top: 88px;
+  gap: 20px 40px;
+  grid-template-columns: 240px minmax(0, 640px);
+}
+.project .body > section[data-wide] {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.project h2 {
+  align-self: start;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.project .text {
+  display: grid;
+  gap: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.project .text :is(h3, .font-medium) {
+  font-weight: 700; /* this face has no 500 */
+}
+.project .list {
+  display: grid;
+  gap: 14px;
+}
+.project .log li {
+  display: grid;
+  gap: 0 24px;
+  grid-template-columns: 88px 1fr;
+}
+.project .log .when {
+  line-height: 28.8px;
+}
+.project .more {
+  display: flex;
+  height: 104px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 176px;
+}
+.project .more a {
+  max-width: 48%;
+}
+.project .more .next {
+  margin-left: auto;
+  text-align: right;
+}
+.project .more span {
+  display: block;
+  color: var(--grey);
+  font-size: 15px;
+}
+.project .more b {
+  display: block;
+  font-size: clamp(22px, 2.6vw, 36px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  transition: color 150ms;
+}
+.project .more a:hover b {
+  color: var(--blue);
+}
+
+/* ---------- narrow: the words, then the robot under them ---------- */
+@media (max-width: 1023px) {
+  .project .top {
+    min-height: 0;
+    padding-top: 84px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project .words {
+    padding-bottom: 12px;
+  }
+  .project .stage {
+    height: max(480px, min(92svh, 130vw));
+  }
+  .project .stage:has(> .picture) {
+    height: auto;
+    padding: 20px 0 40px;
+  }
+  .project .body > section,
+  .project .body > section[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 899px) {
+  .project .sa-footer ul :is(a, button) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .project .sa-footer ul {
+    gap: 0;
+  }
+}
+@media (max-width: 767px) {
+  .project {
+    --beside: 24px;
+  }
+  .project h1 {
+    font-size: 40px;
+  }
+  .project h2 {
+    font-size: 26px;
+  }
+  .project .body {
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+  .project .body > section {
+    padding-top: 56px;
+  }
+  .project .text {
+    font-size: 17px;
+  }
+  .project .log li {
+    grid-template-columns: 1fr;
+  }
+  .project .body::before {
+    bottom: 176px;
+    border-radius: 0 0 0 32px;
+  }
+}
+@media (max-width: 639px) {
+  .project .sa-back span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .project .sa-back {
+    margin: 0 0 0 -13px;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project .picture .wait {
+    animation: none;
+  }
+}

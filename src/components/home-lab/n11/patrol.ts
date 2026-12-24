@@ -24,6 +24,8 @@ export function patrol(s: Studio, amr: Robot, home: THREE.Group) {
 
   const pose = { x: XS[1], z: FRONT, heading: Math.PI };
   let drive: { route: Route; line: ReturnType<typeof pathLine>; plan: ReturnType<typeof floorPlan>; at: number; speed: number; top: number; age: number; start: number } | null = null;
+  /** The way out, down to the page's own path: `end` is where the page takes over. */
+  let off: { route: Route; line: ReturnType<typeof pathLine>; at: number; end: number; start: number; age: number } | null = null;
   let goal = 0, face = Math.PI / 2, rest = 0, scan = 0, spin = 0, wheels = [0, 0], age = 0;
 
   const clear = () => {
@@ -31,6 +33,23 @@ export function patrol(s: Studio, amr: Robot, home: THREE.Group) {
     drive.line.remove();
     drive.plan.root.removeFromParent();
     drive = null;
+  };
+  const stay = () => {
+    off?.line.remove();
+    off = null;
+  };
+  /** Out over the lane at the left end and down `road`, points in the floor's metres; the robot stops at the last but one. */
+  const goOut = (road: [number, number][]) => {
+    clear();
+    stay();
+    const { x, z } = pose, down = road.map(([a, b]): [number, number] => [a / SCALE, (b - START) / SCALE]);
+    const points: [number, number][] = [[x, z]];
+    if (x > -3.6) points.push([x - 0.7, z + (FRONT - z) * 0.3], [Math.min(x - 1.5, -3.9), FRONT]);
+    const route = planRoute([...points, [-4.9, FRONT + 0.05], ...down], { lookahead: 0.5 });
+    const line = pathLine(s, route, 0.05 * SCALE), [ex, ez] = down[down.length - 2];
+    flat.add(line.mesh);
+    line.drawn = 0;
+    off = { route, line, at: 0, end: route.progressAt({ x: ex, z: ez }), start: route.at(0).heading, age: 0 };
   };
   /** A new path from where the robot stands: out of its bay first if it is in there, then over the lane to the place. */
   const go = (to: number) => {
@@ -67,6 +86,7 @@ export function patrol(s: Studio, amr: Robot, home: THREE.Group) {
     /** Takes the robot over where the way down the floor left it. */
     start(at: { x: number; z: number; heading: number }) {
       clear();
+      stay();
       Object.assign(pose, { x: at.x / SCALE, z: (at.z - START) / SCALE, heading: at.heading });
       goal = rest = scan = age = 0;
       face = Math.PI / 2;
@@ -80,15 +100,47 @@ export function patrol(s: Studio, amr: Robot, home: THREE.Group) {
     },
     leave() {
       clear();
+      stay();
       fan.opacity = 0;
+    },
+    /** It stands where the page's own path takes over. */
+    get out() {
+      return !!off && off.at === off.end;
     },
     /** The place it looks at now, or is about to reach. */
     get here() {
-      return !drive && goal > 0 ? PLACES[goal].slug : null;
+      return !drive && !off && goal > 0 ? PLACES[goal].slug : null;
     },
     near: (slug: string) => !!drive && PLACES[goal].slug === slug && drive.at > 0.75,
+    /** `leaving`, 0 to 1, takes it out along `road`, at once if need be. */
+    update(dt: number, wait: boolean, look: number | null, seen: number, leaving: number, road: () => [number, number][], atOnce: boolean) {
+      if (look !== null) stay();
+      else if (leaving > 0 && !off && !wait) goOut(road());
+      if (!off) return this.work(dt, wait, look, seen);
+      const o = off, from = o.route.at(o.at);
+      o.line.drawn = span((o.age += dt), 0, 0.5);
+      if (atOnce) o.at = o.end;
+      else if (!wait && (o.at > 0 || !pivot(o.start, dt * 2))) {
+        const gap = o.end * leaving - o.at, most = (11 * dt) / o.route.length;
+        o.at += THREE.MathUtils.clamp(gap * (1 - Math.exp(-dt * 9)), -most, most);
+        if (Math.abs(o.end * leaving - o.at) < 0.0008) o.at = o.end * leaving;
+      }
+      const p = o.route.at(o.at);
+      if (o.at > 0) Object.assign(pose, { x: p.x, z: p.z, heading: p.heading });
+      wheels = [wheels[0] + (p.left - from.left) * SCALE, wheels[1] + (p.right - from.right) * SCALE];
+      o.line.done = p.done;
+      o.line.opacity = seen;
+      if (!leaving && o.at === 0) {
+        stay();
+        rest = 0.01;
+      }
+      driveTo(amr, { x: pose.x * SCALE, z: START + pose.z * SCALE, heading: pose.heading, left: wheels[0], right: wheels[1], goal: pose, curvature: 0, done: 0, cart: 0 });
+      scan *= Math.exp(-dt * 6);
+      fan.opacity = scan * seen;
+      fan.update(pose, (spin += dt * 2.6));
+    },
     /** `wait` holds it on its way; `look` is the heading it shows itself in when it is the chosen one. */
-    update(dt: number, wait: boolean, look: number | null, seen: number) {
+    work(dt: number, wait: boolean, look: number | null, seen: number) {
       age += dt;
       if (look !== null) {
         clear();
@@ -133,6 +185,9 @@ export function patrol(s: Studio, amr: Robot, home: THREE.Group) {
       fan.update(pose, s.reduceMotion ? 0.4 : spin);
     },
     /** After the camera. */
-    draw: () => drive?.line.update(),
+    draw() {
+      drive?.line.update();
+      off?.line.update();
+    },
   };
 }

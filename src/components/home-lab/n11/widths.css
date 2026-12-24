@@ -37,6 +37,7 @@
     top: 78px;
   }
   .n11 .ride:not([data-open]) .names {
+    left: var(--gutter);
     bottom: 12px;
     height: auto;
     column-gap: 20px;
@@ -136,14 +137,17 @@
     padding: 48px 0;
   }
   .n11 {
-    --beside: 24px;
-    --home: 380px;
+    --beside: 54px;
+    --road: 32px;
+    --home: 320px;
+    --lift: 150px;
     --end: 64px;
   }
-  .n11 .say {
-    bottom: 12px;
-  }
-  .n11 .say p {
-    max-width: 300px;
+}
+
+/* Without motion the closing picture stands in for the scene: the line meets the one in it. */
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .n11 {
+    --road: 3.9vw;
   }
 }

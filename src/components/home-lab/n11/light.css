@@ -47,6 +47,7 @@
   top: 96px;
   right: auto;
   bottom: auto;
+  left: var(--gutter);
   display: flex;
   height: auto;
   max-width: 56vw; /* the mast goes up beside them */

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ACCENT, block, carton, cutaway, flatMaterial, loadRobot, panel, studioMaterials, type Robot, type Studio } from "../kit/three";
+import { ACCENT, block, cutaway, loadRobot, panel, studioMaterials, type Robot, type Studio } from "../kit/three";
 import { SCALE, START } from "./floor";
 import { clear, veil, type Veil } from "./veil";
 
@@ -96,8 +96,9 @@ export async function house(s: Studio) {
   s.onDispose(() => own.forEach((m) => m.dispose()));
   const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   own.push(unseen);
-  const floor = paint("#eaedf1", { roughness: 0.75 }), white = paint("#f4f6f8"), steel = paint("#bcc3cd", { metalness: 0.35, roughness: 0.42 }), back = paint("#d5dae2", { roughness: 0.8 }), dark = paint("#c0c6cf", { roughness: 0.7 });
-  const grey = new THREE.Color("#aeb6c1"), beam = new THREE.Color("#bcc3cd");
+  const steel = paint("#2c323b", { metalness: 0.45, roughness: 0.42 }), deckTop = paint("#dfe3e8", { roughness: 0.55 }), plinth = paint("#eceff2"), bin = paint("#7c8898", { roughness: 0.55 }), lip = paint("#5d6877"), glow = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
+  own.push(glow);
+  const grey = new THREE.Color("#a3acb8"), beam = new THREE.Color("#2c323b");
 
   /** On a phone the rails, too thin there to see their round edges, are plain boxes. */
   const cut = new Map<string, THREE.BufferGeometry>(); // the same few lengths of steel, each worked out once
@@ -117,15 +118,12 @@ export async function house(s: Studio) {
   /* ---------- the building ---------- */
   const still = new THREE.Group(), lines = new THREE.Group();
   root.add(still, lines);
-  // The slab lies in the floor, its top a hair under it: the robot drives on without a step, and the floor's shadows fall on it.
-  const slab = block(11, 0.1, 6.1, floor, [0, -0.053, 0], 0.045);
-  still.add(slab);
-
+  // It stands on the page itself. One pallet rack, four equal bays: a screen in each, a row of closed bins under it.
   const { z: Z, deep: D, high: H, deck } = SHELF;
   for (const x of [-5, -2.5, 0, 2.5, 5]) {
     for (const side of [-1, 1]) {
       const z = Z + (side * (D - 0.08)) / 2;
-      still.add(rail(0.08, H, 0.08, steel, [x, H / 2, z], 0.012), rail(0.17, 0.014, 0.17, steel, [x, 0.007, z], 0.004));
+      still.add(rail(0.09, H, 0.08, steel, [x, H / 2, z], 0.01), rail(0.18, 0.014, 0.18, steel, [x, 0.007, z], 0.004));
     }
     // Ladder rungs and one diagonal in each frame, as in a real pallet rack.
     for (const y of [0.24, 0.98, 1.72]) still.add(rail(0.035, 0.035, D - 0.16, steel, [x, y, Z], 0.006));
@@ -133,45 +131,47 @@ export async function house(s: Studio) {
     cross.rotation.x = Math.atan2(D - 0.16, 0.74);
     still.add(cross);
   }
-  still.add(
-    rail(10.06, 0.09, 0.05, steel, [0, H - 0.05, Z + D / 2 - 0.03], 0.01),
-    rail(10.06, 0.09, 0.05, steel, [0, H - 0.05, Z - D / 2 + 0.03], 0.01),
-    rail(10.06, 0.09, 0.05, steel, [0, deck - 0.06, Z - D / 2 + 0.03], 0.01),
-  );
+  for (const z of [Z + D / 2 - 0.03, Z - D / 2 + 0.03]) still.add(rail(10.06, 0.1, 0.05, steel, [0, H - 0.05, z], 0.008));
+  still.add(rail(10.06, 0.1, 0.05, steel, [0, deck - 0.055, Z - D / 2 + 0.03], 0.008));
   const marks = new Map<string, { material: THREE.MeshStandardMaterial | THREE.MeshBasicMaterial; rest: THREE.Color; now: number }>();
   for (const x of XS) {
     still.add(
-      block(2.4, 0.03, D - 0.02, white, [x, deck, Z], 0.006), // the shelf the screen stands on
-      block(2.4, 0.03, D - 0.02, white, [x, H + 0.005, Z], 0.006), // the top
-      block(2.42, H - deck - 0.13, 0.02, back, [x, (H + deck) / 2 - 0.02, Z - D / 2 + 0.05], 0.004), // the back wall, in shade
-      block(2.4, 0.024, D - 0.1, dark, [x, 0.1, Z], 0.006), // a low deck near the floor
+      block(2.41, 0.024, D - 0.1, deckTop, [x, deck, Z], 0.004), // the shelf the screen stands on
+      block(2.41, 0.024, D - 0.1, deckTop, [x, H - 0.03, Z], 0.004), // the top
+      block(2.41, 0.024, D - 0.1, deckTop, [x, 0.1, Z], 0.004), // the bins' shelf
+      block(2.3, 0.014, 0.03, glow, [x, H - 0.108, Z + D / 2 - 0.05], 0.002), // the light over the screen
     );
-    const front = paint("#cfd4db", { metalness: 0.2, roughness: 0.45 });
-    still.add(block(2.42, 0.1, 0.05, front, [x, deck - 0.055, Z + D / 2 - 0.03], 0.012));
+    for (const at of [-0.84, -0.28, 0.28, 0.84]) {
+      still.add(
+        block(0.5, 0.2, 0.64, bin, [x + at, 0.213, Z + 0.1], 0.012),
+        block(0.52, 0.03, 0.66, lip, [x + at, 0.322, Z + 0.1], 0.008),
+        block(0.2, 0.07, 0.008, plinth, [x + at, 0.215, Z + 0.424], 0.002), // its label
+      );
+    }
+    const front = paint("#2c323b", { metalness: 0.3, roughness: 0.42 });
+    still.add(block(2.41, 0.11, 0.05, front, [x, deck - 0.055, Z + D / 2 - 0.03], 0.008));
     marks.set(PLACES.find((p) => p.shelf && p.x === x)!.slug, { material: front, rest: beam, now: 0 });
   }
-  const put = (o: THREE.Object3D, x: number, y: number, z: number, turn: number) => {
-    o.position.set(x, y, z);
-    o.rotation.y = turn;
-    still.add(o);
-  };
-  put(carton(s, 0.62, 0.36, 0.7), -3.4, H + 0.02, Z + 0.02, -Math.PI / 2 + 0.06);
-  put(carton(s, 0.62, 0.3, 0.66), 1.55, H + 0.02, Z, -Math.PI / 2 - 0.05);
-  put(carton(s, 0.5, 0.24, 0.42), 2.2, H + 0.02, Z + 0.08, -Math.PI / 2 + 0.1);
 
-  const lineGeo = [new THREE.PlaneGeometry(0.055, 1.5), new THREE.PlaneGeometry(2.155, 0.055)].map((g) => g.rotateX(-Math.PI / 2));
+  // The bays in front: four painted corners each, and the AMR's own with its charging plate.
+  const corner = [new THREE.PlaneGeometry(0.34, 0.036), new THREE.PlaneGeometry(0.036, 0.34)].map((g) => g.rotateX(-Math.PI / 2));
   for (const p of PLACES.filter((p) => !p.shelf)) {
     const m = new THREE.MeshBasicMaterial({ color: grey, toneMapped: false });
     own.push(m);
     const bay = new THREE.Group();
-    for (const [g, x, z] of [[0, -1.05, BAY], [0, 1.05, BAY], [1, 0, BAY + 0.75]] as const) {
-      const l = new THREE.Mesh(lineGeo[g], m);
-      l.position.set(p.x + x, 0.003, z);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) corner.forEach((g, along) => {
+      const l = new THREE.Mesh(g, m);
+      l.position.set(p.x + x * (1.05 - (along ? 0 : 0.1475)), 0.003, BAY + z * (0.75 - (along ? 0.1475 : 0)));
       bay.add(s.noShadow(l));
-    }
+    });
     lines.add(bay);
     marks.set(p.slug, { material: m, rest: grey, now: 0 });
-    if (p.slug !== "amr") still.add(block(1.5, 0.14, 1, white, [p.x, 0.07, BAY], 0.02));
+    if (p.slug !== "amr") still.add(block(1.5, 0.14, 1, plinth, [p.x, 0.07, BAY], 0.012));
+    else {
+      still.add(block(1.3, 0.03, 0.8, steel, [p.x, 0.015, BAY], 0.01));
+      for (const z of [-0.14, 0.14]) still.add(block(0.62, 0.012, 0.09, deckTop, [p.x, 0.034, BAY + z], 0.003)); // the contacts
+      lines.add(s.noShadow(block(1.1, 0.01, 0.025, m, [p.x, 0.034, BAY + 0.33], 0.003))); // lit in the bay's colour
+    }
   }
 
   /* ---------- the products on their places ---------- */
@@ -219,19 +219,10 @@ export async function house(s: Studio) {
     return { slug: p.slug, root: group, veil: cover, apart: 0, off: 0, out, robot, cut: open, closed, solid: [robot.root] };
   }));
   s.shadows(still, 0.05);
-  slab.receiveShadow = slab.castShadow = false;
   merged(still);
   const cover = clear();
   veil(s, still, cover);
   veil(s, lines, cover);
-
-  // The slab's own soft shadow on the page round it.
-  const edge = s.noShadow(new THREE.Mesh(new THREE.PlaneGeometry(12.4, 7.5).rotateX(-Math.PI / 2), flatMaterial({ on: { value: 1 } },
-    "varying vec2 vAt; void main() { vAt = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    "uniform float on; varying vec2 vAt; void main() { vec2 q = abs(vAt) - vec2(5.35, 2.9); float d = length(max(q, 0.0)); gl_FragColor = vec4(0.03, 0.05, 0.09, 0.3 * pow(1.0 - smoothstep(0.0, 0.72, d), 1.6) * on); }")));
-  edge.position.set(0.05, -0.1, 0.1);
-  edge.renderOrder = -4;
-  root.add(edge);
 
   /** Only to be found under the pointer. */
   const spots = PLACES.map((p) => {
@@ -248,10 +239,7 @@ export async function house(s: Studio) {
     veil: cover,
     /** The building goes and comes; the products stay. */
     set shown(v: boolean) {
-      still.visible = lines.visible = edge.visible = v;
-    },
-    set edge(v: number) {
-      (edge.material as THREE.ShaderMaterial).uniforms.on.value = v;
+      still.visible = lines.visible = v;
     },
     pick: (e: { clientX: number; clientY: number }) => {
       const hit = s.pick(e, spots);

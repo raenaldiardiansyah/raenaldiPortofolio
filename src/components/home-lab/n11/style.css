@@ -1,13 +1,15 @@
 .n11 {
   font-family: Overpass, "Highway Gothic", Arial, sans-serif;
-  --beside: 72px;
-  --home: 460px;
+  --beside: 96px;
+  --home: 380px;
+  --lift: 64px;
+  --robot: 135; /* pixels to a metre of the 3D; scene.ts writes what it really is */
   --end: 96px;
-  --road: var(--gutter); /* the blue path comes down here, from the last project to the end of the page */
+  --road: calc(var(--gutter) + 16px); /* the blue path comes down here, from the last project to the end of the page */
   font-size: 16px;
   line-height: 1.5;
 }
-/* Written by scene.ts: --off the first screen's words going, --words the warehouse's names coming, --night the lights
+/* Written by scene.ts: --words the warehouse's names coming, --night the lights
    going down (0 to 1 each). Before the scene is there an open project is simply dark. */
 .n11 {
   --night: 0;
@@ -73,37 +75,6 @@
   transform-origin: 0 0;
   white-space: nowrap;
 }
-.n11 .say {
-  position: absolute;
-  bottom: 22px;
-  left: var(--gutter);
-  width: 400px; /* two lines in both languages, clear of the name */
-  max-width: calc(100vw - 2 * var(--gutter));
-  opacity: calc(1 - var(--off, 0));
-}
-.n11 .say p {
-  color: var(--grey);
-}
-.n11 .act {
-  display: flex;
-  gap: 24px;
-}
-.n11 .act > * {
-  display: inline-flex;
-  height: 44px;
-  align-items: center;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: underline transparent 2px;
-  text-underline-offset: 6px;
-  transition: text-decoration-color 150ms;
-}
-.n11 .act > *:hover {
-  text-decoration-color: currentColor;
-}
-.n11 .act button {
-  color: var(--blue);
-}
 
 /* ---------- the warehouse ---------- */
 .n11 .mark {
@@ -153,11 +124,11 @@
   position: absolute;
   right: var(--gutter);
   bottom: 0;
-  left: var(--gutter);
+  left: calc(var(--gutter) + var(--beside)); /* the road comes down beside them */
   display: grid;
   height: 84px;
   background: #fff;
-  box-shadow: calc(var(--gutter) * -1) 0 #fff, var(--gutter) 0 #fff;
+  box-shadow: var(--gutter) 0 #fff;
   grid-template-columns: repeat(8, 1fr);
 }
 .n11 .names li {

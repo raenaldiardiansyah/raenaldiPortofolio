@@ -89,7 +89,6 @@ export function highlight(s: Studio, amr: Thing) {
       const k = span(night, 0, 1);
       if (house) {
         cover(house.veil, night);
-        house.edge = 1 - k;
         house.shown = house.veil.gone.value < 1;
       }
       for (const o of all()) {

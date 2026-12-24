@@ -5,14 +5,14 @@ import { Link } from "wouter";
 import { NAME } from "../../../data/profile";
 import { projectsIn, STATUS } from "../../../data/projects.id";
 import { useLang } from "../../../lib/lang";
-import { CvDialog } from "../../cv-dialog";
 import { Stage } from "../kit";
 import { Site, useChoice } from "../shell-a/choice";
 import { Moment } from "../shell-a/moment";
 import { Rest } from "../shell-a/rest";
-import { Shell, useLead } from "../shell-a/shell";
+import { Shell } from "../shell-a/shell";
 import { eye, lay, layoutFor } from "./floor";
 import type { Api } from "./scene";
+import robot from "./robot.webp";
 import still from "./still.webp";
 import stillEnd from "./still-end.webp";
 import stillHouse from "./still-house.webp";
@@ -50,7 +50,6 @@ const PARTS: Record<string, [part: string, en: string, id: string][]> = {
 
 export default function Home() {
   const { lang, t } = useLang();
-  const { first } = useLead();
   const projects = projectsIn(lang);
   const slugs = projects.map((p) => p.slug);
   const api = useRef<Api | null>(null);
@@ -146,16 +145,6 @@ export default function Home() {
               )),
             )}
           </Stage>
-          {/* Faded out further down, but still in the order of the keys: focus brings the page back to it. */}
-          <div className="say" onFocus={() => scrollY > innerHeight * 0.15 && window.scrollTo({ top: 0, behavior: "instant" })}>
-            <p>{first}</p>
-            <div className="act">
-              <a href="#work">{t("See the work", "Lihat karya")}</a>
-              <CvDialog>
-                <button type="button">{t("Download CV", "Unduh CV")}</button>
-              </CvDialog>
-            </div>
-          </div>
         </section>
         <div id="work" className="mark" ref={mark} />
         <section
@@ -240,7 +229,18 @@ export default function Home() {
           </div>
         </section>
       </div>
-      <Rest moments={{ contact: <Moment className="home" scene={() => import("./home")} still={stillEnd} /> }} />
+      <div className="down">
+        {/* The robot on its way down the page: it stays at one height of the window, beside whatever is being read. */}
+        <div className="rail" aria-hidden="true">
+          <div className="trail">
+            <i />
+          </div>
+          <div className="rider">
+            <img src={robot} alt="" />
+          </div>
+        </div>
+        <Rest moments={{ contact: <Moment className="home" scene={() => import("./home")} still={stillEnd} /> }} />
+      </div>
     </Shell>
   );
 }

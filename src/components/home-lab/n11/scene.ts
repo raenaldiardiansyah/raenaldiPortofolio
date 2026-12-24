@@ -88,7 +88,7 @@ export default async function scene(s: Studio) {
   };
   let now = build(), built = `${s.host.clientWidth}x${s.host.clientHeight}`;
 
-  const whole = new THREE.Box3(new THREE.Vector3(-5.5, 0, -3.05), new THREE.Vector3(5.5, 2.2, 3.05));
+  const whole = new THREE.Box3(new THREE.Vector3(-5.1, 0, -2.6), new THREE.Vector3(5.1, 2, 2.75));
   /** On a phone the camera stands closer and goes along with the AMR. */
   const close = new THREE.Box3(new THREE.Vector3(-2.3, 0, -2.6), new THREE.Vector3(2.3, 2.1, 2.7));
   for (const b of [whole, close]) for (const v of [b.min, b.max]) v.multiplyScalar(SCALE).setZ(v.z + START);
@@ -106,7 +106,7 @@ export default async function scene(s: Studio) {
   const views = (): View[] => [
     start(),
     narrow() ? over([amr.root.position.x - 0.3, 0.2, 7.9], 92, 38, 10, 34) : over([2, 0.2, 7.8], 88, 31, 9.5, 30),
-    narrow() ? { fit: close, azimuth: 76, elevation: 30, fov: 12, pad: 0, rect: frame } : { fit: whole, azimuth: 74, elevation: 27, fov: 12, pad: 0.02, rect: frame },
+    narrow() ? { fit: close, azimuth: 90, elevation: 32, fov: 12, pad: 0, rect: frame } : { fit: whole, azimuth: 90, elevation: 30, fov: 12, pad: 0.03, rect: frame },
   ];
   const cam = cameraRig(s, now.layout.view);
 
@@ -128,6 +128,25 @@ export default async function scene(s: Studio) {
   const watch = new ResizeObserver(() => (widths = lines.map((l) => l.offsetWidth)));
   lines.forEach((l) => watch.observe(l));
   s.onDispose(() => watch.disconnect());
+
+  /* ---------- on down the page: the robot leaves by the left and hands over to the picture that rides on the path ---------- */
+  const rider = page.querySelector<HTMLElement>(".rider"), ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0));
+  const road = (): [number, number][] => {
+    const { x: px, y: py } = s.pointer, w = s.host.clientWidth, h = s.host.clientHeight;
+    s.pointer.set(0, 0); // as the camera stands once it no longer leans
+    cam.update(0);
+    const x = rider!.getBoundingClientRect().left - s.host.getBoundingClientRect().left, stop = h - parseFloat(getComputedStyle(page).getPropertyValue("--lift"));
+    // On a phone the camera still slides along to the left end while the robot drives there.
+    const slide = narrow() ? -3.1 * SCALE - (close.min.x + close.max.x) / 2 : 0;
+    const points = [stop - 0.13 * h, stop - 0.065 * h, stop, h + 60].map((y): [number, number] => {
+      ray.setFromCamera(new THREE.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2), s.camera);
+      const p = ray.ray.intersectPlane(ground, corner)!;
+      return [p.x + slide, p.z];
+    });
+    s.pointer.set(px, py);
+    cam.update(0);
+    return points;
+  };
 
   let clock = 0;
   let u = 0, drift = 0; // the scroll: 0 over the name, 1 in the warehouse
@@ -173,7 +192,6 @@ export default async function scene(s: Studio) {
       u = want + (lag + m) * f;
       drift = (drift - w * m) * f;
       if (Math.abs(want - u) < 5e-4) u = want;
-      tell(ride, "--off", Math.min(1, screens * 5).toFixed(3));
       tell(ride, "--words", (narrow() ? span(u, 0.7, 0.88) : span(u, 0.72, 0.95)).toFixed(3));
       ride.toggleAttribute("data-there", u > (narrow() ? 0.78 : 0.8));
 
@@ -217,12 +235,14 @@ export default async function scene(s: Studio) {
         Object.assign(gap, { x: p.x - pose.x, z: p.z - pose.z, heading: turned(pose.heading, p.heading) });
         work.leave();
       }
-      const night = show.night, look = show.look;
+      const night = show.night, look = show.look, stage = ride.getBoundingClientRect().bottom / window.innerHeight;
+      const exit = s.reduceMotion || !rider ? 0 : span(screens, 1.03, 1.29);
       settling += (+working - settling) * (1 - Math.exp(-dt * 5));
       if (s.reduceMotion) settling = +working;
       if (working) {
         if (jump && look !== null) work.turnTo(look);
-        work.update(dt, !!pointed || !!show.chosen, look, 1 - night);
+        // The way out is measured through the camera, so it waits until that is back from a chosen project.
+        work.update(dt, (!!pointed && !exit) || !!show.chosen || night > 0, look, 1 - night, exit, road, stage < 0.62);
       } else {
         const k = Math.exp(-dt * 6);
         gap.x *= k;
@@ -235,6 +255,8 @@ export default async function scene(s: Studio) {
       const lean = dt && !working ? THREE.MathUtils.clamp(((speed - before) / dt) * 0.0032, -0.008, 0.008) : 0;
       pitch += (lean - pitch) * (1 - Math.exp(-dt * 7));
       amr.root.rotation.z = pitch;
+      const gone = working && work.out && !show.chosen;
+      rider?.toggleAttribute("data-in", !gone && stage > 0.62);
       const here = working && !show.chosen ? work.here : null;
       if (here !== told) api.onStop?.((told = here));
       house.mark((slug) => slug === here || slug === pointed || (working && work.near(slug)), dt);
@@ -243,10 +265,11 @@ export default async function scene(s: Studio) {
 
       /* ---------- the light ---------- */
       show.update(t, dt, { key: 1, env: 1, rim: 1, shadow: THREE.MathUtils.lerp(2, 1.15, span(u, 0.4, 0.9)) });
+      if (gone) amr.root.visible = false;
       amr.update(t, dt);
-      const wide = span(u, 0.25, 0.65), radius = THREE.MathUtils.lerp(THREE.MathUtils.lerp(1, FLOOR, wide), 2.4, night);
+      const wide = span(u, 0.25, 0.65), radius = THREE.MathUtils.lerp(THREE.MathUtils.lerp(1, FLOOR + 0.9 * exit, wide), 2.4, night);
       const at0 = show.chosen ? show.chosen.root.getWorldPosition(middle) : middle.set(0, 0, START);
-      s.extent(radius, { x: THREE.MathUtils.lerp(spot.x * (1 - wide), at0.x, night), z: THREE.MathUtils.lerp(THREE.MathUtils.lerp(spot.z, START, wide), at0.z, night) });
+      s.extent(radius, { x: THREE.MathUtils.lerp(THREE.MathUtils.lerp(spot.x, -0.9 * exit, wide), at0.x, night), z: THREE.MathUtils.lerp(THREE.MathUtils.lerp(spot.z, START, wide), at0.z, night) });
       s.key.position.copy(LOW).lerp(HIGH, wide).multiplyScalar(radius).add(s.key.target.position);
       for (const m of heavy) m.castShadow = night === 1;
       if (s.touch && night === 1) {
@@ -274,13 +297,18 @@ export default async function scene(s: Studio) {
       const x = THREE.MathUtils.clamp(spot.x, -3.1 * SCALE, 3.1 * SCALE), by = (x - (close.min.x + close.max.x) / 2) * (jump ? 1 : 1 - Math.exp(-dt * 1.8));
       close.min.x += by;
       close.max.x += by;
+      if (working && !exit && !show.chosen && cam.settled) {
+        // How large it is here, for the picture that takes over and for the end of the page: pixels to a metre.
+        const p = place(-3.2, START + 2.4).x;
+        tell(page, "--robot", (place(-2.2, START + 2.4).x - p).toFixed(0));
+      }
       const target = show.chosen ? show.chosen.slug : "";
       if (target && target !== was) cam.fly(show.view(), t < 1 ? 0 : was ? 0.6 : 0.85);
       else if (!target) cam.path(views(), u, jump ? 0 : night > 0 ? 0.6 : 0.04);
       was = target;
-      cam.sway(0.35 * span(t, 0, 1) * (1 - night));
+      cam.sway(0.35 * span(t, 0, 1) * (1 - night) * (1 - Math.min(1, exit * 4)));
       cam.update(dt);
-      now.line.opacity = seen * (1 - 0.72 * settling) * (1 - night);
+      now.line.opacity = seen * (1 - 0.72 * settling) * (1 - night) * (working ? 1 - span(exit, 0, 0.25) : 1);
       now.line.update();
       work.draw();
       show.draw();

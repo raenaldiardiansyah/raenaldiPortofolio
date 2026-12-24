@@ -1,12 +1,13 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Redirect, Route, Switch } from "wouter";
 import { MotionConfig } from "motion/react";
 import { LangProvider } from "./lib/lang";
 import { splashReady } from "./lib/splash";
-import Home from "./pages/Home";
 import Project from "./pages/Project";
 import NotFound from "./pages/not-found";
 import HomeLab from "./pages/HomeLab";
+
+const Home = lazy(() => import("./components/home-lab/n11"));
 
 export default function App() {
   useEffect(splashReady, []);
@@ -14,7 +15,11 @@ export default function App() {
     <LangProvider>
       <MotionConfig reducedMotion="user">
         <Switch>
-          <Route path="/" component={Home} />
+          <Route path="/">
+            <Suspense fallback={null}>
+              <Home />
+            </Suspense>
+          </Route>
           <Route path="/work/:slug" component={Project} />
           <Route path="/lab/home/:id?" component={HomeLab} />
           {/* Addresses of the old project pages, kept so existing links still land somewhere. */}

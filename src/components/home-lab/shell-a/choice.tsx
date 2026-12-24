@@ -26,8 +26,10 @@ export function useChoice(slugs: string[]) {
 
   useLayoutEffect(() => {
     const { y } = left();
-    if (y === undefined) return;
-    const go = () => window.scrollTo({ top: y, behavior: "instant" });
+    // A first visit, perhaps by a link from a project's page to a part of this one (/#work).
+    const part = y === undefined && document.getElementById(location.hash.slice(1));
+    if (y === undefined && !part) return;
+    const go = () => (part ? part.scrollIntoView({ behavior: "instant" }) : window.scrollTo({ top: y, behavior: "instant" }));
     go();
     const frame = requestAnimationFrame(go); // once more after the browser's own try
     return () => cancelAnimationFrame(frame);

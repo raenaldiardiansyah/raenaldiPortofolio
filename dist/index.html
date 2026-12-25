@@ -11,17 +11,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300..800&display=swap" rel="stylesheet" />
     <title>Raenaldi Ardiansyah — Web, Robots & Electronics</title>
     <style>
       /* Splash: the name rises in the site's own type, holds while the app loads, then flies into the header (window.__splashReady). */
       html.sp-on { overflow: hidden; }
       html.sp-logo header [data-wordmark] { visibility: hidden; }
-      #splash { position: fixed; inset: 0; z-index: 100; pointer-events: none; color: #16181d; font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; }
+      #splash { position: fixed; inset: 0; z-index: 100; pointer-events: none; color: #16181d; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
       #splash .sp-veil { position: absolute; inset: 0; background: #fff; pointer-events: auto; }
       /* Same face, weight, tracking and line height as the header wordmark, so one scale lands it there. */
       #splash .sp-word { position: fixed; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap;
-        font: 600 min(11vw, 96px)/1 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
+        font: 600 min(11vw, 96px)/1 "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
       #splash .sp-mask { display: inline-block; vertical-align: top; overflow: hidden; padding: .12em .08em; margin: -.12em -.08em; }
       #splash .sp-ch { display: inline-block; transform: translateY(1.15em); }
       #splash.go .sp-ch { animation: sp-rise 0.85s cubic-bezier(.22,1,.36,1) var(--d) forwards; }
@@ -36,10 +36,30 @@
       @keyframes sp-fade { to { opacity: 1; } }
       @media (prefers-reduced-motion: reduce) {
         #splash *, #splash { animation-duration: 1ms !important; animation-delay: 0s !important; }
+        #bones * { animation: none !important; }
       }
+      /* Skeleton of a project page's first screen, there before the script is; React replaces it. Same measures as src/pages/project.css. */
+      #bones { --g: 40px; box-sizing: border-box; position: relative; display: grid; min-height: max(640px, min(100svh, 1080px)); padding: 56px var(--g) 0;
+        grid-template-columns: minmax(0, 34fr) minmax(0, 62fr); column-gap: 32px; background: linear-gradient(#2a2f37, #1f242b 60%, #181c22); }
+      #bones .top { position: absolute; inset: 0 0 auto; height: 56px; border-bottom: 1px solid rgb(255 255 255 / .14); background: #2a2f37; }
+      #bones i { display: block; border-radius: 4px; background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / .16) 50%, transparent 65%) 0 0 / 250% 100% rgb(255 255 255 / .14);
+        animation: bones 1.8s linear infinite; }
+      #bones .top i { position: absolute; top: 20px; height: 16px; }
+      #bones .words { align-self: end; display: grid; gap: 12px; padding-bottom: 40px; }
+      #bones .stage { position: relative; min-height: 0; margin: 56px 0 24px; }
+      #bones .robot i { position: absolute; inset: 0; border-radius: 0; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+      #bones .web { align-self: center; margin: 0; aspect-ratio: 2; }
+      @keyframes bones { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+      @media (max-width: 1023px) {
+        #bones { min-height: 0; padding-top: 84px; grid-template-columns: minmax(0, 1fr); }
+        #bones .words { padding-bottom: 12px; }
+        #bones .robot { height: calc(max(480px, min(92svh, 130vw)) - 80px); }
+        #bones .web { margin: 20px 0 80px; }
+      }
+      @media (max-width: 767px) { #bones { --g: 20px; } }
     </style>
-    <script type="module" crossorigin src="/assets/index-D4yyEWmr.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BrG1rgJ7.css">
+    <script type="module" crossorigin src="/assets/index--UfB3vJj.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BOusCK15.css">
   </head>
   <body>
     <div id="splash" role="status" aria-live="polite">
@@ -52,6 +72,7 @@
       (function () {
         var el = document.getElementById("splash");
         if (!el) return;
+        if (/^\/work\//.test(location.pathname)) return el.remove(); // a project page opens with its skeleton instead
         var root = document.documentElement;
         root.classList.add("sp-on", "sp-logo");
         // Same rule as src/lib/lang.tsx: the visitor's last choice, or else the browser's language.
@@ -78,7 +99,7 @@
           centre();
           el.classList.add("go");
         }
-        Promise.resolve(document.fonts && document.fonts.load('600 64px "IBM Plex Sans"')).then(go, go);
+        Promise.resolve(document.fonts && document.fonts.load('600 64px "Plus Jakarta Sans"')).then(go, go);
         setTimeout(go, 1500);
         addEventListener("resize", centre);
         var hold = reduce ? 0 : 1935; // the name and its underline are on the page by now
@@ -123,5 +144,16 @@
       })();
     </script>
     <div id="root"></div>
+    <script>
+      (function () {
+        var slug = (location.pathname.match(/^\/work\/([\w-]+)/) || [])[1];
+        if (!slug) return;
+        var robot = /^(amr|agv-line-follower|rc-iot)$/.test(slug);
+        var bone = function (w, h) { return '<i style="width:' + w + ";height:" + h + 'px"></i>'; };
+        document.getElementById("root").innerHTML = '<div id="bones" role="status" aria-label="Loading"><div class="top"><i style="left:var(--g);width:170px"></i><i style="right:var(--g);width:110px"></i></div>' +
+          '<div class="words">' + bone("38%", 14) + bone("78%", 48) + bone("56%", 48) + bone("92%", 14) + bone("70%", 14) + bone("140px", 48) + "</div>" +
+          (robot ? '<div class="stage robot"><i style="-webkit-mask-image:url(/skeleton/' + slug + ".webp);mask-image:url(/skeleton/" + slug + '.webp)"></i></div>' : '<div class="stage web"><i style="height:100%"></i></div>') + "</div>";
+      })();
+    </script>
   </body>
 </html>

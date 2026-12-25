@@ -1,0 +1,243 @@
+/* ---------- one of them in the light ---------- */
+/* The scene writes data-night; before it is there, or without WebGL, an open project says it. */
+.n11:is([data-night], :has([data-open] [data-stage]:not([data-stage="ready"]))) {
+  .sa-header {
+    border-color: rgb(255 255 255 / 0.14);
+    color: #f3f5f7;
+  }
+  .sa-lang [aria-pressed="false"] {
+    color: #b4bcc7;
+  }
+  .sa-tools [aria-current]::after,
+  .sa-lang [aria-pressed="true"]::after {
+    background: #4d8be6;
+  }
+  .sa-header :is(a, button):hover {
+    color: #fff;
+  }
+  .sa-header :focus-visible {
+    outline-color: #fff;
+  }
+}
+.n11 .sa-header[data-scrolled] {
+  background: color-mix(in srgb, #2a2f37 calc(var(--night) * 100%), #fff);
+  transition: none;
+}
+.n11 [data-open] .pane :focus-visible {
+  outline-color: #fff;
+}
+/* An open project is on the screen already as a picture or as words: the 3D takes over without a fade. */
+.n11 [data-open] .stage :is(canvas, div:has(> canvas)) {
+  transition: none;
+  animation: none;
+}
+.n11 [data-open] .pane {
+  color: #b4bcc7;
+}
+.n11 [data-open] .pane small {
+  display: none;
+}
+.n11 [data-open] .pane h2 {
+  top: 72px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.n11 [data-open] .names {
+  top: 96px;
+  right: auto;
+  bottom: auto;
+  left: var(--gutter);
+  display: grid;
+  height: auto;
+  justify-items: start; /* the mark is as long as the name */
+  grid-template-columns: repeat(4, max-content);
+  background: none;
+  box-shadow: none;
+  column-gap: min(24px, 1.4vw);
+}
+.n11 [data-open] .names li {
+  border: 0;
+}
+.n11 [data-open] .names li::before {
+  top: auto;
+  bottom: 6px;
+  height: 2px;
+  background: #4d8be6; /* the blue, one step lighter on the dark ground */
+}
+.n11 [data-open] .names a {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  padding: 0;
+  color: #b4bcc7;
+  font-size: clamp(15px, 1.1vw, 19px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.n11 [data-open] .names a:hover,
+.n11 [data-open] .names li[data-on] a {
+  color: #fff;
+}
+.n11 .words {
+  position: absolute;
+  bottom: 40px;
+  left: var(--gutter);
+  width: 460px;
+  max-width: 34vw;
+}
+.n11 .words:not([data-back]) > * {
+  animation: n11-in 260ms 350ms both; /* the next one, once it has the light */
+}
+.n11 .words h3 {
+  color: #f3f5f7;
+  font-size: clamp(40px, 3.9vw, 58px);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.n11 .words .meta {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.n11 .dot {
+  margin: 0 0.18em 0 0.1em; /* the dot of this face sits hard against what follows */
+}
+.n11 .words .sum {
+  margin-top: 10px;
+  font-size: 17px;
+}
+.n11 .words .go {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+.n11 .words .go > * {
+  min-height: 44px;
+  color: #f3f5f7;
+  font-weight: 700;
+}
+.n11 .words .btn {
+  display: inline-flex;
+  height: 48px;
+  align-items: center;
+  padding: 0 22px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 150ms;
+}
+.n11 .words .btn:hover {
+  background: #dfe3e8;
+}
+.n11 .back,
+.n11 .bar button {
+  cursor: pointer;
+  text-underline-offset: 5px;
+}
+.n11 .back {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-weight: 700;
+}
+.n11 .cap {
+  position: fixed;
+  bottom: 9svh;
+  left: 41vw;
+  max-width: 560px;
+  font-size: 15px;
+}
+.n11 .bar {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 40px;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 20px;
+}
+.n11 .bar button {
+  min-width: 44px;
+  height: 44px;
+  color: #f3f5f7;
+  font-weight: 700;
+}
+.n11 .bar button:hover,
+.n11 .back:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.n11 .bar .count {
+  color: #b4bcc7;
+  font-weight: 400;
+  pointer-events: none; /* the names are in view here; on phones it opens them */
+}
+.n11 .lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid #4d8be6;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.n11 .pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: rgb(20 23 28 / 0.86);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  opacity: 0;
+  transition: opacity 180ms;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.n11 .pic {
+  position: absolute;
+  top: 54%;
+  right: var(--gutter);
+  width: 56vw;
+  max-height: 60svh;
+  object-fit: contain;
+  transform: translateY(-50%);
+}
+
+/* ---------- before the scene is there, or without WebGL: the same two places as pictures ---------- */
+.n11 .ride:not(:has([data-stage="ready"])) .pane {
+  isolation: isolate;
+  background: #fff;
+  opacity: 1;
+}
+.n11 .ride[data-open]:not(:has([data-stage="ready"])) .pane {
+  background: linear-gradient(#2a2f37, #1f242b 60%, #181c22);
+}
+.n11 .ride:not([data-open]):not(:has([data-stage="ready"])) .house {
+  display: block;
+}
+.n11 .house img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.n11 .ride:has([data-stage="fallback"]) .pic,
+.n11 .ride:has([data-stage="loading"]) [data-inside="web"] .pic {
+  display: block;
+}
+/* The caption belongs to the picture; an open robot has names on its parts instead. */
+.n11 .ride:not(:has([data-stage="fallback"])) [data-inside="robot"] .cap {
+  display: none;
+}

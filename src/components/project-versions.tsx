@@ -157,7 +157,7 @@ export function ProjectVersions({ versions, active, onSelect, image }: Select & 
                   <li key={p.refs} className="border-b py-3">
                     <p className="font-medium">{p.part}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
-                      <span className="tabular-nums">{p.refs}</span> · {p.role[lang]}
+                      <span className="tabular-nums">{p.refs}</span> <span className="dot">·</span> {p.role[lang]}
                     </p>
                   </li>
                 ))}

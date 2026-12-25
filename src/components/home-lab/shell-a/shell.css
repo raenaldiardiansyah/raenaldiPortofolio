@@ -1,0 +1,159 @@
+.shell-a {
+  --ink: #0e1116;
+  --grey: #59616d;
+  --line: #e4e7eb;
+  --soft: #f4f6f8;
+  --blue: #2263c3;
+  --gutter: 40px;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--ink);
+  font-feature-settings: normal;
+}
+.shell-a .sa-page {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  border-radius: 0 0 2rem 2rem;
+  background: #fff;
+}
+.shell-a .sa-skip {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: #fff;
+}
+.shell-a .sa-skip:focus {
+  top: 16px;
+}
+.shell-a .sa-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  height: 56px;
+  margin-bottom: -56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid transparent;
+  font-size: 15px;
+  line-height: 20px;
+  transition: background-color 150ms, border-color 150ms;
+}
+.shell-a .sa-header[data-scrolled] {
+  border-color: var(--line);
+  background: #fff;
+}
+.shell-a .sa-home {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+}
+.shell-a .sa-home span {
+  font: 600 18px/1 var(--font-sans, "IBM Plex Sans", sans-serif);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.shell-a .sa-tools,
+.shell-a .sa-tools ul,
+.shell-a .sa-lang {
+  display: flex;
+  align-items: center;
+}
+.shell-a .sa-tools {
+  margin-right: -10px;
+}
+.shell-a .sa-tools a,
+.shell-a .sa-tools button {
+  position: relative;
+  display: inline-flex;
+  height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  cursor: pointer;
+  transition: color 150ms;
+}
+.shell-a .sa-tools a:hover,
+.shell-a .sa-tools button:hover,
+.shell-a .sa-home:hover {
+  color: var(--blue);
+}
+.shell-a .sa-tools [aria-current]::after,
+.shell-a .sa-lang [aria-pressed="true"]::after {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  height: 2px;
+  background: var(--blue);
+  content: "";
+}
+.shell-a .sa-lang button {
+  padding: 0 10px;
+}
+.shell-a .sa-lang [aria-pressed="false"] {
+  color: var(--grey);
+}
+.shell-a .sa-cv svg {
+  width: 16px;
+  height: 16px;
+}
+.shell-a .sa-page :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.shell-a .sa-page [data-heading]:focus-visible {
+  outline: none; /* focus is put there for screen readers; it is not a control */
+}
+.shell-a .sa-page ::selection {
+  background: var(--blue);
+  color: #fff;
+}
+/* The site scrolls to 5rem above a section; the projects fill the window, so they land at its top edge. */
+.shell-a #work {
+  scroll-margin-top: -5rem;
+}
+/* Pictures that stand in for the 3D scene where there is no WebGL. */
+.shell-a .still {
+  display: none;
+}
+.shell-a [data-stage="fallback"] .still,
+.shell-a :has(> [data-stage="fallback"]) .still {
+  display: block;
+}
+/* The 3D moment under the projects: each option gives it its size. */
+.shell-a .sa-moment {
+  position: relative;
+}
+.shell-a .sa-moment-stage {
+  position: absolute;
+  inset: 0;
+}
+.shell-a .sa-moment img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 767px) {
+  .shell-a {
+    --gutter: 20px;
+  }
+}
+@media (max-width: 639px) {
+  .shell-a .sa-tools nav {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .shell-a .sa-back ~ .sa-tools .sa-cv svg {
+    display: none;
+  }
+}

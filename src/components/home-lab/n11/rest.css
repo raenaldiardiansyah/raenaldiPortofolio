@@ -1,0 +1,80 @@
+/* ---------- the rest: beside the path ---------- */
+/* From --lift over the end of the warehouse's floor, where the robot drives out of it, to the place in the closing scene
+   where that takes it over. Over the canvas, behind the words. */
+.n11 .down {
+  position: relative;
+}
+.n11 .choose {
+  z-index: 1; /* on a phone the robot drives under the names */
+}
+.n11 .ride[data-open] + .down .rail {
+  visibility: hidden;
+}
+.n11 .rail {
+  position: absolute;
+  top: calc(var(--lift) * -1);
+  bottom: calc(var(--end) + var(--home) * 0.6);
+  left: var(--road);
+  width: 0;
+}
+.n11 .rail::before,
+.n11 .trail i::before {
+  position: absolute;
+  bottom: 0;
+  left: -2px;
+  width: 4px;
+  background: var(--blue);
+  content: "";
+}
+.n11 .rail::before {
+  top: 0;
+  bottom: calc(var(--home) * 0.4 - 1px);
+  opacity: 0.28; /* still ahead of it */
+}
+.n11 :is(.rider, .trail i) {
+  position: sticky;
+  top: 62svh;
+  display: block;
+  height: 0;
+}
+/* What lies behind it, from the start of the path only. */
+.n11 .trail {
+  position: absolute;
+  inset: 0 -2px;
+  overflow: clip;
+}
+.n11 .trail i::before {
+  left: 0;
+  height: 100vh;
+}
+.n11 .rider img {
+  position: absolute;
+  bottom: calc(var(--robot) * -0.356px);
+  left: calc(var(--robot) * -0.365px);
+  width: calc(var(--robot) * 0.933px);
+  max-width: none;
+}
+.n11 .rider:is([data-in], [data-home]) img {
+  visibility: hidden;
+}
+/* Without the scene, or without motion, the pictures have their own robots and the line is whole. */
+.n11:has(.stage[data-stage="fallback"], .stage [data-stage="fallback"]) .rail .rider {
+  display: none;
+}
+.n11:has(.stage[data-stage="fallback"], .stage [data-stage="fallback"]) .rail::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .n11 .rail .rider {
+    display: none;
+  }
+  .n11 .rail::before {
+    opacity: 1;
+  }
+}
+.n11 .ending {
+  padding-bottom: var(--end);
+}
+.n11 .ending .home {
+  height: var(--home);
+}

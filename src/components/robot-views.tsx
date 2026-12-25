@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Boxes, Pause, Play, Route } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import ModelViewer from "./model-viewer";
 import { ThreeCanvas } from "./three/three-canvas";
 import { SceneSkeleton } from "./three/scene-skeleton";
@@ -13,9 +13,9 @@ const grey = `#${GREY.getHexString()}`;
 const signal = `#${SIGNAL.getHexString()}`;
 
 type View = "hardware" | "navigation";
-const VIEWS: { id: View; label: { en: string; id: string }; icon: ReactNode }[] = [
-  { id: "hardware", label: { en: "Hardware", id: "Perangkat keras" }, icon: <Boxes className="size-4" aria-hidden="true" /> },
-  { id: "navigation", label: { en: "Navigation", id: "Navigasi" }, icon: <Route className="size-4" aria-hidden="true" /> },
+const VIEWS: { id: View; label: { en: string; id: string } }[] = [
+  { id: "hardware", label: { en: "Hardware", id: "Perangkat keras" } },
+  { id: "navigation", label: { en: "Navigation", id: "Navigasi" } },
 ];
 
 /**
@@ -23,7 +23,7 @@ const VIEWS: { id: View; label: { en: string; id: string }; icon: ReactNode }[] 
  * map while pure pursuit steers along the route). Tabs switch between them; only the open one is on the GPU.
  * In both, a switch hitches a cart of goods behind the robot or lets it go.
  */
-export function RobotViews({ model }: { model: { label: string } }) {
+export function RobotViews({ model, dark }: { model: { label: string }; dark?: boolean }) {
   const { lang, t } = useLang();
   const [towing, setTowing] = useState(false);
   const [view, setView] = useState<View>("hardware");
@@ -41,12 +41,12 @@ export function RobotViews({ model }: { model: { label: string } }) {
 
   return (
     <figure>
-      <div className="border border-b-0 sm:flex sm:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
         <div
           role="tablist"
           aria-label={t("How to look at the robot", "Cara melihat robot")}
           onKeyDown={onKey}
-          className="grid grid-cols-2 sm:flex"
+          className="flex gap-6"
         >
           {VIEWS.map((v, i) => {
             const on = v.id === view;
@@ -63,29 +63,26 @@ export function RobotViews({ model }: { model: { label: string } }) {
                 aria-controls={`robot-panel-${v.id}`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setView(v.id)}
-                className={`relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 px-5 text-sm transition-colors duration-150 ${
-                  on ? "text-background" : "text-muted-foreground hover:text-foreground"
+                className={`relative inline-flex h-11 min-w-11 cursor-pointer items-center text-base transition-colors duration-150 ${
+                  on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {on && (
                   <motion.span
                     layoutId="robot-view"
                     aria-hidden="true"
-                    className="absolute inset-0 bg-foreground"
+                    className="absolute inset-x-0 bottom-1.5 h-0.5 bg-signal"
                     transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
                   />
                 )}
-                <span className="relative inline-flex items-center gap-2">
-                  {v.icon}
-                  {v.label[lang]}
-                </span>
+                {v.label[lang]}
               </button>
             );
           })}
         </div>
-        <label className="flex h-11 cursor-pointer items-center justify-between gap-3 border-t px-4 text-sm sm:border-t-0">
+        <label className="flex h-11 cursor-pointer items-center gap-3 text-base">
           {t("Tow a cart", "Derek troli")}
-          <Switch checked={towing} onCheckedChange={setTowing} className="data-[state=checked]:bg-signal" />
+          <Switch checked={towing} onCheckedChange={setTowing} className="data-[state=checked]:bg-signal data-[state=unchecked]:bg-muted-foreground/50" />
         </label>
       </div>
 
@@ -100,7 +97,7 @@ export function RobotViews({ model }: { model: { label: string } }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
         >
-          {view === "hardware" ? <ModelViewer label={model.label} towing={towing} /> : <NavigationView towing={towing} />}
+          {view === "hardware" ? <ModelViewer label={model.label} towing={towing} /> : <NavigationView towing={towing} dark={dark} />}
         </motion.div>
       </AnimatePresence>
 
@@ -117,14 +114,14 @@ export function RobotViews({ model }: { model: { label: string } }) {
   );
 }
 
-function NavigationView({ towing }: { towing: boolean }) {
+function NavigationView({ towing, dark }: { towing: boolean; dark?: boolean }) {
   const { t } = useLang();
   const still = useReducedMotion() ?? false;
   const [paused, setPaused] = useState(false);
   const [stats, setStats] = useState<NavStats>({ mapped: 0, curvature: 0, progress: 0 });
   // Seen from above with the aisle running left to right, a positive curvature turns the robot to its right.
   // The scene reads `paused` and `towing` every frame and reports a few times a second; one object for the life of the view.
-  const control = useRef<NavControl>({ paused: false, towing, report: setStats }).current;
+  const control = useRef<NavControl>({ paused: false, towing, dark, report: setStats }).current;
   control.towing = towing;
   const setup = useMemo(() => navigationScene(control), [control]);
 
@@ -135,7 +132,7 @@ function NavigationView({ towing }: { towing: boolean }) {
   const pct = Math.round(stats.mapped * 100);
 
   return (
-    <div className="relative aspect-[4/5] w-full border bg-card md:aspect-video md:max-h-[calc(100svh-7rem)]">
+    <div data-view="map" className="relative aspect-[4/5] w-full border bg-card md:aspect-video md:max-h-[calc(100svh-7rem)]">
       <ThreeCanvas setup={setup} className="absolute inset-0" skeleton={<SceneSkeleton kind="map" />} />
 
       {/* Readouts: what the robot knows right now. */}

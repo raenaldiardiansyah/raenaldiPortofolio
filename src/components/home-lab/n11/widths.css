@@ -1,0 +1,188 @@
+@media (min-width: 1680px) {
+  .n11 {
+    --gutter: 56px;
+  }
+}
+@media (max-width: 1199px) {
+  .n11 .ride:not([data-open]) .names {
+    height: 124px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .n11 .frame {
+    bottom: 136px;
+  }
+  .n11 .cap {
+    bottom: 96px; /* clear of Previous and Next */
+  }
+}
+@media (max-width: 899px) {
+  .n11 .sa-footer ul :is(a, button) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .n11 .sa-footer ul {
+    gap: 0;
+  }
+  /* The warehouse above, the names in two columns under it. */
+  .n11 .frame {
+    inset: 116px 0 calc(4 * 52px + 28px);
+  }
+  .n11 .pane h2 {
+    top: 72px;
+    font-size: 26px;
+  }
+  .n11 .pane small {
+    top: 78px;
+  }
+  .n11 .ride:not([data-open]) .names {
+    left: var(--gutter);
+    bottom: 12px;
+    height: auto;
+    column-gap: 20px;
+    box-shadow: calc(var(--gutter) * -1) 0 #fff, var(--gutter) 0 #fff, 0 12px #fff, -20px 12px #fff, 20px 12px #fff;
+    grid-template-columns: 1fr 1fr;
+  }
+  .n11 .ride:not([data-open]) .names a {
+    display: flex;
+    min-height: 51px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  /* The product above, its words below, a bar at the foot. */
+  .n11 [data-open] .pane h2 {
+    clip-path: inset(50%);
+  }
+  .n11 [data-open] .names {
+    top: 50svh;
+    right: var(--gutter);
+    bottom: 64px;
+    align-content: start;
+    justify-items: stretch;
+    visibility: hidden;
+    grid-template-columns: 1fr 1fr;
+  }
+  .n11 [data-open] .names[data-all] {
+    visibility: visible;
+  }
+  .n11 [data-open] .names a {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .n11 [data-open] .names li::before {
+    right: auto;
+    bottom: 2px;
+    width: 32px;
+  }
+  .n11 .words {
+    top: 50svh;
+    right: var(--gutter);
+    bottom: 64px;
+    width: auto;
+    max-width: 560px;
+  }
+  .n11 .words[data-hide] {
+    visibility: hidden;
+  }
+  .n11 .words h3 {
+    font-size: 34px;
+  }
+  .n11 .words .meta {
+    margin-top: 6px;
+  }
+  .n11 .words .sum {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .n11 .words .go {
+    margin-top: 14px;
+  }
+  .n11 [data-inside="web"] .sum,
+  .n11 .ride:has([data-stage="fallback"]) .sum {
+    display: none;
+  }
+  .n11 .cap {
+    position: static;
+    margin-top: 8px;
+  }
+  .n11 .bar {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 56px;
+    justify-content: space-between;
+    padding: 0 var(--gutter);
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .n11 .bar .count {
+    color: #f3f5f7;
+    pointer-events: auto;
+    text-decoration: underline #4d8be6 1.5px;
+  }
+  .n11 .pin {
+    font-size: 14px;
+  }
+  .n11 .pic {
+    top: 28svh;
+    left: var(--gutter);
+    width: calc(100vw - 2 * var(--gutter));
+    max-height: 38svh;
+  }
+}
+@media (max-width: 767px) {
+  .n11 {
+    --strip: 54px;
+    --road: 32px;
+    --home: 320px;
+    --lift: 150px;
+    --end: 64px;
+  }
+}
+
+/* Without motion the closing picture stands in for the scene: the line meets the one in it. */
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .n11 {
+    --road: 3.9vw;
+  }
+}
+
+/* A small phone, or one whose browser takes its share of the height: the name, the buttons and the bar come first. */
+@media (max-width: 899px) and (max-height: 740px) {
+  .n11 .words :is(.sum, .cap) {
+    display: none;
+  }
+}
+/* A phone on its side: the names in rows of four, an open project's words beside it. light.ts puts the project there. */
+@media (max-width: 899px) and (max-height: 480px) {
+  .n11 .frame {
+    inset: 60px 0 calc(2 * 52px + 16px);
+  }
+  .n11 .ride .names,
+  .n11 .ride:not([data-open]) .names {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .n11 [data-open] .names,
+  .n11 .words {
+    top: 72px;
+  }
+  .n11 .words {
+    right: 52%;
+  }
+  .n11 .words h3 {
+    font-size: 30px;
+  }
+  .n11 .pic {
+    top: 72px;
+    left: 50%;
+    width: calc(50vw - var(--gutter));
+    max-height: calc(100svh - 144px);
+  }
+}
+/* The same on the largest phones: Previous and Next lead to the other projects. */
+@media (min-width: 900px) and (max-height: 480px) {
+  .n11 [data-open] :is(.names, .pane h2),
+  .n11 .words :is(.sum, .cap) {
+    display: none;
+  }
+}

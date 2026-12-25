@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { about, EMAIL, experience, GITHUB, languages, LINKEDIN, role, skills } from "../../../data/profile";
 import { STATUS, projectsIn } from "../../../data/projects.id";
 import { useLang } from "../../../lib/lang";
+import { ContactForm, CopyEmail } from "../../contact-form";
 import { CvDialog } from "../../cv-dialog";
 import { useLead } from "../../home-lab/shell-a/shell";
 import { ExternalLink } from "../../site-layout";
@@ -22,7 +23,7 @@ export default function H07() {
   const show = (name: Name, block: ScrollLogicalPosition) => {
     setOpen(name);
     clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => root.current?.querySelector(`[data-name="${name}"]`)?.scrollIntoView({ block }), 320);
+    timer.current = window.setTimeout(() => root.current?.querySelector(`[data-name="${name}"]${block === "start" ? "" : " h2"}`)?.scrollIntoView({ block }), 320);
   };
 
   // The header's About link must land on an open drawer.
@@ -128,15 +129,14 @@ export default function H07() {
           {t("Contact", "Kontak")}
         </h2>
         <div>
-          <a className="h07-mail" href={`mailto:${EMAIL}`}>
+          <p className="h07-mail">
             {EMAIL.split("@")[0]}
             <wbr />@{EMAIL.split("@")[1]}
-          </a>
+          </p>
+          <ContactForm />
           <ul>
             <li>
-              <a href={`mailto:${EMAIL}`} className="h07-btn">
-                {t("Send an email", "Kirim email")}
-              </a>
+              <CopyEmail />
             </li>
             <li>
               <ExternalLink href={LINKEDIN}>LinkedIn</ExternalLink>

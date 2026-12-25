@@ -2,10 +2,8 @@
 .p02 :is(h2, h3, p, ul, ol, dl, dd) { margin: 0; }
 .p02 :is(ul, ol) { padding: 0; list-style: none; }
 
-.p02 h2 { font: inherit; }
-.p02 .drawer + .drawer, .p02 nav { border-top: 1px solid var(--ink); }
-.p02 nav { border-bottom: 1px solid var(--ink); }
-.p02 nav .row + .row { border-top: 1px solid var(--ink); }
+.p02 h2 { font: inherit; scroll-margin-top: 56px; }
+.p02 .drawer { border-bottom: 1px solid var(--ink); }
 
 .p02 .row {
   position: relative;
@@ -36,7 +34,7 @@
   transform-origin: left;
   transition: transform 300ms ease;
 }
-.p02 .row[aria-expanded="false"]:hover::before, .p02 a.row:hover::before,
+.p02 .row[aria-expanded="false"]:hover::before,
 .p02 .row:focus-visible::before { transform: scaleX(1); }
 
 .p02 .name {
@@ -59,9 +57,8 @@
 }
 /* Open, the content itself says it. */
 .p02 .on .hint { opacity: 0; }
-.p02 a.row .hint { font-size: clamp(18px, 1.6vw, 24px); color: var(--ink); }
 
-.p02 .sign, .p02 .arrow { grid-column: 12; justify-self: end; }
+.p02 .sign { grid-column: 12; justify-self: end; }
 .p02 .sign { position: relative; width: 28px; height: 28px; }
 .p02 .sign::before, .p02 .sign::after {
   content: "";
@@ -73,9 +70,6 @@
 }
 .p02 .sign::after { transform: rotate(90deg); }
 .p02 .on .sign::after { transform: rotate(0deg); }
-.p02 .arrow { font-size: 32px; font-weight: 300; line-height: 1; transition: transform 200ms ease; }
-.p02 a.row:hover .arrow { transform: translateX(4px); }
-.p02 a.row.back:hover .arrow { transform: translateX(-4px); }
 
 .p02 .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 300ms ease, visibility 300ms; }
 .p02 .on .fold { grid-template-rows: 1fr; visibility: visible; }
@@ -105,6 +99,33 @@
 .p02 .log ul li { padding: 4px 0 12px; font-size: 17px; line-height: 1.6; }
 .p02 .log ul li + li { padding-top: 12px; border-top: 1px solid var(--line); }
 
+/* The way on: filled doors with an arrow, apart from the drawers, so nobody takes one for the other. */
+.p02 nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 72px; padding: 0 var(--gutter); }
+.p02 .door {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 20px;
+  padding: 28px;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms, color 150ms;
+}
+.p02 .door .label { color: var(--grey); font-size: 15px; }
+.p02 .door b { font-size: clamp(20px, 1.9vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.p02 .door .arrow { display: grid; grid-row: 1 / span 2; width: 56px; height: 56px; place-items: center; border-radius: 50%; background: var(--ink); color: #fff; font-size: 24px; transition: transform 200ms ease; }
+.p02 .door.next { grid-column: 2; grid-template-columns: minmax(0, 1fr) 56px; text-align: right; }
+.p02 .door.next .arrow { grid-column: 2; }
+.p02 .door.next :is(.label, b) { grid-column: 1; }
+.p02 .door:is(:hover, :focus-visible) { background: var(--ink); color: #fff; }
+.p02 .door:is(:hover, :focus-visible) .label { color: #c3cad3; }
+.p02 .door:is(:hover, :focus-visible) .arrow { background: #fff; color: var(--ink); transform: translateX(-4px); }
+.p02 .door.next:is(:hover, :focus-visible) .arrow { transform: translateX(4px); }
+.p02 .door:active { background: var(--blue); }
+.p02 .door:active .label { color: #fff; }
+
 /* The shared versions block, laid on the same twelve columns. */
 .p02 .hardware [role="tablist"] { margin-bottom: 8px; }
 .p02 .hardware > div > div:last-child { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-items: start; }
@@ -131,9 +152,11 @@
   .p02 .row { grid-template-columns: minmax(0, 1fr) 28px; row-gap: 2px; align-content: center; min-height: 76px; padding-block: 12px; }
   .p02 .name { grid-column: 1; font-size: 28px; }
   .p02 .hint { grid-column: 1; grid-row: 2; font-size: 15px; }
-  .p02 a.row .hint { font-size: 16px; }
-  .p02 .sign, .p02 .arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .p02 .sign { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .p02 .in { padding-bottom: 40px; }
+  .p02 nav { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 48px; }
+  .p02 .door { padding: 20px; }
+  .p02 .door.next { grid-column: 1; }
   .p02 .facts > div { grid-column: 1 / -1; }
   .p02 .facts { row-gap: 24px; }
   .p02 .stack ul { grid-template-columns: 1fr 1fr; }

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import type { Project } from "../../../data/projects";
 import type { StoryProps } from "../../../pages/Project";
@@ -6,20 +6,31 @@ import { useLang } from "../../../lib/lang";
 import { ProjectVersions } from "../../../components/project-versions";
 import "./style.css";
 
-// Keyed by project, so the next one starts with its own drawers: only the overview open.
+// Keyed by project, so the next one starts with its own drawers: the overview and "My part" open.
 export default function P02(props: StoryProps) {
   return <Drawers key={props.p.slug} {...props} />;
 }
 
 function Drawers({ p, version, onVersion, previous, next, to }: StoryProps) {
   const { lang, t } = useLang();
-  const [open, setOpen] = useState<string[]>(["overview"]);
+  const [open, setOpen] = useState<string[]>(["overview", "part"]);
+  const root = useRef<HTMLDivElement>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  /** The overview goes its own way; of the others one is open at a time. */
+  const toggle = (id: string) => {
+    if (open.includes(id)) return setOpen(open.filter((x) => x !== id));
+    setOpen([...open.filter((x) => id === "overview" || x === "overview"), id]);
+    // The one above has closed by then: bring this one back if it slid away under the header.
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => root.current?.querySelector(`[data-id="${id}"] h2`)?.scrollIntoView({ block: "nearest" }), 320);
+  };
   const drawer = (id: string, title: string, hint: string, children: ReactNode) => {
     const on = open.includes(id);
     return (
-      <section className={on ? "drawer on" : "drawer"}>
+      <section className={on ? "drawer on" : "drawer"} data-id={id}>
         <h2>
-          <button type="button" className="row" aria-expanded={on} aria-controls={`p02-${id}`} onClick={() => setOpen(on ? open.filter((x) => x !== id) : [...open, id])}>
+          <button type="button" className="row" aria-expanded={on} aria-controls={`p02-${id}`} onClick={() => toggle(id)}>
             <span className="name">{title}</span>
             <span className="hint">{hint}</span>
             <span className="sign" aria-hidden="true" />
@@ -39,16 +50,16 @@ function Drawers({ p, version, onVersion, previous, next, to }: StoryProps) {
     [t("Timeline", "Waktu"), p.timeline],
   ];
   const months = Array.from(new Set(p.log?.map((e) => e.date)));
-  const more = (to_: string, label: string, other: Project, back?: boolean) => (
-    <Link href={to_} className={back ? "row back" : "row"}>
-      <span className="name">{label}</span>
-      <span className="hint">{other.title}</span>
-      <span className="arrow" aria-hidden="true">{back ? "←" : "→"}</span>
+  const door = (side: "previous" | "next", label: string, other: Project) => (
+    <Link href={to(other.slug)} className={`door ${side}`}>
+      <span className="arrow" aria-hidden="true">{side === "next" ? "→" : "←"}</span>
+      <span className="label">{label}</span>
+      <b>{other.title}</b>
     </Link>
   );
 
   return (
-    <div className="p02">
+    <div className="p02" ref={root}>
       {drawer("overview", t("Overview", "Ringkasan"), p.overview[0],
         <div className={p.overview.length > 1 ? "overview two" : "overview"}>
           {p.overview.map((x) => <p key={x}>{x}</p>)}
@@ -95,8 +106,8 @@ function Drawers({ p, version, onVersion, previous, next, to }: StoryProps) {
           </ol>,
         )}
       <nav aria-label={t("More projects", "Proyek lain")}>
-        {previous && more(to(previous.slug), t("Previous", "Sebelumnya"), previous, true)}
-        {next && more(to(next.slug), t("Next", "Berikutnya"), next)}
+        {previous && door("previous", t("Previous project", "Proyek sebelumnya"), previous)}
+        {next && door("next", t("Next project", "Proyek berikutnya"), next)}
       </nav>
     </div>
   );

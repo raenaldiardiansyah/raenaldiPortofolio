@@ -201,7 +201,10 @@ export default async function scene(s: Studio) {
       const screens = scrolled();
       // Critically damped behind the scroll, so a mouse wheel does not jerk it.
       const want = s.reduceMotion ? +(screens > 0.5) : span(screens, 0.03, 0.97), w = 8;
-      const jump = !dt || s.reduceMotion || (t < 1 && want > 0.9 && !working);
+      const stage = ride.getBoundingClientRect().bottom / window.innerHeight;
+      // The page's own robot is on its path by now: this one has left, however quickly somebody came past here.
+      const past = !!rider && !s.reduceMotion && !show.chosen && stage < 0.62;
+      const jump = !dt || s.reduceMotion || past || (t < 1 && want > 0.9 && !working);
       if (jump) (u = want), (drift = 0);
       const lag = u - want, m = (drift + w * lag) * dt, f = Math.exp(-w * dt);
       u = want + (lag + m) * f;
@@ -250,7 +253,7 @@ export default async function scene(s: Studio) {
         Object.assign(gap, { x: p.x - pose.x, z: p.z - pose.z, heading: turned(pose.heading, p.heading) });
         work.leave();
       }
-      const night = show.night, look = show.look, stage = ride.getBoundingClientRect().bottom / window.innerHeight;
+      const night = show.night, look = show.look;
       const exit = s.reduceMotion || !rider ? 0 : span(screens, 1.03, 1.29);
       settling += (+working - settling) * (1 - Math.exp(-dt * 5));
       if (s.reduceMotion) settling = +working;
@@ -280,7 +283,7 @@ export default async function scene(s: Studio) {
 
       /* ---------- the light ---------- */
       show.update(t, dt, { key: 1, env: 1, rim: 1, shadow: THREE.MathUtils.lerp(2, 1.15, span(u, 0.4, 0.9)) });
-      if (gone) amr.root.visible = false;
+      if (gone || past) amr.root.visible = false;
       amr.update(t, dt);
       const wide = span(u, 0.25, 0.65), radius = THREE.MathUtils.lerp(THREE.MathUtils.lerp(1, FLOOR + 0.9 * exit, wide), 2.4, night);
       const at0 = show.chosen ? show.chosen.root.getWorldPosition(middle) : middle.set(0, 0, START);

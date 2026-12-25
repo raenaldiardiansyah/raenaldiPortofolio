@@ -48,11 +48,3 @@
 .shell-a .rest .mail a:hover {
   text-decoration-color: currentColor;
 }
-/* Pictures that stand in for the 3D scene where there is no WebGL. */
-.shell-a .still {
-  display: none;
-}
-.shell-a [data-stage="fallback"] .still,
-.shell-a :has(> [data-stage="fallback"]) .still {
-  display: block;
-}

@@ -121,6 +121,14 @@
 .shell-a #work {
   scroll-margin-top: -5rem;
 }
+/* Pictures that stand in for the 3D scene where there is no WebGL. */
+.shell-a .still {
+  display: none;
+}
+.shell-a [data-stage="fallback"] .still,
+.shell-a :has(> [data-stage="fallback"]) .still {
+  display: block;
+}
 /* The 3D moment under the projects: each option gives it its size. */
 .shell-a .sa-moment {
   position: relative;

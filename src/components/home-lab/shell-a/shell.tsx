@@ -3,7 +3,7 @@
 // Same items and behaviour as SiteLayout; the options restyle the header through --gutter and their own font.
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowUp, Download } from "lucide-react";
-import { EMAIL, GITHUB, lead, LINKEDIN } from "../../../data/profile";
+import { GITHUB, lead, LINKEDIN } from "../../../data/profile";
 import { useLang, type Lang } from "../../../lib/lang";
 import { CvDialog } from "../../cv-dialog";
 import { ExternalLink } from "../../site-layout";
@@ -167,7 +167,7 @@ function RevealFooter({ home }: { home: string }) {
                 <ExternalLink href={LINKEDIN}>LinkedIn</ExternalLink>
               </li>
               <li>
-                <a href={`mailto:${EMAIL}`} className="link">
+                <a href={`${home}#contact`} className="link">
                   Email
                 </a>
               </li>

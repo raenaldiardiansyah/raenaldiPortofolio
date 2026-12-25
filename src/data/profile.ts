@@ -4,6 +4,9 @@ type Text = { en: string; id: string };
 
 export const NAME = "Raenaldi Ardiansyah Sidik";
 export const EMAIL = "raenaldi.ardiansyah30@gmail.com";
+/** Where the contact form sends to. Made for the browser, so it is no secret: get one for the address above at web3forms.com.
+ *  Until it is filled in, the form says that it could not send. */
+export const WEB3FORMS_KEY = "";
 /** Shown on the CV only, not on the site. */
 export const PHONE = "089602788393";
 export const GITHUB = "https://github.com/raenaldiardiansyah";

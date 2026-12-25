@@ -13,6 +13,9 @@
   border-bottom: 0;
   scroll-margin-top: 72px;
 }
+.h07 h2 {
+  scroll-margin-top: 56px;
+}
 .h07 .h07-front,
 .h07 .h07-contact {
   display: grid;
@@ -200,18 +203,85 @@
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.h07 .h07-btn {
+.h07 .contact-form {
+  display: grid;
+  max-width: 760px;
+  margin-bottom: 24px;
+  gap: 20px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.h07 .contact-form .wide {
+  grid-column: 1 / -1;
+}
+.h07 .contact-form label {
+  font-size: 15px;
+  font-weight: 700;
+}
+.h07 .contact-form :is(label input, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1px solid #7a828d;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* smaller, and an iPhone zooms in */
+  font-weight: 400;
+  line-height: 1.5;
+}
+.h07 .contact-form textarea {
+  min-height: 136px;
+  resize: vertical;
+}
+.h07 .contact-form .trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.h07 .contact-form .foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.h07 .contact-form [role="status"] {
+  flex: 1 1 200px;
+  color: var(--grey);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.h07 .contact-form [data-state="sent"] {
+  color: #11683a;
+  font-weight: 700;
+}
+.h07 .contact-form [data-state="failed"] {
+  color: #b3261e;
+  font-weight: 700;
+}
+.h07 .contact-form [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.h07 :is(.h07-btn, .contact-form button) {
   display: inline-flex;
   min-height: 48px;
   align-items: center;
   padding: 0 24px;
   border-radius: 6px;
+  border: 0;
   background: var(--ink);
   color: #fff;
+  font: inherit;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
 }
-.h07 .h07-btn:hover {
+.h07 :is(.h07-btn, .contact-form button):hover {
   background: var(--blue);
 }
 @media (max-width: 1199px) {
@@ -269,6 +339,9 @@
   }
   .h07 .h07-mail {
     font-size: 18px;
+  }
+  .h07 .contact-form {
+    grid-template-columns: minmax(0, 1fr);
   }
   .h07 .h07-contact ul {
     column-gap: 20px;

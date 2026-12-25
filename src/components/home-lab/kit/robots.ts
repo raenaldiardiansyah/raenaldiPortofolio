@@ -195,6 +195,24 @@ export async function loadRobot(
       left = l;
       right = r;
     },
+    /** The same robot once more, whole and without its cart, for another stage. It shares every shape and finish, so there
+     *  is nothing to build. */
+    twin() {
+      const copy = root.clone(), nodes: THREE.Object3D[] = [], theirs: THREE.Object3D[] = [];
+      root.traverse((o) => void nodes.push(o));
+      copy.traverse((o) => void theirs.push(o));
+      const same = (o: THREE.Object3D) => theirs[nodes.indexOf(o)];
+      const turning = wheels.map((w) => ({ ...w, spin: same(w.spin) })), scanner = head && same(head);
+      return {
+        root: copy,
+        roll(l: number, r = l) {
+          for (const w of turning) w.spin.rotation.z -= (w.right ? r : l) / w.radius;
+        },
+        update(_t: number, dt: number) {
+          if (scanner && !s.reduceMotion) scanner.rotation.y += dt * 2.4;
+        },
+      };
+    },
     /** Bounds with every part out where `end` and `spread` put it, for framing the exploded view. */
     apartBox() {
       const now = parts.map((p) => p.apart);

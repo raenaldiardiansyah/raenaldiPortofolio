@@ -177,7 +177,7 @@ function RevealFooter({ home }: { home: string }) {
         <div>
           <p
             aria-hidden="true"
-            className="pointer-events-none -ml-[0.05em] select-none whitespace-nowrap text-[min(calc((100vw-4rem)*0.27),18.75rem)] font-semibold leading-[0.78] tracking-[-0.05em] text-foreground"
+            className="pointer-events-none -ml-[0.05em] select-none whitespace-nowrap text-[min(calc((100vw-4rem)*0.26),18rem)] font-semibold leading-[0.78] tracking-[-0.05em] text-foreground"
           >
             Raenaldi
           </p>

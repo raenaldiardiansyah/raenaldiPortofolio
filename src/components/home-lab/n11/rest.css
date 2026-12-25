@@ -1,7 +1,4 @@
 /* ---------- the rest: beside the path ---------- */
-.n11 .rest {
-  position: relative;
-}
 /* From --lift over the end of the warehouse's floor, where the robot drives out of it, to the place in the closing scene
    where that takes it over. Over the canvas, behind the words. */
 .n11 .down {
@@ -75,81 +72,9 @@
     opacity: 1;
   }
 }
-.n11 .rest .home {
-  height: var(--home);
-  margin: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--gutter) - var(--beside));
-}
-.n11 .rest section {
-  max-width: 720px;
-  margin-left: var(--beside);
-  padding: 64px 0;
-}
-.n11 .rest .part-now {
-  padding-top: 72px;
-}
-.n11 .rest .body {
-  max-width: 640px;
-  margin-top: 20px;
-  font-size: 18px;
-  line-height: 1.6;
-}
-.n11 .rest .go {
-  margin-top: 8px;
-  font-weight: 700;
-}
-.n11 .part-about .body,
-.n11 .part-xp ol {
-  display: grid;
-  gap: 20px;
-}
-.n11 .part-xp ol {
-  gap: 40px;
-}
-.n11 .part-xp .when {
-  color: var(--grey);
-  font-size: 15px;
-}
-.n11 .part-xp h3 {
-  font-size: 20px;
-  font-weight: 700;
-}
-.n11 .part-xp .what p,
-.n11 .part-xp ul {
-  font-size: 16px;
-}
-.n11 .part-xp ul {
-  margin-top: 10px;
-}
-.n11 .part-skills dl {
-  display: grid;
-  gap: 12px;
-}
-.n11 .part-skills dt,
-.n11 .part-skills dd {
-  display: inline;
-}
-.n11 .part-skills dt {
-  margin-right: 8px;
-  font-weight: 700;
-}
-.n11 .rest .part-contact {
-  max-width: none;
+.n11 .ending {
   padding-bottom: var(--end);
 }
-.n11 .rest .mail {
-  margin-bottom: 20px;
-  font-size: min(6vw, 32px);
-  font-weight: 700;
-}
-.n11 .rest .part-contact li .send {
-  height: 52px;
-  padding: 0 24px;
-  border-radius: 6px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-}
-.n11 .rest .part-contact li .send:hover {
-  background: var(--blue);
+.n11 .ending .home {
+  height: var(--home);
 }

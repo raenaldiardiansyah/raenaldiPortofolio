@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Stage, type StageProps } from "../kit";
 
-export function Moment({ scene, still, className = "", children }: { scene: StageProps<unknown>["scene"]; still: string; className?: string; children?: ReactNode }) {
+/** `early`: build it as soon as the page stands still, however far away it is, so that never happens in the middle of a scroll. */
+export function Moment({ scene, still, early, className = "", children }: { scene: StageProps<unknown>["scene"]; still: string; early?: boolean; className?: string; children?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -12,6 +13,20 @@ export function Moment({ scene, still, className = "", children }: { scene: Stag
     watch.observe(box.current!);
     return () => watch.disconnect();
   }, []);
+  useEffect(() => {
+    if (!early || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let quiet = 0;
+    const wait = () => {
+      clearTimeout(quiet);
+      quiet = window.setTimeout(() => setNear(true), 500);
+    };
+    wait();
+    window.addEventListener("scroll", wait, { passive: true });
+    return () => {
+      clearTimeout(quiet);
+      window.removeEventListener("scroll", wait);
+    };
+  }, [early]);
   // shortcut: as in shared-b/moment.tsx, a stage the page jumped to can take itself for off screen and never draw; moving it
   // away for a moment makes it look again. Drop this once three-canvas.tsx reads the last visibility report, not the first.
   useEffect(() => {

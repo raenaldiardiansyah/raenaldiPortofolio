@@ -75,7 +75,8 @@ export function highlight(s: Studio, amr: Thing) {
       measure();
       const robot = !!chosen!.out, w = s.host.clientWidth;
       // On a phone the AMR stands left of the middle: its parts' names need the room on the right.
-      const rect = phone() ? { x: chosen === amr && w < 600 ? -0.07 : 0.05, y: 0.1, w: 0.9, h: 0.38 } : robot ? { x: 0.4, y: 0.1, w: 0.56, h: 0.82 } : { x: 0.37, y: 0.175, w: 0.6, h: 0.62 };
+      const under = s.host.clientHeight <= 480 ? 0.175 : Math.max(0.175, 190 / s.host.clientHeight); // a screen starts below the two rows of names
+      const rect = phone() && s.host.clientHeight <= 480 ? { x: 0.5, y: 0.17, w: 0.46, h: 0.66 } : phone() ? { x: chosen === amr && w < 600 ? -0.07 : 0.05, y: 0.1, w: 0.9, h: 0.38 } : robot ? { x: 0.4, y: 0.1, w: 0.56, h: 0.82 } : { x: 0.37, y: under, w: 0.6, h: 0.795 - under };
       return { fit: box, azimuth: robot && chosen !== amr ? 65 : 90, elevation: robot ? 14 : 1, fov: 24, pad: !robot ? 0.02 : phone() ? (w < 600 ? -0.02 : 0.04) : chosen === amr ? -0.12 : 0.03, rect };
     },
     /** Before the camera. `day` is the light of the place he comes from. */

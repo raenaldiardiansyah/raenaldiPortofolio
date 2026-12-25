@@ -11,6 +11,9 @@
   .n11 .frame {
     bottom: 136px;
   }
+  .n11 .cap {
+    bottom: 96px; /* clear of Previous and Next */
+  }
 }
 @media (max-width: 899px) {
   .n11 .sa-footer ul :is(a, button) {
@@ -20,10 +23,6 @@
   }
   .n11 .sa-footer ul {
     gap: 0;
-  }
-  .n11 .rest .mail a {
-    display: inline-block;
-    min-height: 44px;
   }
   /* The warehouse above, the names in two columns under it. */
   .n11 .frame {
@@ -58,9 +57,8 @@
     top: 50svh;
     right: var(--gutter);
     bottom: 64px;
-    display: grid;
-    max-width: none;
     align-content: start;
+    justify-items: stretch;
     visibility: hidden;
     grid-template-columns: 1fr 1fr;
   }
@@ -133,11 +131,8 @@
   }
 }
 @media (max-width: 767px) {
-  .n11 .rest section {
-    padding: 48px 0;
-  }
   .n11 {
-    --beside: 54px;
+    --strip: 54px;
     --road: 32px;
     --home: 320px;
     --lift: 150px;
@@ -149,5 +144,45 @@
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .n11 {
     --road: 3.9vw;
+  }
+}
+
+/* A small phone, or one whose browser takes its share of the height: the name, the buttons and the bar come first. */
+@media (max-width: 899px) and (max-height: 740px) {
+  .n11 .words :is(.sum, .cap) {
+    display: none;
+  }
+}
+/* A phone on its side: the names in rows of four, an open project's words beside it. light.ts puts the project there. */
+@media (max-width: 899px) and (max-height: 480px) {
+  .n11 .frame {
+    inset: 60px 0 calc(2 * 52px + 16px);
+  }
+  .n11 .ride .names,
+  .n11 .ride:not([data-open]) .names {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .n11 [data-open] .names,
+  .n11 .words {
+    top: 72px;
+  }
+  .n11 .words {
+    right: 52%;
+  }
+  .n11 .words h3 {
+    font-size: 30px;
+  }
+  .n11 .pic {
+    top: 72px;
+    left: 50%;
+    width: calc(50vw - var(--gutter));
+    max-height: calc(100svh - 144px);
+  }
+}
+/* The same on the largest phones: Previous and Next lead to the other projects. */
+@media (min-width: 900px) and (max-height: 480px) {
+  .n11 [data-open] :is(.names, .pane h2),
+  .n11 .words :is(.sum, .cap) {
+    display: none;
   }
 }

@@ -1,16 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Link, useParams } from "wouter";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
+import { useParams } from "wouter";
 import type { Project as Item } from "../data/projects";
 import { CATEGORY, projectsIn, STATUS } from "../data/projects.id";
 import { useLang } from "../lib/lang";
 import { ExternalLink } from "../components/site-layout";
 import { Shell } from "../components/home-lab/shell-a/shell";
 import { RobotPanel } from "../components/robot-panel";
-import { ProjectVersions, VersionModel } from "../components/project-versions";
+import { VersionModel } from "../components/project-versions";
+import P02 from "../components/project-lab/p02";
 import NotFound from "./not-found";
 import "./project.css";
 
-export default function Project() {
+export default function Project({ story: Below = P02, to = (slug) => `/work/${slug}` }: { story?: ComponentType<StoryProps>; to?: StoryProps["to"] }) {
   const { slug = "" } = useParams<{ slug: string }>();
   const { lang, t } = useLang();
   const projects = projectsIn(lang);
@@ -44,13 +45,6 @@ export default function Project() {
   const previous = projects[index - 1];
   const next = projects[index + 1];
 
-  const facts = [
-    { term: t("Role", "Peran"), detail: p.role },
-    { term: t("Context", "Konteks"), detail: p.context },
-    { term: t("Timeline", "Waktu"), detail: p.timeline },
-    { term: t("Stack", "Teknologi"), detail: p.stack.join(", ") },
-  ];
-
   return (
     <Shell id="project" back={t("All work", "Semua karya")} night={night}>
       <article>
@@ -81,79 +75,21 @@ export default function Project() {
           </div>
         </header>
 
-        <div className="body">
-          <dl className="facts">
-            {facts.map(({ term, detail }) => (
-              <div key={term}>
-                <dt>{term}</dt>
-                <dd>{detail}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <Part title={t("Overview", "Ringkasan")}>
-            {p.overview.map((para) => (
-              <p key={para}>{para}</p>
-            ))}
-          </Part>
-
-          <Part title={t("Highlights", "Sorotan")}>
-            <ul className="list">
-              {p.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          </Part>
-
-          {p.versions && (
-            <Part title={p.versions.length > 1 ? t("Versions", "Versi") : t("Hardware", "Perangkat keras")} wide>
-              <ProjectVersions versions={p.versions} active={version} onSelect={setVersion} image={p.image} />
-            </Part>
-          )}
-
-          {p.log && (
-            <Part title={t("Progress log", "Catatan kemajuan")}>
-              <ol className="list log">
-                {p.log.map((entry) => (
-                  <li key={entry.text}>
-                    <span className="when">{entry.date}</span>
-                    <span>{entry.text}</span>
-                  </li>
-                ))}
-              </ol>
-            </Part>
-          )}
-
-          <nav aria-label={t("More projects", "Proyek lain")} className="more">
-            {previous && (
-              <Link href={`/work/${previous.slug}`}>
-                <span>{t("Previous", "Sebelumnya")}</span>
-                <b>{previous.title}</b>
-              </Link>
-            )}
-            {next && (
-              <Link href={`/work/${next.slug}`} className="next">
-                <span>{t("Next", "Berikutnya")}</span>
-                <b>{next.title}</b>
-              </Link>
-            )}
-          </nav>
-        </div>
+        <Below p={p} version={version} onVersion={setVersion} previous={previous} next={next} to={to} />
       </article>
     </Shell>
   );
 }
 
-/** One part of the write-up: its heading in a narrow column on wide screens, the text beside it at reading width
- * (`wide` lets a schematic use the full row). */
-function Part({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
-  return (
-    <section data-wide={wide || undefined}>
-      <h2>{title}</h2>
-      <div className="text">{children}</div>
-    </section>
-  );
-}
+/** What a write-up is given. `to` is the address of another project. */
+export type StoryProps = {
+  p: Item;
+  version: string;
+  onVersion: (id: string) => void;
+  previous?: Item;
+  next?: Item;
+  to: (slug: string) => string;
+};
 
 /** The screenshot keeps its place, with a light passing over it, until it is there. */
 function Picture({ image }: { image: NonNullable<Item["image"]> }) {

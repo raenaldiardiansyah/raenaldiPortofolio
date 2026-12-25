@@ -11,17 +11,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Overpass:wght@300;400;600;700;800&family=Plus+Jakarta+Sans:wght@300..800&display=swap" rel="stylesheet" />
     <title>Raenaldi Ardiansyah — Web, Robots & Electronics</title>
     <style>
       /* Splash: the name rises in the site's own type, holds while the app loads, then flies into the header (window.__splashReady). */
       html.sp-on { overflow: hidden; }
       html.sp-logo header [data-wordmark] { visibility: hidden; }
-      #splash { position: fixed; inset: 0; z-index: 100; pointer-events: none; color: #16181d; font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; }
+      #splash { position: fixed; inset: 0; z-index: 100; pointer-events: none; color: #16181d; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
       #splash .sp-veil { position: absolute; inset: 0; background: #fff; pointer-events: auto; }
       /* Same face, weight, tracking and line height as the header wordmark, so one scale lands it there. */
       #splash .sp-word { position: fixed; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap;
-        font: 600 min(11vw, 96px)/1 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
+        font: 600 min(11vw, 96px)/1 "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
       #splash .sp-mask { display: inline-block; vertical-align: top; overflow: hidden; padding: .12em .08em; margin: -.12em -.08em; }
       #splash .sp-ch { display: inline-block; transform: translateY(1.15em); }
       #splash.go .sp-ch { animation: sp-rise 0.85s cubic-bezier(.22,1,.36,1) var(--d) forwards; }
@@ -97,7 +97,7 @@
           centre();
           el.classList.add("go");
         }
-        Promise.resolve(document.fonts && document.fonts.load('600 64px "IBM Plex Sans"')).then(go, go);
+        Promise.resolve(document.fonts && document.fonts.load('600 64px "Plus Jakarta Sans"')).then(go, go);
         setTimeout(go, 1500);
         addEventListener("resize", centre);
         var hold = reduce ? 0 : 1935; // the name and its underline are on the page by now

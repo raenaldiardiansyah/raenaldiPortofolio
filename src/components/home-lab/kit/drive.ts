@@ -112,7 +112,7 @@ export function planRoute(
 }
 
 /** Puts a robot (loaded with `origin: "axle"`) and its cart where the drive says, wheels turned to match. */
-export function driveTo(robot: Robot, pose: RoutePose) {
+export function driveTo(robot: Pick<Robot, "root" | "roll"> & Partial<Pick<Robot, "cart">>, pose: RoutePose) {
   robot.root.position.set(pose.x, robot.root.position.y, pose.z);
   robot.root.rotation.y = -pose.heading;
   robot.roll(pose.left, pose.right);

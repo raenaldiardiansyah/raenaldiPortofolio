@@ -6,6 +6,7 @@ import { house as buildHouse, merged, shut, type Thing } from "./house";
 import { highlight } from "./light";
 import { pace } from "./pace";
 import { patrol as startPatrol, turned } from "./patrol";
+import { spare } from "./spare";
 import { clear, veil } from "./veil";
 
 export interface Api {
@@ -46,6 +47,8 @@ function fanAhead(s: Studio) {
 
 export default async function scene(s: Studio) {
   const amr = await loadRobot("amr", s, { origin: "axle" });
+  spare.amr = amr.twin();
+  s.onDispose(() => delete spare.amr);
   // All of it is built behind the still picture, so nothing is left to do while somebody scrolls. Nothing goes into the
   // scene before that: the canvas draws already, and would prepare each finish by itself, one after the other.
   const house = await buildHouse(s);
@@ -109,6 +112,14 @@ export default async function scene(s: Studio) {
     narrow() ? { fit: close, azimuth: 90, elevation: 32, fov: 12, pad: 0, rect: frame } : { fit: whole, azimuth: 90, elevation: 30, fov: 12, pad: 0.03, rect: frame },
   ];
   const cam = cameraRig(s, now.layout.view);
+  /** How large the robot is at the warehouse, for the picture that takes over and for the end of the page: pixels to a metre.
+   *  Asked of a camera of its own, so that a visitor who jumps past the warehouse gets it too. */
+  const scout = { ...s, camera: new THREE.PerspectiveCamera() };
+  const measure = () => {
+    cameraRig(scout, views()[2]);
+    const at = (x: number) => new THREE.Vector3(x, 0, START + 2.4).project(scout.camera).x;
+    tell(page, "--robot", (((at(-2.2) - at(-3.2)) * s.host.clientWidth) / 2).toFixed(0));
+  };
 
   /* ---------- the warehouse ---------- */
   const show = highlight(s, self);
@@ -124,6 +135,7 @@ export default async function scene(s: Studio) {
   const left = () => ride.querySelector<HTMLElement>("[data-entry][aria-current]")?.dataset.entry ?? null;
   show.choose(left(), true);
 
+  let arrived = false; // the camera of the last frame stood at the warehouse
   let widths = lines.map((l) => l.offsetWidth);
   const watch = new ResizeObserver(() => (widths = lines.map((l) => l.offsetWidth)));
   lines.forEach((l) => watch.observe(l));
@@ -159,6 +171,8 @@ export default async function scene(s: Studio) {
     return { x: p.x, y: p.y };
   };
 
+  measure();
+
   const api: Api = {
     point(slug) {
       pointed = slug;
@@ -178,6 +192,7 @@ export default async function scene(s: Studio) {
         now.line.remove();
         now.plan.root.removeFromParent();
         now = build();
+        measure();
         at = u > 0.5 ? 1 : now.park;
         speed = 0;
         was = "";
@@ -241,8 +256,8 @@ export default async function scene(s: Studio) {
       if (s.reduceMotion) settling = +working;
       if (working) {
         if (jump && look !== null) work.turnTo(look);
-        // The way out is measured through the camera, so it waits until that is back from a chosen project.
-        work.update(dt, (!!pointed && !exit) || !!show.chosen || night > 0, look, 1 - night, exit, road, stage < 0.62);
+        // The way out is measured through the camera, so it waits until that stands at the warehouse.
+        work.update(dt, (!!pointed && !exit) || !!show.chosen || night > 0 || (!!exit && !arrived), look, 1 - night, exit, road, stage < 0.62);
       } else {
         const k = Math.exp(-dt * 6);
         gap.x *= k;
@@ -297,17 +312,13 @@ export default async function scene(s: Studio) {
       const x = THREE.MathUtils.clamp(spot.x, -3.1 * SCALE, 3.1 * SCALE), by = (x - (close.min.x + close.max.x) / 2) * (jump ? 1 : 1 - Math.exp(-dt * 1.8));
       close.min.x += by;
       close.max.x += by;
-      if (working && !exit && !show.chosen && cam.settled) {
-        // How large it is here, for the picture that takes over and for the end of the page: pixels to a metre.
-        const p = place(-3.2, START + 2.4).x;
-        tell(page, "--robot", (place(-2.2, START + 2.4).x - p).toFixed(0));
-      }
       const target = show.chosen ? show.chosen.slug : "";
       if (target && target !== was) cam.fly(show.view(), t < 1 ? 0 : was ? 0.6 : 0.85);
       else if (!target) cam.path(views(), u, jump ? 0 : night > 0 ? 0.6 : 0.04);
       was = target;
       cam.sway(0.35 * span(t, 0, 1) * (1 - night) * (1 - Math.min(1, exit * 4)));
       cam.update(dt);
+      arrived = u > 0.995 && !night;
       now.line.opacity = seen * (1 - 0.72 * settling) * (1 - night) * (working ? 1 - span(exit, 0, 0.25) : 1);
       now.line.update();
       work.draw();

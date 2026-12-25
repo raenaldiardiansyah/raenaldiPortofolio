@@ -1,6 +1,7 @@
 .n11 {
-  font-family: Overpass, "Highway Gothic", Arial, sans-serif;
-  --beside: 96px;
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
+  /* The strip the robot comes down in: as wide as its near half, which is 0.235 m. */
+  --beside: max(var(--strip, 96px), var(--road) - var(--gutter) + var(--robot) * 0.235px + 14px);
   --home: 380px;
   --lift: 64px;
   --robot: 135; /* pixels to a metre of the 3D; scene.ts writes what it really is */

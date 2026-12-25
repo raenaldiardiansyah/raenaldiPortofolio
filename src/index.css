@@ -30,7 +30,7 @@
   --color-signal: hsl(var(--signal));
   --color-spot: hsl(var(--spot));
 
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 

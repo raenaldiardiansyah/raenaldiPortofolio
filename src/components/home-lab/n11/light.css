@@ -48,13 +48,13 @@
   right: auto;
   bottom: auto;
   left: var(--gutter);
-  display: flex;
+  display: grid;
   height: auto;
-  max-width: 56vw; /* the mast goes up beside them */
-  flex-wrap: wrap;
+  justify-items: start; /* the mark is as long as the name */
+  grid-template-columns: repeat(4, max-content);
   background: none;
   box-shadow: none;
-  column-gap: min(24px, 1.7vw);
+  column-gap: min(24px, 1.4vw);
 }
 .n11 [data-open] .names li {
   border: 0;
@@ -71,7 +71,7 @@
   align-items: center;
   padding: 0;
   color: #b4bcc7;
-  font-size: clamp(15px, 1.18vw, 19px);
+  font-size: clamp(15px, 1.1vw, 19px);
   font-weight: 400;
   white-space: nowrap;
 }

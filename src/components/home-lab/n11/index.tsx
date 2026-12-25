@@ -1,14 +1,14 @@
 // Home page option 11, Kombinasi: the first screen of 02, the choosing of 03 and the highlight of 05 on one floor. The
 // robot drives off his name into the warehouse; a click turns the lights down and the lamp on over one project.
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type PointerEvent } from "react";
 import { Link } from "wouter";
 import { NAME } from "../../../data/profile";
 import { projectsIn, STATUS } from "../../../data/projects.id";
 import { useLang } from "../../../lib/lang";
+import H07 from "../../below-lab/h07";
 import { Stage } from "../kit";
 import { Site, useChoice } from "../shell-a/choice";
 import { Moment } from "../shell-a/moment";
-import { Rest } from "../shell-a/rest";
 import { Shell } from "../shell-a/shell";
 import { eye, lay, layoutFor } from "./floor";
 import type { Api } from "./scene";
@@ -48,7 +48,8 @@ const PARTS: Record<string, [part: string, en: string, id: string][]> = {
   ],
 };
 
-export default function Home() {
+/** `below`: another design for everything under the warehouse. The robot, its path and the closing scene stay. */
+export default function Home({ below: Below = H07 }: { below?: ComponentType }) {
   const { lang, t } = useLang();
   const projects = projectsIn(lang);
   const slugs = projects.map((p) => p.slug);
@@ -239,7 +240,10 @@ export default function Home() {
             <img src={robot} alt="" />
           </div>
         </div>
-        <Rest moments={{ contact: <Moment className="home" scene={() => import("./home")} still={stillEnd} /> }} />
+        <Below />
+        <div className="ending">
+          <Moment early={ready} className="home" scene={() => import("./home")} still={stillEnd} />
+        </div>
       </div>
     </Shell>
   );

@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { ACCENT, cameraRig, driveTo, loadRobot, planRoute, span, type Studio, type View } from "../kit/three";
 import { pathLine } from "../shell-a/path-line";
+import { spare } from "./spare";
 
 /** The end of the road, under Contact: the line from the margin comes in at the top left, and the robot drives it to the
  *  marked bay as the page scrolls. */
 export default async function home(s: Studio) {
-  const amr = await loadRobot("amr", s, { origin: "axle" });
+  const amr = spare.amr ?? (await loadRobot("amr", s, { origin: "axle" }));
   s.scene.add(amr.root);
   s.light({ shadow: 2 }, 0);
   const css = getComputedStyle(s.host), size = () => `${s.host.clientWidth}x${s.host.clientHeight}x${css.getPropertyValue("--robot")}`;

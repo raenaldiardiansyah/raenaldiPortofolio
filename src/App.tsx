@@ -21,8 +21,12 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <Suspense fallback={null}>
           <Switch>
-            <Route path="/" component={Home} />
-            <Route path="/work/:slug" component={Project} />
+            <Route path="/">
+              <Home />
+            </Route>
+            <Route path="/work/:slug">
+              <Project />
+            </Route>
             <Route path="/lab/home/:id?" component={HomeLab} />
             {/* Addresses of the old project pages, kept so existing links still land somewhere. */}
             <Route path="/AGV-LineFollower">

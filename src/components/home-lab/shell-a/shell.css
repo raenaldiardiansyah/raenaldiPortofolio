@@ -144,3 +144,8 @@
     display: none;
   }
 }
+@media (max-width: 359px) {
+  .shell-a .sa-back ~ .sa-tools .sa-cv svg {
+    display: none;
+  }
+}
